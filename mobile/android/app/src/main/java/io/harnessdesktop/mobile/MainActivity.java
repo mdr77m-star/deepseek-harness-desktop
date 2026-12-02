@@ -162,7 +162,7 @@ public final class MainActivity extends AppCompatActivity {
     private int easyTierSocksPort;
     private int wssRelaySocksPort;
     private int nativeP2pSocksPort;
-    private String routeStatus = "尚未验证可用线路";
+    private String routeStatus = "No route has been verified yet";
     private boolean backDispatchPending;
     private boolean imeVisible;
     private OnBackPressedCallback legacyBackCallback;
@@ -211,8 +211,8 @@ public final class MainActivity extends AppCompatActivity {
         this::onScanResult
     );
 
-    // 工作台 HTML 附件上传：相册使用系统 Photo Picker 多选，文件继续使用系统文档选择器。
-    // 两条链路都是按次 URI 授权，不申请媒体/存储权限，也不持久读取相册。
+    // Workbench HTML attachment uploads: use the system Photo Picker for multiple images and the system document picker for files.
+    // Both flows use one-time URI grants. No media or storage permissions are requested, and the photo library is never read persistently.
     private ValueCallback<Uri[]> fileChooserCallback;
     private File pendingCameraFile;
     private final ActivityResultLauncher<PickVisualMediaRequest> recentImagePicker = registerForActivityResult(
@@ -227,7 +227,7 @@ public final class MainActivity extends AppCompatActivity {
         new ActivityResultContracts.RequestPermission(),
         granted -> {
             if (Boolean.TRUE.equals(granted)) launchSystemCamera();
-            else Toast.makeText(this, "需要相机权限才能拍摄", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(this, "Camera permission is required to take a photo", Toast.LENGTH_SHORT).show();
         }
     );
     private final ActivityResultLauncher<Intent> systemCamera = registerForActivityResult(
@@ -267,7 +267,7 @@ public final class MainActivity extends AppCompatActivity {
             systemCamera.launch(intent);
         } catch (ActivityNotFoundException | SecurityException | IOException failure) {
             cleanupPendingCameraFile();
-            Toast.makeText(this, "没有可用的系统相机", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No system camera is available", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -278,7 +278,7 @@ public final class MainActivity extends AppCompatActivity {
             if (resultCode != RESULT_OK || captured == null || !captured.isFile()) return;
             long length = captured.length();
             if (length <= 0L || length > MAX_CAPTURE_BYTES) {
-                Toast.makeText(this, "拍摄内容为空或超过 12 MB", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "The captured content is empty or exceeds 12 MB", Toast.LENGTH_SHORT).show();
                 return;
             }
             byte[] bytes = new byte[(int) length];
@@ -294,7 +294,7 @@ public final class MainActivity extends AppCompatActivity {
             String dataUrl = "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
             evaluateMobileCallback("__harnessMobileReceiveCapture", dataUrl);
         } catch (IOException failure) {
-            Toast.makeText(this, "无法读取拍摄内容", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Unable to read the captured content", Toast.LENGTH_SHORT).show();
         } finally {
             if (captured != null) captured.delete();
         }
@@ -304,12 +304,12 @@ public final class MainActivity extends AppCompatActivity {
         try {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_PROMPT, "语音输入");
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, "Voice input");
             // Deliberately omit EXTRA_LANGUAGE: the system recognizer retains the user's
             // configured language and multilingual recognition behavior.
             systemSpeechRecognizer.launch(intent);
         } catch (ActivityNotFoundException | SecurityException failure) {
-            Toast.makeText(this, "没有可用的系统语音识别服务", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No system speech recognition service is available", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -418,10 +418,10 @@ public final class MainActivity extends AppCompatActivity {
         super.onResume();
         checkMobileAppUpdate();
         if (webView == null || swipeRefresh == null || swipeRefresh.getVisibility() != View.VISIBLE) return;
-        // Home/Recents、系统照片选择器和 Android Back 后恢复时保留当前
-        // WebView 文档、草稿、附件与流式会话。Android 会发送真实的可见性/
-        // 焦点变化；不得伪造 online/focus。幂等 bootstrap 只在首次安装失败时
-        // 重试，成功文档的 runtime/观察器不会重复安装。
+        // Preserve the current state when returning from Home/Recents, the system photo picker, or Android Back.
+        // Keep the WebView document, drafts, attachments, and streaming session.
+        // Android reports real visibility/focus changes; never fabricate online/focus state. Idempotent bootstrap retries
+        // only after an initial installation failure, so a successful document runtime/observer is not installed twice.
         webView.onResume();
         webView.resumeTimers();
         ensureMobileUiRuntime(webView, () -> mobileUiAdapter.inject(webView));
@@ -574,9 +574,9 @@ public final class MainActivity extends AppCompatActivity {
                 updateAccessibleLoadingProgress(newProgress);
             }
 
-            // HTML <input type="file">/file input 的系统选择器桥：
-            // 用户主动点击页面里的上传控件才会触发；图片使用系统 Photo Picker 批量选择，
-            // 按系统顺序回到输入框。文件仍原样回传，取消则回传 null；不要求存储权限。
+            // System picker bridge for HTML <input type="file"> / file input:
+            // This runs only after the user taps an upload control. Images use the system Photo Picker for multi-select,
+            // and are returned in the order selected. Files are passed through as-is; cancellation returns null. No storage permission is required.
             @Override public boolean onShowFileChooser(
                     WebView view,
                     ValueCallback<Uri[]> filePath,
@@ -1001,7 +1001,7 @@ public final class MainActivity extends AppCompatActivity {
             wssRelaySocksPort = 0;
             nativeP2pSocksPort = 0;
             nativeReconnectAttempt = 0;
-            routeStatus = localNetworkAvailable ? "局域网候选线路正在验证" : "尚无已验证线路";
+            routeStatus = localNetworkAvailable ? "Validating local-network candidate route" : "No verified route is available yet";
             easyTierClient.stop();
             wssRelayClient.stop();
             nativeP2pClient.stop();
@@ -1016,7 +1016,7 @@ public final class MainActivity extends AppCompatActivity {
                     else if (profile.relay != null) startWssRelay(profile);
                     else if (profile.easyTier != null) startEasyTier(profile);
                 } else {
-                    routeStatus = "网络不可用；已保留配对资料并等待自动恢复";
+                    routeStatus = "Network unavailable. Pairing data is preserved while waiting for automatic recovery";
                 }
             }
             return pairing ? profile.stablePairUrl(localGatewayPort) : profile.stableOrigin(localGatewayPort);
@@ -1082,7 +1082,7 @@ public final class MainActivity extends AppCompatActivity {
             easyTierSocksPort = 0;
             wssRelaySocksPort = 0;
             nativeP2pSocksPort = 0;
-            routeStatus = "网络已断开";
+            routeStatus = "Network disconnected";
             enterOfflineState();
             return;
         }
@@ -1130,13 +1130,13 @@ public final class MainActivity extends AppCompatActivity {
 
         if (profile.nativeP2p != null || profile.relay != null || profile.easyTier != null) {
             remoteReconnectProfile = profile;
-            routeStatus = "网络切换已稳定；正在新网络上重连 P2P/WSS";
+            routeStatus = "Network switch stabilized. Reconnecting P2P/WSS on the new network";
             if (profile.nativeP2p != null) startNativeP2p(profile);
             else if (profile.relay != null) startWssRelay(profile);
             else startEasyTier(profile);
         } else {
             remoteReconnectProfile = null;
-            routeStatus = "网络切换已稳定；正在验证局域网线路";
+            routeStatus = "Network switch stabilized. Validating the local-network route";
             retryWorkbenchNow();
         }
     }
@@ -1172,11 +1172,11 @@ public final class MainActivity extends AppCompatActivity {
             ? getString(R.string.connection_settings_message_vpn)
             : getString(R.string.connection_settings_message);
         HarnessWebProxy.ConnectionState state = localProxy == null ? null : localProxy.connectionState();
-        String diagnostics = state == null ? "" : "\n连接代数：" + state.generation()
-            + "；恢复游标：" + state.recoveryCursor() + "；响应状态：" + state.responseState().name();
+        String diagnostics = state == null ? "" : "\nConnection generation: " + state.generation()
+            + "; recovery cursor: " + state.recoveryCursor() + "; response state: " + state.responseState().name();
         new AlertDialog.Builder(this)
             .setTitle(getString(R.string.connection_settings_title))
-            .setMessage(details + "\n\n真实线路状态：" + routeStatus + diagnostics)
+            .setMessage(details + "\n\nActual route status: " + routeStatus + diagnostics)
             .setNegativeButton(getString(R.string.action_cancel), null)
             .setNeutralButton(getString(R.string.action_forget_computer), (dialog, which) -> confirmForget())
             .setPositiveButton(getString(R.string.action_reconnect_now), (dialog, which) -> webView.reload())
@@ -1216,7 +1216,7 @@ public final class MainActivity extends AppCompatActivity {
         if (easyTierClient != null) easyTierClient.stop();
         if (wssRelayClient != null) wssRelayClient.stop();
         if (nativeP2pClient != null) nativeP2pClient.stop();
-        routeStatus = "已断开";
+        routeStatus = "Disconnected";
         CookieManager.getInstance().removeAllCookies(null);
         CookieManager.getInstance().flush();
         webView.clearHistory();
@@ -1256,7 +1256,7 @@ public final class MainActivity extends AppCompatActivity {
             || swipeRefresh.getVisibility() != View.VISIBLE) return;
         if (workbenchRetryAttempt >= WORKBENCH_RETRY_DELAYS_MS.length) {
             showTerminalMainFrameError(getString(
-                R.string.terminal_web_status, "多次重试后电脑仍未响应"));
+                R.string.terminal_web_status, "The computer did not respond after multiple retries"));
             return;
         }
         int delayIndex = workbenchRetryAttempt++;
@@ -1321,7 +1321,7 @@ public final class MainActivity extends AppCompatActivity {
     private void startNativeP2p(PairingProfile profile) {
         mainHandler.removeCallbacks(nativeReconnect);
         if (profile.nativeP2p == null) return;
-        setConnectionStatus("正在协商应用内 P2P 直连；WSS 备用线路同时保留…");
+        setConnectionStatus("Negotiating in-app P2P direct connection; WSS fallback remains available…");
         nativeP2pClient.start(profile.nativeP2p, new NativeP2pClient.Listener() {
             @Override public void onRelayReady(int socksPort) {
                 if (pairingProfile != profile || localProxy == null) return;
@@ -1329,8 +1329,8 @@ public final class MainActivity extends AppCompatActivity {
                 nativeReconnectAttempt = 0;
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
-                    routeStatus = "WSS/443 备用线路已实际连接；P2P 仍在协商";
-                    setConnectionStatus("WSS/443 备用线路已连接，正在继续尝试 P2P 直连…");
+                    routeStatus = "WSS/443 fallback is connected; P2P negotiation is still in progress";
+                    setConnectionStatus("WSS/443 fallback connected. Continuing to attempt a direct P2P connection…");
                     openPendingWorkbenchOrRetry();
                 });
             }
@@ -1345,8 +1345,8 @@ public final class MainActivity extends AppCompatActivity {
                     .collect(Collectors.toList()));
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
-                    routeStatus = "P2P DataChannel 已实际打开（WSS 备用线路已就绪）";
-                    setConnectionStatus("P2P 直连 DataChannel 已打开，正在打开工作台…");
+                    routeStatus = "P2P DataChannel is open (WSS fallback is ready)";
+                    setConnectionStatus("P2P direct DataChannel opened. Opening the workbench…");
                     openPendingWorkbenchOrRetry();
                 });
             }
@@ -1357,11 +1357,11 @@ public final class MainActivity extends AppCompatActivity {
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
                     routeStatus = wssRelaySocksPort > 0
-                        ? "P2P 未接通；当前实际可用线路为 WSS/443"
-                        : "P2P 未接通；尚无已验证远程线路";
+                        ? "P2P is not connected; the currently available route is WSS/443"
+                        : "P2P is not connected; no remote route has been verified yet";
                     setConnectionStatus(wssRelaySocksPort > 0
-                        ? "P2P 直连未接通，已无感保留 WSS/443 加密备用线路。"
-                        : "P2P 直连暂未接通；局域网仍可用…");
+                        ? "P2P direct connection is unavailable. The WSS/443 encrypted fallback remains active."
+                        : "P2P direct connection is not available yet. The local network is still usable…");
                 });
             }
 
@@ -1371,8 +1371,8 @@ public final class MainActivity extends AppCompatActivity {
                 wssRelaySocksPort = 0;
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
-                    routeStatus = "P2P/WSS 均尚未验证接通";
-                    setConnectionStatus("P2P/WSS 线路暂未接通，正在自动重试；局域网仍可用…");
+                    routeStatus = "Neither P2P nor WSS has been verified as connected";
+                    setConnectionStatus("P2P/WSS routes are not connected yet. Retrying automatically; the local network remains available…");
                     long delay = Math.min(30_000L, 5_000L + nativeReconnectAttempt * 5_000L);
                     nativeReconnectAttempt = Math.min(nativeReconnectAttempt + 1, 6);
                     mainHandler.removeCallbacks(nativeReconnect);
@@ -1393,11 +1393,11 @@ public final class MainActivity extends AppCompatActivity {
                 remoteReconnectAttempt = 0;
                 runOnUiThread(() -> {
                     routeStatus = nativeP2pSocksPort > 0
-                        ? "P2P DataChannel 已实际打开（WSS 备用线路已就绪）"
-                        : "WSS/443 备用线路已实际连接；P2P 仍在协商";
+                        ? "P2P DataChannel is open (WSS fallback is ready)"
+                        : "WSS/443 fallback is connected; P2P negotiation is still in progress";
                     setConnectionStatus(profile.nativeP2p == null
                         ? getString(R.string.wss_ready_status)
-                        : "WSS/443 备用线路已连接，正在继续尝试 P2P 直连…");
+                        : "WSS/443 fallback connected. Continuing to attempt a direct P2P connection…");
                     openPendingWorkbenchOrRetry();
                 });
             }
@@ -1408,8 +1408,8 @@ public final class MainActivity extends AppCompatActivity {
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
                     routeStatus = nativeP2pSocksPort > 0
-                        ? "P2P DataChannel 已实际打开；WSS 备用线路暂不可用"
-                        : "WSS 与 P2P 均尚未验证接通";
+                        ? "P2P DataChannel is open; WSS fallback is temporarily unavailable"
+                        : "Neither WSS nor P2P has been verified as connected";
                     setConnectionStatus(getString(R.string.wss_failed_status));
                     long delay = Math.min(15_000L, 3_000L + remoteReconnectAttempt * 2_000L);
                     remoteReconnectAttempt = Math.min(remoteReconnectAttempt + 1, 6);
@@ -1430,7 +1430,7 @@ public final class MainActivity extends AppCompatActivity {
                 applyReadyRoutes(profile);
                 remoteReconnectAttempt = 0;
                 runOnUiThread(() -> {
-                    routeStatus = "EasyTier 远程线路已实际连接";
+                    routeStatus = "EasyTier remote route connected";
                     setConnectionStatus(getString(R.string.easytier_ready_status));
                     openPendingWorkbenchOrRetry();
                 });
@@ -1441,7 +1441,7 @@ public final class MainActivity extends AppCompatActivity {
                 easyTierSocksPort = 0;
                 applyReadyRoutes(profile);
                 runOnUiThread(() -> {
-                    routeStatus = "EasyTier 远程线路尚未接通";
+                    routeStatus = "EasyTier remote route is not connected";
                     setConnectionStatus(getString(R.string.easytier_failed_status));
                     long delay = Math.min(15_000L, 3_000L + remoteReconnectAttempt * 2_000L);
                     remoteReconnectAttempt = Math.min(remoteReconnectAttempt + 1, 6);
@@ -1575,7 +1575,7 @@ public final class MainActivity extends AppCompatActivity {
                     () -> checkWorkbenchReady(generation, attempt + 1), attempt < 12 ? 250L : 750L);
             } else {
                 showTerminalMainFrameError(getString(
-                    R.string.terminal_web_status, "页面已返回，但工作台功能未能完成初始化"));
+                    R.string.terminal_web_status, "The page responded, but the workbench could not finish initializing"));
             }
         });
     }
