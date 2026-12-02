@@ -61,12 +61,12 @@ enum RelayTunnelError: LocalizedError {
     case invalidKey, invalidPacket, authentication, replay, frameTooLarge, disconnected
     var errorDescription: String? {
         switch self {
-        case .invalidKey: return "远程通道密钥无效。"
-        case .invalidPacket: return "远程通道数据格式无效。"
-        case .authentication: return "远程通道数据认证失败。"
-        case .replay: return "远程通道拒绝了重复数据。"
-        case .frameTooLarge: return "远程通道数据超过安全大小。"
-        case .disconnected: return "远程通道尚未连接。"
+        case .invalidKey: return "Remote route key is invalid."
+        case .invalidPacket: return "Remote route packet format is invalid."
+        case .authentication: return "Remote route packet authentication failed."
+        case .replay: return "Remote route rejected a duplicate packet."
+        case .frameTooLarge: return "Remote route data exceeds the safe size limit."
+        case .disconnected: return "Remote route is not connected yet."
         }
     }
 }
