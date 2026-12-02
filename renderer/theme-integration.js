@@ -11,12 +11,12 @@
         const ariaLabel = button.getAttribute('aria-label')?.trim() || ''
         const title = button.title?.trim() || ''
         const text = button.textContent?.trim() || ''
-        return /^(?:关闭|close)$/i.test(ariaLabel)
-          || /^(?:关闭|close)$/i.test(title)
-          || /^(?:关闭|close|×)$/i.test(text)
+        return /^close$/i.test(ariaLabel)
+          || /^close$/i.test(title)
+          || /^(?:close|×)$/i.test(text)
       }) || buttons.find(button => {
         const label = `${button.getAttribute('aria-label') || ''} ${button.title || ''}`
-        return /关闭(?:设置|窗口|对话框)|close (?:settings|window|dialog)/i.test(label)
+        return /close (?:settings|window|dialog)/i.test(label)
       })
       if (!close) return false
       close.click()
@@ -31,7 +31,7 @@
     const request = (action, values = {}) => {
       if (document.documentElement.dataset.harnessMobile === 'true') {
         if (action === 'choose-theme-background' || action === 'choose-wallpaper-engine') {
-          window.alert('自定义图片或视频壁纸请先在电脑端选择；主题配色可以直接在手机端保存。')
+          window.alert('Please choose a custom image or video wallpaper on the desktop. Theme colors can be saved directly on mobile.')
           return Promise.resolve(null)
         }
         if (action === 'open-external') {
@@ -60,10 +60,10 @@
       location.href = `harness-desktop://${action}/${query ? `?${query}` : ''}`
     }
     const uiModes = Object.freeze([
-      { id: 'official', name: '官方经典', description: '保持官方材质与层级，作为随时可恢复的稳定基线。' },
-      { id: 'aurora', name: '极光玻璃', description: '低透明玻璃、柔和渐变光影与清晰细边框。' },
-      { id: 'spatial', name: '空间专注', description: '突出当前会话，辅助区域仅做轻度视觉降噪。' },
-      { id: 'tactile', name: '触感实体', description: '在主要按钮和输入区增加克制的高光与按压反馈。' }
+      { id: 'official', name: 'Official Classic', description: 'Keeps the official materials and hierarchy as a stable baseline you can restore at any time.' },
+      { id: 'aurora', name: 'Aurora Glass', description: 'Low-opacity glass, soft gradient lighting, and crisp thin borders.' },
+      { id: 'spatial', name: 'Spatial Focus', description: 'Emphasizes the current session while keeping supporting areas visually quiet.' },
+      { id: 'tactile', name: 'Tactile', description: 'Adds restrained highlights and tactile feedback to primary buttons and input areas.' }
     ])
     const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
@@ -296,15 +296,15 @@
       [data-conversation-scroll] > [data-composer-seat] [data-composer-card="true"] { min-height:0!important; max-height:min(54dvh,480px); overflow:visible!important; }
       [data-conversation-scroll] > [data-composer-seat] [data-input-scroll="true"] { min-height:0!important; max-height:min(var(--dsh-composer-text-max-height,280px),40dvh)!important; overflow-y:auto; overscroll-behavior:contain; }
       [data-conversation-scroll] { scroll-padding-block-end:calc(var(--dsh-composer-height,152px) + 60px); }
-      [data-conversation-scroll] div:has(> button:is([aria-label="回到底部"],[aria-label="Back to bottom"])) { display:flex!important; position:sticky!important; z-index:19!important; bottom:calc(var(--dsh-composer-height,152px) + max(8px,env(safe-area-inset-bottom)))!important; justify-content:center; align-items:center; overflow:visible; pointer-events:none; }
-      [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]) { display:inline-flex!important; box-sizing:border-box!important; inline-size:44px!important; block-size:44px!important; min-inline-size:44px; min-block-size:44px; align-items:center; justify-content:center; margin:0; border:1px solid var(--dsw-alias-border-l2); border-radius:999px; padding:0; color:var(--dsw-alias-label-primary); background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,var(--dsw-alias-brand-primary) 8%); box-shadow:var(--dsw-elevation-soft); opacity:1; visibility:visible; pointer-events:auto; cursor:pointer; touch-action:manipulation; scroll-margin-block-end:calc(var(--dsh-composer-height,152px) + 12px); transition:transform .14s ease,background-color .14s ease,border-color .14s ease,box-shadow .14s ease; }
-      @media (hover:hover) { [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):hover { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-interactive-bg-hover); transform:translateY(-1px); } }
-      [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):active { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-interactive-bg-active); transform:translateY(1px) scale(.98); }
-      [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):focus-visible { outline:3px solid var(--dsw-alias-brand-primary)!important; outline-offset:2px; box-shadow:0 0 0 2px var(--dsw-alias-bg-base),var(--dsw-elevation-soft); }
-      html[data-hd-reduced-motion="true"] [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]) { transition:none!important; }
-      html[data-hd-reduced-motion="true"] [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):hover,html[data-hd-reduced-motion="true"] [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):active { transform:none!important; }
-      @media (prefers-reduced-motion:reduce) { [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]) { transition:none!important; } [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):hover,[data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]):active { transform:none!important; } }
-      @media (forced-colors:active) { [data-conversation-scroll] button:is([aria-label="回到底部"],[aria-label="Back to bottom"]) { border-color:ButtonText; color:ButtonText; background:Canvas; forced-color-adjust:auto; } }
+      [data-conversation-scroll] div:has(> button[aria-label="Back to bottom"]) { display:flex!important; position:sticky!important; z-index:19!important; bottom:calc(var(--dsh-composer-height,152px) + max(8px,env(safe-area-inset-bottom)))!important; justify-content:center; align-items:center; overflow:visible; pointer-events:none; }
+      [data-conversation-scroll] button[aria-label="Back to bottom"] { display:inline-flex!important; box-sizing:border-box!important; inline-size:44px!important; block-size:44px!important; min-inline-size:44px; min-block-size:44px; align-items:center; justify-content:center; margin:0; border:1px solid var(--dsw-alias-border-l2); border-radius:999px; padding:0; color:var(--dsw-alias-label-primary); background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 92%,var(--dsw-alias-brand-primary) 8%); box-shadow:var(--dsw-elevation-soft); opacity:1; visibility:visible; pointer-events:auto; cursor:pointer; touch-action:manipulation; scroll-margin-block-end:calc(var(--dsh-composer-height,152px) + 12px); transition:transform .14s ease,background-color .14s ease,border-color .14s ease,box-shadow .14s ease; }
+      @media (hover:hover) { [data-conversation-scroll] button[aria-label="Back to bottom"]:hover { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-interactive-bg-hover); transform:translateY(-1px); } }
+      [data-conversation-scroll] button[aria-label="Back to bottom"]:active { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-interactive-bg-active); transform:translateY(1px) scale(.98); }
+      [data-conversation-scroll] button[aria-label="Back to bottom"]:focus-visible { outline:3px solid var(--dsw-alias-brand-primary)!important; outline-offset:2px; box-shadow:0 0 0 2px var(--dsw-alias-bg-base),var(--dsw-elevation-soft); }
+      html[data-hd-reduced-motion="true"] [data-conversation-scroll] button[aria-label="Back to bottom"] { transition:none!important; }
+      html[data-hd-reduced-motion="true"] [data-conversation-scroll] button[aria-label="Back to bottom"]:hover,html[data-hd-reduced-motion="true"] [data-conversation-scroll] button[aria-label="Back to bottom"]:active { transform:none!important; }
+      @media (prefers-reduced-motion:reduce) { [data-conversation-scroll] button[aria-label="Back to bottom"] { transition:none!important; } [data-conversation-scroll] button[aria-label="Back to bottom"]:hover,[data-conversation-scroll] button[aria-label="Back to bottom"]:active { transform:none!important; } }
+      @media (forced-colors:active) { [data-conversation-scroll] button[aria-label="Back to bottom"] { border-color:ButtonText; color:ButtonText; background:Canvas; forced-color-adjust:auto; } }
       html[data-hd-ui-mode="aurora"] body { box-shadow:inset 0 0 180px color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent)!important; }
       html[data-hd-ui-mode="aurora"] [data-hd-surface="sidebar"],html[data-hd-ui-mode="aurora"] [data-hd-surface="details"],html[data-hd-ui-mode="aurora"] [data-composer-card="true"],html[data-hd-ui-mode="aurora"] [role="dialog"] { border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 38%,var(--dsw-alias-border-l2))!important; background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 78%,transparent)!important; box-shadow:inset 0 1px rgba(255,255,255,.14),0 22px 58px color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,rgba(7,15,30,.18)); backdrop-filter:blur(20px) saturate(1.16); }
       html[data-hd-ui-mode="aurora"] [data-hd-surface="sidebar"]:has([role="dialog"][aria-modal="true"]) { backdrop-filter:none!important; }
@@ -780,7 +780,7 @@
             <div class="hd-theme-body">
               <div class="hd-theme-titleline"><strong>${escapeHtml(theme.name)}</strong><span class="hd-theme-license" data-nc="${theme.nonCommercial ? 'true' : 'false'}">${escapeHtml(theme.license)}</span></div>
               <div class="hd-theme-description">${escapeHtml(theme.description)}</div>
-              <div class="hd-theme-meta"><span class="hd-theme-author">${escapeHtml(theme.author)}</span><span class="hd-theme-gesture" data-hd-gesture>双击使用</span>${theme.source ? `<button type="button" class="hd-theme-source" data-hd-source="${escapeHtml(theme.source)}">来源</button>` : ''}</div>
+              <div class="hd-theme-meta"><span class="hd-theme-author">${escapeHtml(theme.author)}</span><span class="hd-theme-gesture" data-hd-gesture>Double-click to apply</span>${theme.source ? `<button type="button" class="hd-theme-source" data-hd-source="${escapeHtml(theme.source)}">Source</button>` : ''}</div>
             </div>
           </article>`).join('')
         grid.querySelectorAll('[data-hd-theme-card]').forEach(card => {
@@ -813,8 +813,8 @@
         card.dataset.selected = String(card.dataset.hdThemeCard === state.themeId)
         const selected = card.dataset.hdThemeCard === state.themeId
         card.querySelector('[data-hd-gesture]').textContent = selected
-          ? '当前使用'
-          : document.documentElement.dataset.harnessMobile === 'true' ? '点击使用' : '双击使用'
+          ? 'Currently selected'
+          : document.documentElement.dataset.harnessMobile === 'true' ? 'Click to apply' : 'Double-click to apply'
         const theme = themeById(card.dataset.hdThemeCard)
         const preview = card.querySelector('.hd-theme-preview')
         if (theme?.id === 'maid-atelier' && theme.assets?.day) preview.style.background = `linear-gradient(rgba(5,31,59,.08),rgba(5,31,59,.28)),url("${theme.assets.day}") center/cover`
@@ -835,10 +835,10 @@
       const backgroundFile = state?.customTheme?.backgroundFile || ''
       const animated = /\.(?:gif|apng)$/i.test(backgroundFile)
       panel.querySelector('[data-hd-custom-background-state]').textContent = state.customBackgroundVideoDataUrl
-        ? '本地视频壁纸已启用'
+        ? 'Local video wallpaper is enabled'
         : state.customBackgroundDataUrl
-          ? animated ? '动态壁纸已启用' : '本地图片壁纸已启用'
-          : '当前使用渐变背景'
+          ? animated ? 'Animated wallpaper is enabled' : 'Local image wallpaper is enabled'
+          : 'Gradient background is active'
       panel.querySelector('[data-hd-clear-background]').disabled = !state.customBackgroundDataUrl && !state.customBackgroundVideoDataUrl
       renderUiModes(panel)
     }
@@ -849,50 +849,50 @@
       panel.dataset.hdThemePanel = ''
       panel.hidden = true
       panel.innerHTML = `
-        <div class="hd-theme-heading"><div><h2>外观与界面模式</h2><p>皮肤控制颜色与壁纸，界面模式控制材质、层级和克制动效；不会创建第二套工作台。</p></div><button type="button" class="hd-theme-button" data-hd-restore>恢复官方外观</button></div>
-        <div class="hd-appearance-tabs"><button type="button" class="hd-appearance-tab" data-hd-appearance-tab="themes" aria-selected="true">皮肤</button><button type="button" class="hd-appearance-tab" data-hd-appearance-tab="modes" aria-selected="false">界面模式</button></div>
+        <div class="hd-theme-heading"><div><h2>Appearance & interface mode</h2><p>Themes control colors and wallpapers. Interface modes control materials, hierarchy, and subtle motion. No second workbench is created.</p></div><button type="button" class="hd-theme-button" data-hd-restore>Restore official appearance</button></div>
+        <div class="hd-appearance-tabs"><button type="button" class="hd-appearance-tab" data-hd-appearance-tab="themes" aria-selected="true">Themes</button><button type="button" class="hd-appearance-tab" data-hd-appearance-tab="modes" aria-selected="false">Interface mode</button></div>
         <div class="hd-appearance-pane" data-hd-appearance-pane="themes">
           <div class="hd-theme-grid" data-hd-theme-grid></div>
           <section class="hd-custom-editor">
-            <div class="hd-custom-heading"><div><h3>自定义主题</h3><p>调整配色和壁纸质感；文件只保存在本机，支持常用图片、MP4/WebM 视频及 Wallpaper Engine 图片/视频项目；图片最大 50 MB，视频最大 2 GB。</p></div><span class="hd-custom-status" data-hd-custom-background-state></span></div>
+            <div class="hd-custom-heading"><div><h3>Custom theme</h3><p>Adjust colors and wallpaper appearance. Files are stored locally. Common image formats, MP4/WebM videos, and Wallpaper Engine image/video projects are supported. Images: up to 50 MB; videos: up to 2 GB.</p></div><span class="hd-custom-status" data-hd-custom-background-state></span></div>
             <div class="hd-custom-layout">
-              <section class="hd-custom-group"><h4>基础配色</h4><div class="hd-custom-fields">
-                <label>明暗模式<select data-hd-custom="mode"><option value="dark">深色</option><option value="light">浅色</option></select></label>
-                <label>强调色<input type="color" data-hd-custom="accent" value="#6f8cff"></label>
-                <label>表面色<input type="color" data-hd-custom="surface" value="#171b29"></label>
-                <label>文字色<input type="color" data-hd-custom="text" value="#f4f7ff"></label>
+              <section class="hd-custom-group"><h4>Base colors</h4><div class="hd-custom-fields">
+                <label>Color mode<select data-hd-custom="mode"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+                <label>Accent color<input type="color" data-hd-custom="accent" value="#6f8cff"></label>
+                <label>Surface color<input type="color" data-hd-custom="surface" value="#171b29"></label>
+                <label>Text color<input type="color" data-hd-custom="text" value="#f4f7ff"></label>
               </div></section>
-              <section class="hd-custom-group"><h4>壁纸质感</h4><div class="hd-custom-range-grid">
-                <label><span>壁纸明暗 <output data-hd-custom-output="wallpaperBrightness">82%</output></span><input type="range" min="40" max="140" value="82" data-hd-custom="wallpaperBrightness"></label>
-                <label><span>填充背景模糊 <output data-hd-custom-output="wallpaperBlur">2px</output></span><input type="range" min="0" max="24" value="2" data-hd-custom="wallpaperBlur"></label>
-                <label><span>面板通透 <output data-hd-custom-output="glassTransparency">32%</output></span><input type="range" min="0" max="100" step="1" value="32" data-hd-custom="glassTransparency"></label>
-                <label><span>边框清晰 <output data-hd-custom-output="borderStrength">48%</output></span><input type="range" min="0" max="100" value="48" data-hd-custom="borderStrength"></label>
-                <label><span>文字保护 <output data-hd-custom-output="readabilityStrength">72%</output></span><input type="range" min="0" max="100" value="72" data-hd-custom="readabilityStrength"></label>
+              <section class="hd-custom-group"><h4>Wallpaper appearance</h4><div class="hd-custom-range-grid">
+                <label><span>Wallpaper brightness <output data-hd-custom-output="wallpaperBrightness">82%</output></span><input type="range" min="40" max="140" value="82" data-hd-custom="wallpaperBrightness"></label>
+                <label><span>Background fill blur <output data-hd-custom-output="wallpaperBlur">2px</output></span><input type="range" min="0" max="24" value="2" data-hd-custom="wallpaperBlur"></label>
+                <label><span>Panel transparency <output data-hd-custom-output="glassTransparency">32%</output></span><input type="range" min="0" max="100" step="1" value="32" data-hd-custom="glassTransparency"></label>
+                <label><span>Border clarity <output data-hd-custom-output="borderStrength">48%</output></span><input type="range" min="0" max="100" value="48" data-hd-custom="borderStrength"></label>
+                <label><span>Text readability <output data-hd-custom-output="readabilityStrength">72%</output></span><input type="range" min="0" max="100" value="72" data-hd-custom="readabilityStrength"></label>
               </div></section>
             </div>
-            <div class="hd-custom-actions"><button type="button" class="hd-theme-button" data-hd-choose-background>选择图片或视频</button><button type="button" class="hd-theme-button" data-hd-choose-wallpaper-engine>导入 Wallpaper Engine</button><button type="button" class="hd-theme-button" data-hd-clear-background>移除壁纸</button><button type="button" class="hd-theme-button hd-theme-primary" data-hd-save-custom>应用并保存</button></div>
+            <div class="hd-custom-actions"><button type="button" class="hd-theme-button" data-hd-choose-background>Choose image or video</button><button type="button" class="hd-theme-button" data-hd-choose-wallpaper-engine>Import Wallpaper Engine</button><button type="button" class="hd-theme-button" data-hd-clear-background>Remove wallpaper</button><button type="button" class="hd-theme-button hd-theme-primary" data-hd-save-custom>Apply and save</button></div>
           </section>
         </div>
         <section class="hd-appearance-pane" data-hd-appearance-pane="modes" hidden>
-          <div class="hd-ui-heading"><div><h3>界面模式</h3><p>模式只改变材质、层级与动效；当前配色和壁纸保持不变。</p></div><strong class="hd-ui-current" data-hd-ui-current>官方经典</strong></div>
+          <div class="hd-ui-heading"><div><h3>Interface mode</h3><p>Modes change only materials, hierarchy, and motion. The current colors and wallpaper remain unchanged.</p></div><strong class="hd-ui-current" data-hd-ui-current>Official Classic</strong></div>
           <div class="hd-ui-grid" data-hd-ui-grid></div>
           <div class="hd-ui-options">
-            <label><span><strong>减少动态效果</strong><small>关闭界面模式产生的位移与过渡。</small></span><input type="checkbox" data-hd-reduced-motion></label>
-            <label><span><strong>低性能模式</strong><small>关闭模糊和复杂阴影，保留清晰层级。</small></span><input type="checkbox" data-hd-low-performance></label>
+            <label><span><strong>Reduce motion</strong><small>Disable movement and transitions introduced by interface modes.</small></span><input type="checkbox" data-hd-reduced-motion></label>
+            <label><span><strong>Low-performance mode</strong><small>Disable blur and complex shadows while preserving a clear hierarchy.</small></span><input type="checkbox" data-hd-low-performance></label>
           </div>
-          <p class="hd-ui-note">旧用户默认保持“官方经典”；切换不会重载或中断当前会话。</p>
+          <p class="hd-ui-note">Existing users keep “Official Classic” by default. Switching modes will not reload or interrupt the current session.</p>
         </section>`
       if (document.documentElement.dataset.harnessMobile === 'true') {
         panel.dataset.hdMobileAppearance = 'true'
-        panel.querySelector('.hd-theme-heading h2').textContent = '手机外观'
-        panel.querySelector('.hd-theme-heading p').textContent = '皮肤仅保存在手机版，不会改变电脑端外观；所有面板保持清晰、不透明。'
-        panel.querySelector('[data-hd-restore]').textContent = '恢复手机默认皮肤'
+        panel.querySelector('.hd-theme-heading h2').textContent = 'Mobile appearance'
+        panel.querySelector('.hd-theme-heading p').textContent = 'Themes are stored only on mobile and do not change desktop appearance. All panels remain clear and opaque.'
+        panel.querySelector('[data-hd-restore]').textContent = 'Restore mobile defaults'
         panel.querySelector('[data-hd-appearance-tab="modes"]').hidden = true
         panel.querySelector('[data-hd-appearance-pane="modes"]').hidden = true
         panel.querySelector('[data-hd-choose-background]').hidden = true
         panel.querySelector('[data-hd-choose-wallpaper-engine]').hidden = true
         panel.querySelector('[data-hd-clear-background]').hidden = true
-        panel.querySelector('.hd-custom-heading p').textContent = '调整手机版配色；手机端不继承电脑壁纸，透明度会自动限制在可读范围。'
+        panel.querySelector('.hd-custom-heading p').textContent = 'Adjust mobile colors. Mobile does not inherit desktop wallpapers, and transparency is automatically limited for readability.'
       }
       const showAppearancePane = name => {
         panel.querySelectorAll('[data-hd-appearance-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.hdAppearanceTab === name)))
@@ -944,7 +944,7 @@
         return
       }
       const buttons = [...nav.querySelectorAll('button')]
-      const general = buttons.find(button => /通用设置|General/i.test(button.textContent || ''))
+      const general = buttons.find(button => /^General$/i.test(button.textContent || ''))
       if (!general) return
       const inactive = buttons.find(button => button !== general)
       const activeOnly = [...general.classList].filter(name => !inactive?.classList.contains(name))
@@ -953,7 +953,7 @@
       skinButton.className = inactive?.className || general.className
       skinButton.removeAttribute('aria-current')
       const label = skinButton.querySelector('span:last-child')
-      if (label) label.textContent = mobile ? '手机外观' : '外观与界面模式'
+      if (label) label.textContent = mobile ? 'Mobile appearance' : 'Appearance & interface mode'
       const icon = skinButton.querySelector('svg')
       if (icon) icon.outerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.1a6.9 6.9 0 1 0 0 13.8h1.1a1.35 1.35 0 0 0 .55-2.58.72.72 0 0 1 .3-1.38h1.15A3.8 3.8 0 0 0 14.9 7.1 6 6 0 0 0 8 1.1Zm-3.05 7A1.05 1.05 0 1 1 4.95 6a1.05 1.05 0 0 1 0 2.1Zm1.7-3A1.05 1.05 0 1 1 6.65 3a1.05 1.05 0 0 1 0 2.1Zm3.1-.15a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Zm2 2.2a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Z" fill="currentColor"/></svg>'
       general.parentElement.appendChild(skinButton)
