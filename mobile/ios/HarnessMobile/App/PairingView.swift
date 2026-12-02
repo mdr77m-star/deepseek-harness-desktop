@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// 配对页：未配对时的引导空状态、配对流程中的进度/错误状态、
-/// 已配对电脑的重新连接入口。所有文案以 LocalizedStringKey 字面量给出，
-/// 随系统字体（Dynamic Type）、深色模式自适应。
+/// Pairing screen: onboarding when no computer is paired, progress/error states during pairing,
+/// and a reconnect entry for computers that have already been paired. All copy uses LocalizedStringKey literals
+/// and adapts to system fonts (Dynamic Type) and dark mode.
 struct PairingView: View {
     @EnvironmentObject private var model: MobileSessionViewModel
     @Binding var manualCode: String
@@ -33,7 +33,7 @@ struct PairingView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    // MARK: - 顶部引导
+    // MARK: - Intro
 
     private var hero: some View {
         VStack(spacing: 14) {
@@ -41,7 +41,7 @@ struct PairingView: View {
                 .font(.system(size: heroSize, weight: .medium))
                 .foregroundStyle(.teal)
                 .accessibilityHidden(true)
-            Text("连接 Harness Desktop")
+            Text("Connect Harness Desktop")
                 .font(.title2.weight(.semibold))
             Text(heroSubtitle)
                 .font(.subheadline)
@@ -53,16 +53,16 @@ struct PairingView: View {
 
     private var heroSubtitle: LocalizedStringKey {
         if model.isPaired {
-            return "重新连接或更换电脑。"
+            return "Reconnect or switch to another computer."
         }
-        return "在电脑上打开 Harness Desktop，进入「手机同步」，扫描屏幕上的配对二维码。"
+        return "Open Harness Desktop on your computer, go to “Mobile sync,” and scan the pairing QR code displayed on the screen."
     }
 
-    // MARK: - 已配对的电脑
+    // MARK: - Paired computers
 
     private func savedDesktopCard(_ summary: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("已配对的电脑", systemImage: "desktopcomputer")
+            Label("Paired computers", systemImage: "desktopcomputer")
                 .font(.headline)
             Text(summary)
                 .font(.subheadline)
@@ -71,15 +71,15 @@ struct PairingView: View {
                 Button {
                     model.retry()
                 } label: {
-                    Label("重新连接", systemImage: "arrow.clockwise")
+                    Label("Reconnect", systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.bordered)
                 .disabled(model.state == .connected)
-                .accessibilityHint("使用已保存的配对信息重新连接这台电脑")
+                .accessibilityHint("Reconnect to this computer using the saved pairing information")
                 Spacer()
-                Button("忘记电脑", role: .destructive) { confirmForget = true }
+                Button("Forget computer", role: .destructive) { confirmForget = true }
                     .buttonStyle(.borderless)
-                    .accessibilityHint("清除本机保存的配对信息和登录数据")
+                    .accessibilityHint("Clear pairing information and sign-in data saved on this device")
             }
         }
         .padding(16)
@@ -87,7 +87,7 @@ struct PairingView: View {
         .accessibilityElement(children: .contain)
     }
 
-    // MARK: - 当前连接状态
+    // MARK: - Current connection status
 
     @ViewBuilder private var stateMessage: some View {
         switch model.state {
@@ -109,42 +109,42 @@ struct PairingView: View {
             .accessibilityAddTraits(.updatesFrequently)
         case .failed(let message):
             if model.isPaired {
-                StatusBannerView(style: .error, text: message, actionTitle: "重试") { model.retry() }
+                StatusBannerView(style: .error, text: message, actionTitle: "Retry") { model.retry() }
             } else {
                 StatusBannerView(style: .error, text: message)
             }
         }
     }
 
-    // MARK: - 扫描与手动配对
+    // MARK: - Scan and manual pairing
 
     private var scanButton: some View {
         Button {
             model.scannerPresented = true
         } label: {
-            Label("扫描电脑上的配对二维码", systemImage: "qrcode.viewfinder")
+            Label("Scan the pairing QR code on your computer", systemImage: "qrcode.viewfinder")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .accessibilityHint("打开相机扫描配对二维码，需要相机权限。")
+        .accessibilityHint("Open the camera to scan the pairing QR code. Camera permission is required.")
     }
 
     private var manualEntry: some View {
         VStack(spacing: 10) {
             Divider()
-            TextField("或粘贴 harnessmobile:// 配对地址", text: $manualCode, axis: .vertical)
+            TextField("Or paste a harnessmobile:// pairing address", text: $manualCode, axis: .vertical)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
                 .textFieldStyle(.roundedBorder)
-                .accessibilityLabel("配对地址")
+                .accessibilityLabel("Pairing address")
                 .submitLabel(.go)
                 .onSubmit { model.connect(manualCode) }
             Button {
                 model.connect(manualCode)
             } label: {
-                Text("连接")
+                Text("Connect")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -152,15 +152,15 @@ struct PairingView: View {
         }
     }
 
-    // MARK: - 安全说明
+    // MARK: - Security information
 
     private var securityFootnotes: some View {
         VStack(spacing: 10) {
-            Label("优先使用局域网；不可达时自动使用端到端加密的 WSS/443 后备线路。", systemImage: "lock.shield")
+            Label("Local network is preferred. If unreachable, an end-to-end encrypted WSS/443 fallback is used automatically.", systemImage: "lock.shield")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("iOS/iPadOS 版可安全访问 Harness 工作台，但不会也不能像 Android 无障碍服务一样控制其他 App。")
+            Text("The iOS/iPadOS app can securely access the Harness workbench, but it cannot control other apps like Android Accessibility Service can.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
