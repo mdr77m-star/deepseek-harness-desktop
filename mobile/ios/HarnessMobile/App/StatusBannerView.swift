@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 连接状态横幅：连接中（进度）或出错（可带重试动作）。
-/// 用于工作台页与配对页的“状态层级”，随 Dynamic Type 缩放，并为 VoiceOver 提供实时播报。
+/// Connection-status banner: progress while connecting or an error that may include a retry action.
+/// Used on the workbench and pairing screens. Scales with Dynamic Type and provides live VoiceOver announcements.
 struct StatusBannerView: View {
     enum Style {
         case connecting
@@ -28,7 +28,7 @@ struct StatusBannerView: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(style == .error ? Color.red : Color.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(style == .error ? "连接失败：\(text)" : text)
+                .accessibilityLabel(style == .error ? "Connection failed: \\(text)" : text)
             if let actionTitle, let action {
                 Button(actionTitle) { action() }
                     .font(.subheadline.weight(.semibold))
