@@ -50,8 +50,8 @@
   const clearAll = document.querySelector('#browserClearAll')
   let state = { visible: false, loading: false, url: '', origin: '', canGoBack: false, canGoForward: false, hasSiteData: false }
 
-  // 浏览器状态行：error → role=alert 播报；普通状态 → role=status。
-  // 所有状态写入都必须走本函数，确保一次错误后普通成功不会残留 role=alert。
+  // Browser status line: errors use role=alert; ordinary updates use role=status.
+  // All status updates must pass through this function so a normal success never retains role=alert after an error.
   function setBrowserStatus(text, { error = false } = {}) {
     statusText.textContent = text || ''
     statusText.setAttribute('role', error ? 'alert' : 'status')
@@ -116,14 +116,14 @@
       tab.dataset.tabId = item.id
       const title = document.createElement('span')
       title.className = 'browser-tab-title'
-      title.textContent = item.title || '新标签页'
-      title.title = item.url || item.title || '新标签页'
+      title.textContent = item.title || 'New tab'
+      title.title = item.url || item.title || 'New tab'
       title.addEventListener('click', async () => render(stateFromResult(await api.switchBrowserTab(item.id))))
       const close = document.createElement('button')
       close.className = 'browser-tab-close'
       close.type = 'button'
       close.textContent = '×'
-      close.setAttribute('aria-label', `关闭 ${item.title || '标签页'}`)
+      close.setAttribute('aria-label', `Close ${item.title || 'tab'}`)
       close.addEventListener('click', async event => {
         event.stopPropagation()
         render(stateFromResult(await api.closeBrowserTab(item.id)))
@@ -136,16 +136,16 @@
   function renderHistory(entries = []) {
     historyResults.replaceChildren()
     if (!entries.length) {
-      const empty = document.createElement('p'); empty.className = 'browser-utility-empty'; empty.textContent = '没有匹配的浏览历史'; historyResults.append(empty); return
+      const empty = document.createElement('p'); empty.className = 'browser-utility-empty'; empty.textContent = 'No matching browsing history'; historyResults.append(empty); return
     }
     for (const entry of entries) {
       const row = document.createElement('article'); row.className = 'browser-utility-item'
       const title = document.createElement('strong'); title.textContent = entry.title || entry.url
       const url = document.createElement('span'); url.textContent = entry.url; url.title = entry.url
       const actions = document.createElement('div'); actions.className = 'browser-utility-actions'
-      const reopen = document.createElement('button'); reopen.type = 'button'; reopen.textContent = '打开'
+      const reopen = document.createElement('button'); reopen.type = 'button'; reopen.textContent = 'Open'
       reopen.addEventListener('click', async () => { render(stateFromResult(await api.openBrowserHistory(entry.id))); await showPanel(historyPanel) })
-      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '删除'
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove'
       remove.addEventListener('click', async () => renderHistory((await api.removeBrowserHistory(entry.id)).entries || []))
       actions.append(reopen, remove); row.append(title, url, actions); historyResults.append(row)
     }
@@ -154,14 +154,14 @@
   function renderDownloads(items = []) {
     downloadResults.replaceChildren()
     if (!items.length) {
-      const empty = document.createElement('p'); empty.className = 'browser-utility-empty'; empty.textContent = '本次运行还没有下载'; downloadResults.append(empty); return
+      const empty = document.createElement('p'); empty.className = 'browser-utility-empty'; empty.textContent = 'No downloads in this session'; downloadResults.append(empty); return
     }
     for (const item of [...items].reverse()) {
       const row = document.createElement('article'); row.className = 'browser-utility-item'
-      const title = document.createElement('strong'); title.textContent = item.filename || '下载文件'
+      const title = document.createElement('strong'); title.textContent = item.filename || 'Downloaded file'
       const status = document.createElement('small')
-      const labels = { progressing: '下载中', completed: '已完成', cancelled: '已取消', interrupted: '已中断' }
-      status.textContent = `${labels[item.state] || item.state || '等待中'} · ${formatBytes(item.receivedBytes)}${item.totalBytes ? ` / ${formatBytes(item.totalBytes)}` : ''}${item.modelInitiated ? ' · 模型发起' : ''}`
+      const labels = { progressing: 'Downloading', completed: 'Completed', cancelled: 'Cancelled', interrupted: 'Interrupted' }
+      status.textContent = `${labels[item.state] || item.state || 'Waiting'} · ${formatBytes(item.receivedBytes)}${item.totalBytes ? ` / ${formatBytes(item.totalBytes)}` : ''}${item.modelInitiated ? ' · Started by model' : ''}`
       row.append(title, status)
       if (item.totalBytes > 0 && item.state === 'progressing') {
         const progress = document.createElement('progress'); progress.max = item.totalBytes; progress.value = Math.min(item.receivedBytes || 0, item.totalBytes); row.append(progress)
@@ -176,10 +176,10 @@
     }
   }
 
-  // 授权重聚焦守卫：当授权卡显示而窗口处于/重新落入后台时，防止「首个用于重新
-  // 激活窗口的鼠标点击」误触「本次授权/永久授权」。此时该次点击仅激活窗口并给出
-  // 提示，用户需再次点击才能真正授权。键盘激活（event.detail === 0）始终放行；
-  // 「拒绝/关闭」不会被视为授权，永远不会被吞掉。
+  // Authorization refocus guard: when the authorization card is visible and the window is in or returns to the background, prevent the first
+  // mouse click used to reactivate the window from accidentally choosing “Authorize this session” or “Authorize permanently.” That click only activates
+  // the window and shows a notice; the user must click again to authorize. Keyboard activation (event.detail === 0) is always allowed.
+  // “Deny” and “Close” are never treated as authorization and are never swallowed.
   let authorizationRefocusArmed = false
   let authorizationRefocusDisarmTimer = 0
 
@@ -204,7 +204,7 @@
     computerUseAuthorizationOverlay.dataset.refocus = 'true'
     if (computerUseAuthorizationRefocus) {
       computerUseAuthorizationRefocus.hidden = false
-      computerUseAuthorizationRefocus.textContent = '窗口此前处于后台：首次点击仅用于重新激活窗口，不会触发授权；您可用键盘 Tab+Enter 直接操作。'
+      computerUseAuthorizationRefocus.textContent = 'The window was in the background. The first click only reactivates it and does not authorize access. Use Tab + Enter to operate directly with the keyboard.'
     }
   }
 
@@ -221,7 +221,7 @@
       setComputerUseAuthorizationBusy(false)
     } else if (wasHidden) {
       computerUseAuthorizationStatus.textContent = ''
-      // 卡刚显示：按当前窗口焦点状态立即套用守卫；随后窗口 blur 会再次套用。
+      // When the card appears, apply the guard immediately based on current window focus; window blur will apply it again.
       if (document.hasFocus()) disarmAuthorizationRefocusGuard()
       else armAuthorizationRefocusGuard()
       setTimeout(() => {
@@ -231,7 +231,7 @@
     if (wasHidden !== hidden) syncNativeVisibility().catch(() => {})
   }
 
-  // 授权卡可见时窗口失焦＝用户随后很可能用鼠标点击授权卡来重新激活窗口。
+  // If the window loses focus while the authorization card is visible, the user will likely click the card to reactivate it.
   window.addEventListener('blur', () => {
     if (computerUseAuthorizationOverlay.classList.contains('hidden')) return
     // Re-arm even when already armed so a pending focus timer cannot disarm the
@@ -239,8 +239,8 @@
     armAuthorizationRefocusGuard()
   })
 
-  // focus 事件本身不能作为安全依据（它早于重聚焦 click 触发），故延迟解除守卫，
-  // 使真正来自卡片的重聚焦点击仍能被下方的 click 捕获关卡拦截。
+  // The focus event itself is not a safe signal (it fires before the refocus click), so release the guard after a delay
+  // to let the capture-phase click handler below intercept a refocus click that actually comes from the card.
   window.addEventListener('focus', () => {
     if (isRefocusDisarmed()) return
     if (authorizationRefocusDisarmTimer) clearTimeout(authorizationRefocusDisarmTimer)
@@ -255,9 +255,9 @@
     return Boolean(target.closest('#computerUseAuthorizationSession,#computerUseAuthorizationForever'))
   }
 
-  // 捕获阶段 pointerdown：守卫未解除时不阻断事件，仅把窗口带到前台（激活反馈），
-  // 实际的点击吞并由下方的 click 捕获关卡决定，避免 pointerdown 单独不足以保证
-  // click 不触发。
+  // Capture-phase pointerdown: while the guard is active, do not block the event; only bring the window to the foreground.
+  // The click is swallowed by the capture-phase click handler below, avoiding cases where pointerdown alone
+  // cannot guarantee that click will not fire.
   computerUseAuthorizationOverlay.addEventListener('pointerdown', event => {
     if (isRefocusDisarmed()) return
     if (event.pointerType && event.pointerType !== 'mouse') return
@@ -265,17 +265,17 @@
     window.focus()
   }, true)
 
-  // 捕获阶段 click：吞掉守卫下「首次鼠标点击授权按钮」的点击（event.detail > 0），
-  // 拒绝/关闭不受影响；键盘激活（event.detail === 0）一律放行。
+  // Capture-phase click: swallow the first mouse click on an authorization button while the guard is active (event.detail > 0).
+  // Deny/Close are unaffected; keyboard activation (event.detail === 0) is always allowed.
   computerUseAuthorizationOverlay.addEventListener('click', event => {
     if (isRefocusDisarmed()) return
-    if (!(event.detail > 0)) return // 键盘（Enter/Space）触发的 click 放行
-    if (!refocusTargetIsGrantButton(event.target)) return // 拒绝/关闭不被吞
+    if (!(event.detail > 0)) return // Allow keyboard-triggered click (Enter/Space)
+    if (!refocusTargetIsGrantButton(event.target)) return // Never swallow Deny/Close
     event.preventDefault()
     event.stopPropagation()
     disarmAuthorizationRefocusGuard()
     window.focus()
-    computerUseAuthorizationStatus.textContent = '窗口已重新激活；请再次点击选择授权方式（键盘 Tab+Enter 可直接操作）。'
+    computerUseAuthorizationStatus.textContent = 'The window has been reactivated. Click again to choose an authorization scope (or use Tab + Enter).'
   }, true)
 
   function renderComputerUse(value) {
@@ -284,12 +284,12 @@
 
   async function resolveComputerUseAuthorization(scope) {
     setComputerUseAuthorizationBusy(true)
-    computerUseAuthorizationStatus.textContent = scope === 'forever' ? '正在保存永久授权…' : '正在开启本次授权…'
+    computerUseAuthorizationStatus.textContent = scope === 'forever' ? 'Saving permanent authorization…' : 'Enabling authorization for this session…'
     try {
       renderComputerUse(await api.authorizeComputerUse(scope))
       setBrowserStatus(scope === 'forever'
-        ? '浏览器控制与 Computer Use 已永久开启；重启后会自动恢复共享控制。'
-        : '浏览器控制与 Computer Use 已完成本次共享授权。')
+        ? 'Browser control and Computer Use are permanently enabled and will be restored after restart.'
+        : 'Browser control and Computer Use have been authorized for this session.')
     } catch (error) {
       computerUseAuthorizationStatus.textContent = error.message || String(error)
     } finally {
@@ -301,7 +301,7 @@
     setComputerUseAuthorizationBusy(true)
     try {
       renderComputerUse(await api.declineComputerUseAuthorization())
-      setBrowserStatus('已拒绝本次 Computer Use 授权请求。')
+      setBrowserStatus('The current Computer Use authorization request was denied.')
     } catch (error) {
       computerUseAuthorizationStatus.textContent = error.message || String(error)
     } finally {
@@ -327,7 +327,7 @@
     if (Number.isFinite(Number(state.panelWidth))) document.documentElement.style.setProperty('--browser-panel-width', `${Number(state.panelWidth)}px`)
     wideModeButton.setAttribute('aria-pressed', String(state.wideMode === true))
     wideModeButton.textContent = state.wideMode ? '▣' : '□'
-    wideModeButton.setAttribute('aria-label', state.wideMode ? '退出宽屏验收模式' : '进入宽屏验收模式')
+    wideModeButton.setAttribute('aria-label', state.wideMode ? 'Exit wide review mode' : 'Enter wide review mode')
     renderTabs(state.tabs || [])
     renderDownloads(state.downloads || [])
     if (!historyPanel.classList.contains('hidden') && Array.isArray(state.history) && !historySearch.value.trim()) renderHistory(state.history)
@@ -343,26 +343,26 @@
     clearSite.disabled = resetting || !clearSiteConfirm.checked
     clearAll.disabled = resetting || !clearAllConfirm.checked
     reloadButton.textContent = state.loading ? '×' : '↻'
-    reloadButton.setAttribute('aria-label', state.loading ? '停止加载' : '刷新')
+    reloadButton.setAttribute('aria-label', state.loading ? 'Stop loading' : 'Refresh')
     if (document.activeElement !== address && state.url) address.value = state.url
-    profileOrigin.textContent = state.origin || '尚未打开站点'
-    loginState.textContent = state.hasSiteData ? '本站会话数据已保存在独立 Profile' : '未检测到本站 Cookie'
+    profileOrigin.textContent = state.origin || 'No site open yet'
+    loginState.textContent = state.hasSiteData ? 'This site’s session data is stored in the isolated profile' : 'No cookies detected for this site'
     const auditCount = Number(state.audit?.count) || 0
     const control = state.control || {}
     const sharedState = control.active
-      ? `共享控制已开启（${control.scope === 'forever' ? '永久授权' : '本次授权'}）`
+      ? `Shared control enabled (${control.scope === 'forever' ? 'permanent authorization' : 'this-session authorization'})`
       : control.granted
-        ? '共享控制已停止，授权仍有效'
-        : '等待共享 Computer Use 授权'
+        ? 'Shared control has stopped; authorization is still valid'
+        : 'Waiting for shared Computer Use authorization'
     const browserSessionState = state.session?.surface === 'background'
-      ? '浏览器会话正在后台运行（CDP/DOM 结构化通道）'
+      ? 'Browser session is running in the background (CDP/DOM structured channel)'
       : state.session?.surface === 'visible'
-        ? '浏览器会话正在右栏预览（CDP/DOM 结构化通道）'
+        ? 'Browser session is previewed in the right pane (CDP/DOM structured channel)'
         : state.session?.surface === 'unavailable'
-          ? '浏览器标签已失效，需要用户刷新或新建标签页'
-          : '浏览器会话将在首次模型导航时后台启动'
-    const attention = state.attentionRequired ? '；有关键动作等待本次允许或拒绝' : ''
-    privacySummary.textContent = `${sharedState}；公网普通浏览动作无需按域名授权；${browserSessionState}；本次运行保留 ${auditCount} 条脱敏审计元数据${attention}。`
+          ? 'Browser tab is no longer valid. Refresh it or open a new tab'
+          : 'Browser session will start in the background on the first model navigation'
+    const attention = state.attentionRequired ? '; a critical action is waiting for your allow/deny decision' : ''
+    privacySummary.textContent = `${sharedState}; ordinary public web browsing does not require per-domain authorization; ${browserSessionState}; this run retains ${auditCount} redacted audit metadata record(s)${attention}.`
     pendingActions.replaceChildren()
     for (const pending of state.pendingConfirmations || []) {
       const row = document.createElement('div')
@@ -370,20 +370,20 @@
       text.textContent = `${pending.action} · ${pending.summary || pending.origin}`
       if (pending.confirmed) {
         const allowed = document.createElement('strong')
-        allowed.textContent = '已允许，等待模型继续'
+        allowed.textContent = 'Allowed. Waiting for the model to continue'
         row.append(text, allowed)
       } else {
         const confirm = document.createElement('button')
-        confirm.textContent = '本次允许'
+        confirm.textContent = 'Allow once'
         confirm.addEventListener('click', async () => { await api.confirmBrowserModelAction(pending.id); render(await api.getBrowserState()) })
         const reject = document.createElement('button')
-        reject.textContent = '拒绝'
+        reject.textContent = 'Deny'
         reject.addEventListener('click', async () => { await api.rejectBrowserModelAction(pending.id); render(await api.getBrowserState()) })
         row.append(text, confirm, reject)
       }
       pendingActions.append(row)
     }
-    setBrowserStatus(resetting ? '正在安全重置独立 Profile，浏览与模型操作已暂停…' : state.error || (state.title ? `${state.title} · 独立 Profile` : '独立 Profile · 用户可直接登录'), { error: !resetting && Boolean(state.error) })
+    setBrowserStatus(resetting ? 'Securely resetting the isolated profile. Browsing and model actions are paused…' : state.error || (state.title ? `${state.title} · isolated profile` : 'Isolated profile · sign in directly'), { error: !resetting && Boolean(state.error) })
   }
 
   async function open() {
@@ -415,7 +415,7 @@
     const value = address.value.trim()
     if (!value) return
     goButton.disabled = true
-    setBrowserStatus('正在打开…')
+    setBrowserStatus('Opening…')
     try { render(await api.navigateBrowser(value)) }
     catch (error) { setBrowserStatus(error.message || String(error), { error: true }) }
     finally { goButton.disabled = false }
@@ -449,7 +449,7 @@
     historyClearConfirm.checked = false
     historyClear.disabled = true
     renderHistory([])
-    setBrowserStatus('浏览历史已清空。')
+    setBrowserStatus('Browsing history cleared.')
   })
   let resizing = false
   resizeHandle.addEventListener('pointerdown', event => {
@@ -516,7 +516,7 @@
     try {
       render(await api.clearBrowserSiteData({ confirmed: true }))
       clearSiteConfirm.checked = false
-      setBrowserStatus('已清除当前站点登录数据。')
+      setBrowserStatus('Sign-in data for the current site was cleared.')
     } catch (error) {
       setBrowserStatus(error.message || String(error), { error: true })
       clearSite.disabled = !clearSiteConfirm.checked
@@ -528,7 +528,7 @@
     try {
       render(await api.clearAllBrowserData({ confirmed: true }))
       clearAllConfirm.checked = false
-      setBrowserStatus('独立浏览器 Profile 已重置。')
+      setBrowserStatus('The isolated browser profile was reset.')
     } catch (error) {
       setBrowserStatus(error.message || String(error), { error: true })
       clearAll.disabled = !clearAllConfirm.checked
