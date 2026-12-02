@@ -259,7 +259,7 @@ final class NativeP2pClient implements AutoCloseable {
             return;
         }
         openSocksServer(activeGeneration);
-        reportDirectFailure(activeGeneration, "桌面或个人中继不支持 P2P v2，继续使用旧版 WSS/443");
+        reportDirectFailure(activeGeneration, "The desktop or personal relay does not support P2P v2. Continuing with legacy WSS/443");
     }
 
     static boolean hasNativeP2pV2Capability(JSONObject message) {
@@ -306,7 +306,7 @@ final class NativeP2pClient implements AutoCloseable {
             ensurePeerConnection(activeGeneration);
             peerConnection.setRemoteDescription(new SimpleSdpObserver() {
                 @Override public void onSetSuccess() { createAndSendAnswer(activeGeneration); }
-                @Override public void onSetFailure(String error) { disableDirect(activeGeneration, "无法设置 P2P offer: " + error); }
+                @Override public void onSetFailure(String error) { disableDirect(activeGeneration, "Unable to set P2P offer: " + error); }
             }, new SessionDescription(SessionDescription.Type.OFFER, sdp));
         } else if (SIGNAL_ICE.equals(kind)) {
             validateIceSession(signal);
@@ -410,10 +410,10 @@ final class NativeP2pClient implements AutoCloseable {
                             fail(activeGeneration, error);
                         }
                     }
-                    @Override public void onSetFailure(String error) { disableDirect(activeGeneration, "无法设置 P2P answer: " + error); }
+                    @Override public void onSetFailure(String error) { disableDirect(activeGeneration, "Unable to set P2P answer: " + error); }
                 }, answer);
             }
-            @Override public void onCreateFailure(String error) { disableDirect(activeGeneration, "无法创建 P2P answer: " + error); }
+            @Override public void onCreateFailure(String error) { disableDirect(activeGeneration, "Unable to create P2P answer: " + error); }
         }, new MediaConstraints());
     }
 
@@ -479,7 +479,7 @@ final class NativeP2pClient implements AutoCloseable {
                 if (channel.state() == DataChannel.State.OPEN) {
                     promoteDirectIfValidated(activeGeneration);
                 } else if (channel.state() == DataChannel.State.CLOSED) {
-                    disableDirect(activeGeneration, "P2P DataChannel 已关闭，继续使用 WSS/443");
+                    disableDirect(activeGeneration, "P2P DataChannel closed. Continuing with WSS/443");
                 }
             }
             @Override public void onMessage(DataChannel.Buffer buffer) { handleDirectPacket(activeGeneration, buffer); }
@@ -524,7 +524,7 @@ final class NativeP2pClient implements AutoCloseable {
             try { openSocksServer(activeGeneration); }
             catch (IOException error) { fail(activeGeneration, error); return; }
         }
-        disableDirect(activeGeneration, "P2P 协商超时，继续使用 WSS/443");
+        disableDirect(activeGeneration, "P2P negotiation timed out. Continuing with WSS/443");
     }
 
     private void disableDirect(long activeGeneration, String message) {
@@ -545,7 +545,7 @@ final class NativeP2pClient implements AutoCloseable {
         directReported = false;
         directFailureReported = true;
         Listener active = listener;
-        if (active != null) active.onDirectFailure(message == null ? "P2P 未接通" : message);
+        if (active != null) active.onDirectFailure(message == null ? "P2P is not connected" : message);
     }
 
     static void acceptLoop(ServerSocket server, Executor workers, Consumer<Socket> handler, Consumer<Throwable> failure) {
@@ -627,11 +627,11 @@ final class NativeP2pClient implements AutoCloseable {
     }
 
     private void handleDirectPacket(long activeGeneration, DataChannel.Buffer buffer) {
-        if (!buffer.binary) { disableDirect(activeGeneration, "P2P DataChannel 收到非二进制帧"); return; }
+        if (!buffer.binary) { disableDirect(activeGeneration, "P2P DataChannel received a non-binary frame"); return; }
         ByteBuffer source = buffer.data.slice();
         int size = source.remaining();
         if (!isBoundedTunnelPacketSize(size)) {
-            disableDirect(activeGeneration, "P2P DataChannel 帧大小无效");
+            disableDirect(activeGeneration, "P2P DataChannel frame size is invalid");
             return;
         }
         byte[] packet = new byte[size];
@@ -704,7 +704,7 @@ final class NativeP2pClient implements AutoCloseable {
             if (!directUsable || direct == null || direct.state() != DataChannel.State.OPEN
                 || direct.bufferedAmount() + packet.length > MAX_BUFFERED_BYTES
                 || !direct.send(new DataChannel.Buffer(ByteBuffer.wrap(packet), true))) {
-                disableDirect(generation, "P2P 直连拥塞或已关闭，现有直连流已关闭，新连接使用 WSS/443");
+                disableDirect(generation, "P2P direct route is congested or closed. Existing direct streams were closed; new connections will use WSS/443");
                 throw new IOException("P2P direct path is unavailable; stream was not rebound");
             }
             return;
