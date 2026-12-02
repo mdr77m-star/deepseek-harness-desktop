@@ -164,7 +164,6 @@
     "win": {
       "icon": "build/.icon-ico/icon.ico",
       "electronLanguages": [
-        "zh-CN",
         "en-US"
       ],
       "target": [
