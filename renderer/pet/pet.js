@@ -55,16 +55,16 @@ function syncWindowShape() {
 }
 
 const messages = {
-  working: '正在努力工作…',
-  'needs-input': '有任务在等你决定',
-  blocked: '任务遇到问题了',
-  ready: '任务完成啦！',
-  celebrating: '完成！一起庆祝吧',
-  sleeping: '需要休息一下…',
-  hungry: '有点饿了',
-  wave: '我在呢～',
-  feeding: '好吃！谢谢主人',
-  drag: '要带我去哪里？'
+  working: 'Working hard…',
+  'needs-input': 'A task is waiting for your decision',
+  blocked: 'A task needs attention',
+  ready: 'Task completed!',
+  celebrating: 'Done! Let’s celebrate together',
+  sleeping: 'Time for a little rest…',
+  hungry: 'I’m getting hungry',
+  wave: 'I’m right here~',
+  feeding: 'Yum! Thank you',
+  drag: 'Where are we going?',
 }
 
 function resolvedMotion(preference = 'system') {
@@ -282,7 +282,7 @@ function render(next) {
   if (next.lastAutoFeed?.at && next.lastAutoFeed.at !== lastAutoFeedAt) {
     lastAutoFeedAt = next.lastAutoFeed.at
     behavior.perform('feeding', 4200, { force: true, source: 'auto-feed' })
-    showSpeech(`我自己吃了 ${next.lastAutoFeed.quantity} 颗 TOK`)
+    showSpeech(`I fed myself ${next.lastAutoFeed.quantity} TOK`)
   }
   const cue = next.companionCue
   if (cue?.id && cue.id !== lastCompanionCueId) {
@@ -363,7 +363,7 @@ const interaction = new PetInteractionEngine({
     } else if (event.type === 'pet-start') {
       if (dragging) dragging.petting = true
       behavior.perform('petting', 0, { force: true, source: 'interaction' })
-      showSpeech('好舒服，再摸摸我吧')
+      showSpeech('That feels nice. Pet me again!')
     } else if (event.type === 'pet-end') {
       api.interact('petting').catch(() => {})
       behavior.perform('petting', 1200, { force: true, source: 'interaction' })
