@@ -59,9 +59,9 @@ final class MobileAppUpdateChecker {
             try {
                 HttpURLConnection connection = open(manifestUrl);
                 int status = connection.getResponseCode();
-                if (status != 200) throw new IllegalStateException("更新清单响应异常：" + status);
+                if (status != 200) throw new IllegalStateException("Unexpected update manifest response: " + status);
                 int declaredLength = connection.getContentLength();
-                if (declaredLength > MAX_MANIFEST_BYTES) throw new IllegalArgumentException("更新清单过大");
+                if (declaredLength > MAX_MANIFEST_BYTES) throw new IllegalArgumentException("Update manifest is too large");
                 String body;
                 try (InputStream input = connection.getInputStream()) {
                     body = new String(readBounded(input, MAX_MANIFEST_BYTES), StandardCharsets.UTF_8);
@@ -81,16 +81,16 @@ final class MobileAppUpdateChecker {
             File temporary = null;
             try {
                 File directory = new File(context.getCacheDir(), "mobile-updates");
-                if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("无法创建更新目录");
+                if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Unable to create the update directory");
                 temporary = new File(directory, "Harness-Mobile-" + update.version + ".apk.part");
                 File verified = new File(directory, "Harness-Mobile-" + update.version + ".apk");
-                if (!temporary.delete() && temporary.exists()) throw new IllegalStateException("无法清理旧更新文件");
-                if (!verified.delete() && verified.exists()) throw new IllegalStateException("无法替换旧更新文件");
+                if (!temporary.delete() && temporary.exists()) throw new IllegalStateException("Unable to remove the previous update file");
+                if (!verified.delete() && verified.exists()) throw new IllegalStateException("Unable to replace the previous update file");
 
                 HttpURLConnection connection = open(update.url);
                 int status = connection.getResponseCode();
                 long declaredLength = connection.getContentLengthLong();
-                if (status != 200 || declaredLength > MAX_APK_BYTES) throw new IllegalStateException("APK 下载响应异常");
+                if (status != 200 || declaredLength > MAX_APK_BYTES) throw new IllegalStateException("Unexpected APK download response");
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 long total = 0;
                 try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(temporary)) {
@@ -98,7 +98,7 @@ final class MobileAppUpdateChecker {
                     int read;
                     while ((read = input.read(buffer)) >= 0) {
                         total += read;
-                        if (total > MAX_APK_BYTES) throw new IllegalArgumentException("APK 文件过大");
+                        if (total > MAX_APK_BYTES) throw new IllegalArgumentException("APK file is too large");
                         digest.update(buffer, 0, read);
                         output.write(buffer, 0, read);
                     }
@@ -106,9 +106,9 @@ final class MobileAppUpdateChecker {
                 } finally {
                     connection.disconnect();
                 }
-                if (total <= 0 || !hex(digest.digest()).equals(update.sha256)) throw new SecurityException("APK SHA-256 校验失败");
+                if (total <= 0 || !hex(digest.digest()).equals(update.sha256)) throw new SecurityException("APK SHA-256 verification failed");
                 verifyInstalledSigningIdentity(context, temporary);
-                if (!temporary.renameTo(verified)) throw new IllegalStateException("无法提交已校验 APK");
+                if (!temporary.renameTo(verified)) throw new IllegalStateException("Unable to commit the verified APK");
                 File result = verified;
                 mainHandler.post(() -> callback.complete(result, null));
             } catch (Exception error) {
@@ -122,14 +122,14 @@ final class MobileAppUpdateChecker {
 
     static Update parse(String body, String currentVersion) throws Exception {
         JSONObject root = new JSONObject(body);
-        if (root.optInt("schemaVersion", 0) != 1) throw new IllegalArgumentException("不支持的手机更新清单");
+        if (root.optInt("schemaVersion", 0) != 1) throw new IllegalArgumentException("Unsupported mobile update manifest");
         JSONObject android = root.getJSONObject("platforms").getJSONObject("android");
         String version = android.getString("version").trim();
         String url = android.getString("url").trim();
         String sha256 = android.getString("sha256").trim().toLowerCase();
-        if (!version.matches("[0-9]+(?:\\.[0-9]+){1,3}")) throw new IllegalArgumentException("Android 更新版本无效");
-        if (!isSafeHttpsUrl(url, true)) throw new IllegalArgumentException("Android 更新必须是无凭据的 HTTPS APK");
-        if (!sha256.matches("[0-9a-f]{64}")) throw new IllegalArgumentException("Android APK SHA-256 无效");
+        if (!version.matches("[0-9]+(?:\\.[0-9]+){1,3}")) throw new IllegalArgumentException("Invalid Android update version");
+        if (!isSafeHttpsUrl(url, true)) throw new IllegalArgumentException("Android updates must use a credential-free HTTPS APK URL");
+        if (!sha256.matches("[0-9a-f]{64}")) throw new IllegalArgumentException("Invalid Android APK SHA-256");
         if (compareVersions(version, currentVersion) <= 0) return null;
         return new Update(version, url, sha256, android.optBoolean("required", false));
     }
@@ -169,11 +169,11 @@ final class MobileAppUpdateChecker {
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo archive = manager.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
         PackageInfo installed = manager.getPackageInfo(context.getPackageName(), flags);
-        if (archive == null || !context.getPackageName().equals(archive.packageName)) throw new SecurityException("APK 包名不匹配");
+        if (archive == null || !context.getPackageName().equals(archive.packageName)) throw new SecurityException("APK package name does not match");
         Set<String> archiveSigners = signerDigests(archive);
         Set<String> installedSigners = signerDigests(installed);
         archiveSigners.retainAll(installedSigners);
-        if (archiveSigners.isEmpty()) throw new SecurityException("APK 应用签名与当前安装不一致");
+        if (archiveSigners.isEmpty()) throw new SecurityException("APK signing certificate does not match the installed app");
     }
 
     @SuppressWarnings("deprecation")
@@ -205,7 +205,7 @@ final class MobileAppUpdateChecker {
         byte[] buffer = new byte[8 * 1024];
         int read;
         while ((read = input.read(buffer)) >= 0) {
-            if (output.size() + read > limit) throw new IllegalArgumentException("更新清单过大");
+            if (output.size() + read > limit) throw new IllegalArgumentException("Update manifest is too large");
             output.write(buffer, 0, read);
         }
         return output.toByteArray();
