@@ -22,10 +22,10 @@
   const message = document.querySelector('#storageMessage')
 
   const categoryLabels = Object.freeze({
-    runtime: '运行时',
-    'dsh-home': 'Harness 数据',
-    temp: '临时文件',
-    workspace: '工作区'
+    runtime: 'Runtime',
+    'dsh-home': 'Harness data',
+    temp: 'Temporary files',
+    workspace: 'Workspace'
   })
   let scanState = null
   let activePreview = null
@@ -64,17 +64,17 @@
     const automatic = status.automaticCache
     const lastRun = automatic?.lastRun
     rootLabel.textContent = automatic?.enabled
-      ? `HarnessData 本地数据 · 应用缓存自动维护${lastRun?.ok ? ` · 上次释放 ${formatBytes(lastRun.freedBytes)}` : ''} · 受保护数据永不自动清理`
-      : 'HarnessData 本地数据 · 受保护数据不会自动清理'
+      ? `HarnessData local data · App cache is maintained automatically${lastRun?.ok ? ` · Last freed ${formatBytes(lastRun.freedBytes)}` : ''} · Protected data is never cleaned automatically`
+      : 'HarnessData local data · Protected data is never cleaned automatically'
     categories.replaceChildren(...list.map(([kind, category]) => {
       const card = document.createElement('div')
       card.className = 'storage-category'
       const name = document.createElement('strong')
       name.textContent = categoryLabels[kind] || kind
       const size = document.createElement('span')
-      size.textContent = category.exists ? formatBytes(category.size) : '尚未创建'
+      size.textContent = category.exists ? formatBytes(category.size) : 'Not created yet'
       const count = document.createElement('span')
-      count.textContent = category.exists ? `${category.entryCount || 0} 个顶层项目` : '0 个项目'
+      count.textContent = category.exists ? `${category.entryCount || 0} top-level item(s)` : '0 items'
       card.append(name, size, count)
       return card
     }))
@@ -82,15 +82,15 @@
 
   async function scan() {
     refreshButton.disabled = true
-    total.textContent = '正在扫描…'
-    setMessage('扫描只读取目录大小，不会修改任何数据。')
+    total.textContent = 'Scanning…'
+    setMessage('Scanning reads directory sizes only and does not modify any data.')
     try {
       const [report, status] = await Promise.all([api.scanStorage(), api.getStorageStatus()])
       renderScan(report, status)
-      setMessage('扫描完成；只有超过 7 天的应用自有缓存会后台维护，其他删除仍需预览和确认。')
+      setMessage('Scan complete. Only app-managed cache older than 7 days is maintained automatically. Other deletions still require preview and confirmation.')
     } catch (error) {
       setMessage(error.message || String(error), true)
-      total.textContent = '扫描失败'
+      total.textContent = 'Scan failed'
     } finally {
       refreshButton.disabled = false
     }
@@ -107,11 +107,11 @@
   function renderPreview(plan) {
     activePreview = plan
     previewPanel.classList.remove('hidden')
-    previewSummary.textContent = `${plan.summary.candidates} 项 · ${formatBytes(plan.summary.freedBytes)}`
+    previewSummary.textContent = `${plan.summary.candidates} item(s) · ${formatBytes(plan.summary.freedBytes)}`
     previewList.replaceChildren(...plan.deletions.map(item => {
       const row = document.createElement('li')
       const label = document.createElement('span')
-      label.textContent = item.kind === 'runtime-old' ? `旧运行时：${item.name}` : item.kind === 'cache' ? `缓存：${item.name}` : `临时项：${item.name}`
+      label.textContent = item.kind === 'runtime-old' ? `Old runtime: ${item.name}` : item.kind === 'cache' ? `Cache: ${item.name}` : `Temporary item: ${item.name}`
       const size = document.createElement('strong')
       size.textContent = formatBytes(item.size)
       row.append(label, size)
@@ -119,7 +119,7 @@
     }))
     if (plan.deletions.length === 0) {
       const empty = document.createElement('li')
-      empty.textContent = '当前选择范围内没有可安全清理的项目。'
+      empty.textContent = 'There are no safe cleanup candidates in the selected scope.'
       previewList.append(empty)
     }
     confirm.checked = false
@@ -130,7 +130,7 @@
   async function previewCleanup() {
     previewButton.disabled = true
     resetPreview()
-    setMessage('正在生成只读清理预览…')
+    setMessage('Generating a read-only cleanup preview…')
     try {
       const plan = await api.previewStorageCleanup({
         includeOldRuntimes: oldRuntimes.checked,
@@ -139,7 +139,7 @@
         tempEntries: selectedTempEntries()
       })
       renderPreview(plan)
-      setMessage('请逐项检查预览；只有勾选确认后才会执行。')
+      setMessage('Review every item in the preview. Cleanup runs only after you confirm.')
     } catch (error) {
       setMessage(error.message || String(error), true)
     } finally {
@@ -151,13 +151,13 @@
     if (!activePreview || !confirm.checked) return
     applyButton.disabled = true
     confirm.disabled = true
-    setMessage('正在执行已确认的清理计划…')
+    setMessage('Executing the confirmed cleanup plan…')
     try {
       const result = await api.applyStorageCleanup({ previewId: activePreview.previewId, confirmed: true })
       const applied = (result.applied || []).filter(item => item.applied).length
       resetPreview()
       await scan()
-      setMessage(`清理完成：${applied} 项，预计释放 ${formatBytes(result.summary.freedBytes)}。`)
+      setMessage(`Cleanup complete: ${applied} item(s), approximately ${formatBytes(result.summary.freedBytes)} freed.`)
     } catch (error) {
       setMessage(error.message || String(error), true)
       confirm.disabled = false
