@@ -35,11 +35,11 @@ public final class DocumentPickerActivity extends Activity {
             String encoded = getIntent().getStringExtra("contentBase64");
             try { content = encoded == null || encoded.trim().isEmpty() ? new byte[0] : Base64.decode(encoded, Base64.DEFAULT); }
             catch (IllegalArgumentException error) {
-                fail("INVALID_FILE_CONTENT", "待保存文件内容无效。 ");
+                fail("INVALID_FILE_CONTENT", "The file content to be saved is invalid. ");
                 return;
             }
             if (content.length > 8 * 1024 * 1024) {
-                fail("FILE_TOO_LARGE", "待保存文件超过 8 MB 安全上限。 ");
+                fail("FILE_TOO_LARGE", "The file to be saved exceeds the 8 MB safety limit. ");
                 return;
             }
         } else {
@@ -54,7 +54,7 @@ public final class DocumentPickerActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != REQUEST_DOCUMENT) return;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
-            fail("FILE_PICKER_CANCELLED", "用户取消了系统文件选择。 ");
+            fail("FILE_PICKER_CANCELLED", "The user cancelled the system file picker. ");
             return;
         }
         Uri uri = data.getData();
@@ -75,22 +75,22 @@ public final class DocumentPickerActivity extends Activity {
     private void readDocument(Uri uri) {
         new Thread(() -> {
             try (InputStream input = getContentResolver().openInputStream(uri)) {
-                if (input == null) throw new IllegalStateException("无法读取所选文件");
+                if (input == null) throw new IllegalStateException("Unable to read the selected file");
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
                 byte[] buffer = new byte[16 * 1024];
                 int count;
                 int total = 0;
                 while ((count = input.read(buffer)) >= 0) {
                     total += count;
-                    if (total > maxBytes) throw new IllegalStateException("所选文件超过授权读取上限");
+                    if (total > maxBytes) throw new IllegalStateException("The selected file exceeds the authorized read limit");
                     output.write(buffer, 0, count);
                 }
                 JSONObject data = metadata(uri)
                     .put("size", total)
                     .put("base64", Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP));
-                complete(ControlResult.ok(commandId, "已读取用户明确选择的文件。", data));
+                complete(ControlResult.ok(commandId, "Read the file explicitly selected by the user.", data));
             } catch (Exception error) {
-                complete(ControlResult.fail(commandId, "FILE_READ_FAILED", "读取所选文件失败：" + error.getMessage()));
+                complete(ControlResult.fail(commandId, "FILE_READ_FAILED", "Failed to read the selected file: " + error.getMessage()));
             }
         }, "HarnessDocumentRead").start();
     }
@@ -98,13 +98,13 @@ public final class DocumentPickerActivity extends Activity {
     private void writeDocument(Uri uri) {
         new Thread(() -> {
             try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
-                if (output == null) throw new IllegalStateException("无法写入所选文件");
+                if (output == null) throw new IllegalStateException("Unable to write the selected file");
                 output.write(content);
                 output.flush();
                 JSONObject data = metadata(uri).put("size", content.length);
-                complete(ControlResult.ok(commandId, "已保存到用户明确选择的位置。", data));
+                complete(ControlResult.ok(commandId, "Saved to the location explicitly selected by the user.", data));
             } catch (Exception error) {
-                complete(ControlResult.fail(commandId, "FILE_WRITE_FAILED", "保存文件失败：" + error.getMessage()));
+                complete(ControlResult.fail(commandId, "FILE_WRITE_FAILED", "Failed to save the file: " + error.getMessage()));
             }
         }, "HarnessDocumentWrite").start();
     }
