@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -41,11 +41,11 @@
       <span class="visually-hidden">Toggle right workspace</span>
     </button>
     <aside id="browserSidebar" class="browser-sidebar dsh-right-workspace hidden" aria-label="Right workspace" aria-hidden="true">
-      <div id="browserResizeHandle" class="browser-resize-handle dsh-right-workspace__handle" role="separator" aria-label="拖动调整Right workspace宽度" aria-orientation="vertical" tabindex="0"></div>
+      <div id="browserResizeHandle" class="browser-resize-handle dsh-right-workspace__handle" role="separator" aria-label="Drag to resize the right workspace" aria-orientation="vertical" tabindex="0"></div>
       <header class="browser-sidebar-header dsh-right-workspace__header">
-        <button id="rightWorkspaceBack" class="dsh-right-workspace__back" type="button" aria-label="返回上一个面板">←</button>
+        <button id="rightWorkspaceBack" class="dsh-right-workspace__back" type="button" aria-label="Back to previous panel">←</button>
         <strong id="rightWorkspaceTitle" class="dsh-right-workspace__title">Browser</strong>
-        <nav class="right-workspace-modes" aria-label="Right workspace内容">
+        <nav class="right-workspace-modes" aria-label="Right workspace content">
           <button id="rightWorkspaceBrowserButton" type="button" data-right-workspace-mode="browser" aria-pressed="true">Browser</button>
           <button id="rightWorkspaceFilesButton" type="button" data-right-workspace-mode="files" aria-pressed="false">Files</button>
           <button id="rightWorkspaceSchedulesButton" type="button" data-right-workspace-mode="schedules" aria-pressed="false">Scheduled</button>
@@ -55,10 +55,10 @@
         <button id="browserWideMode" class="right-workspace-browser-only" type="button" aria-pressed="false" title="Wide review mode">□</button>
         <button id="browserHistoryButton" class="right-workspace-browser-only" type="button" aria-label="Browsing history" aria-controls="browserHistoryPanel" aria-expanded="false" title="Browsing history">◷</button>
         <button id="browserDownloadsButton" class="right-workspace-browser-only" type="button" aria-label="Download status" aria-controls="browserDownloadsPanel" aria-expanded="false" title="Download status">↓</button>
-        <button id="browserProfileButton" class="right-workspace-browser-only" type="button" aria-label="Profile 与登录数据" title="Profile 与登录数据">⋯</button>
+        <button id="browserProfileButton" class="right-workspace-browser-only" type="button" aria-label="Profile and sign-in data" title="Profile and sign-in data">⋯</button>
         <button id="closeBrowserSidebar" class="browser-sidebar-close dsh-right-workspace__close" type="button" aria-label="CloseRight workspace">×</button>
       </header>
-      <nav class="browser-tab-strip" aria-label="Browser标签页">
+      <nav class="browser-tab-strip" aria-label="Browser tabs">
         <div id="browserTabs" class="browser-tabs" role="tablist"></div>
         <button id="browserNewTab" type="button" aria-label="New tab" title="New tab">＋</button>
       </nav>
@@ -73,23 +73,23 @@
         <header><h3>Browsing history</h3><button id="closeBrowserHistory" type="button" aria-label="CloseBrowsing history">×</button></header>
         <form id="browserHistorySearchForm" class="browser-history-search"><input id="browserHistorySearch" type="search" maxlength="200" placeholder="Search titles or URLs" aria-label="SearchBrowsing history" /><button type="submit">Search</button></form>
         <div id="browserHistoryResults" class="browser-utility-list" aria-live="polite"></div>
-        <div class="browser-panel-danger"><label><input id="browserHistoryClearConfirm" type="checkbox" /> 确认ClearAllBrowsing history</label><button id="browserHistoryClear" class="danger" type="button" disabled>Clear history</button></div>
+        <div class="browser-panel-danger"><label><input id="browserHistoryClearConfirm" type="checkbox" /> Confirm clearing all browsing history</label><button id="browserHistoryClear" class="danger" type="button" disabled>Clear history</button></div>
       </section>
       <section id="browserDownloadsPanel" class="browser-utility-panel hidden" aria-label="Download status">
         <header><h3>Download status</h3><button id="closeBrowserDownloads" type="button" aria-label="CloseDownload status">×</button></header>
-        <p>下载FilesSave在系统下载目录；Model发起的下载仍受确认、大小和路径限制。</p>
+        <p>Downloads are saved in the system Downloads folder. Model-initiated downloads remain subject to confirmation, size, and path limits.</p>
         <div id="browserDownloadResults" class="browser-utility-list" aria-live="polite"></div>
       </section>
       <section id="browserProfilePanel" class="browser-profile-panel hidden">
-        <h3>独立Browser Profile</h3>
-        <p>Website sign-ins are stored only in <strong>Harness Browser</strong> 中，与官方 Harness 会话完全隔离。</p>
+        <h3>Isolated browser profile</h3>
+        <p>Website sign-ins are stored only in <strong>Harness Browser</strong> and are fully isolated from official Harness sessions.</p>
         <div class="browser-profile-status"><span id="browserProfileOrigin">No site open yet</span><strong id="browserLoginState">No session data for this site</strong></div>
         <p>Sign in directly on the website below. The model cannot read passwords, cookies, verification codes, or tokens.</p>
         <div id="browserPendingActions" class="browser-pending-actions"></div>
         <label><input id="browserClearSiteConfirm" type="checkbox" /> I confirm that I want to clear sign-in data for this site</label>
         <button id="browserClearSite" class="danger" type="button" disabled>Clear current site</button>
-        <p id="browserPrivacySummary">Browser控制复用 Computer Use 授权；本次运行保留 0 条脱敏审计元数据。</p>
-        <label><input id="browserClearAllConfirm" type="checkbox" /> 确认清除登录数据、缓存、Browsing history与审计元数据</label>
+        <p id="browserPrivacySummary">Browser control reuses Computer Use authorization. This run retains 0 redacted audit metadata records.</p>
+        <label><input id="browserClearAllConfirm" type="checkbox" /> Confirm clearing sign-in data, cache, browsing history, and audit metadata</label>
         <button id="browserClearAll" class="danger" type="button" disabled>Reset entire isolated profile</button>
         <button id="closeBrowserProfile" type="button">Return to webpage</button>
       </section>
@@ -98,14 +98,14 @@
     </aside>
     <section id="petPanel" class="pet-panel hidden" role="dialog" aria-label="Maid Whale" aria-hidden="true">
       <header class="pet-panel-header">
-        <div><strong>Maid Whale</strong><span id="petPanelStatus">正在休息</span></div>
+        <div><strong>Maid Whale</strong><span id="petPanelStatus">Resting</span></div>
         <button id="closePetPanel" type="button" aria-label="Close">×</button>
       </header>
       <section class="pet-bond-card" aria-label="Companion relationship">
         <div class="pet-bond-heading"><span><strong id="petBondTitle">First meeting</strong><small id="petBondLevel">Lv.1</small></span><span id="petBondSummary">No shared tasks today yet</span></div>
         <progress id="petBondProgress" max="100" value="0" aria-label="Bond progress"></progress>
       </section>
-      <div class="pet-vitals" aria-label="Maid Whale状态">
+      <div class="pet-vitals" aria-label="Maid Whale status">
         <label><span>Fullness</span><progress id="petFullness" max="100" value="80"></progress><strong id="petFullnessText">80%</strong></label>
         <label><span>Energy</span><progress id="petEnergy" max="100" value="78"></progress><strong id="petEnergyText">78%</strong></label>
         <label><span>Mood</span><progress id="petMood" max="100" value="72"></progress><strong id="petMoodText">Happy</strong></label>
@@ -116,14 +116,14 @@
         <span title="TOK fragments">Fragments <strong id="petFragmentCount">0</strong></span>
       </div>
       <div class="pet-panel-actions">
-        <button id="petAwakeToggle" class="primary" type="button">唤醒Maid Whale</button>
+        <button id="petAwakeToggle" class="primary" type="button">Wake Maid Whale</button>
         <button id="petFeedButton" type="button">Feed</button>
       </div>
-      <label class="pet-panel-check"><input id="petAutoFeed" type="checkbox" checked /> 自动Feed</label>
+      <label class="pet-panel-check"><input id="petAutoFeed" type="checkbox" checked /> Auto-feed</label>
       <label class="pet-panel-check"><input id="petAlwaysOnTop" type="checkbox" checked /> Keep companion on top</label>
       <label class="pet-panel-check"><input id="petProactive" type="checkbox" checked /> Proactive task-aware companionship</label>
       <label class="pet-panel-select"><span>Companion style</span><select id="petCompanionStyle"><option value="calm">Calm</option><option value="warm" selected>Warm</option><option value="playful">Playful</option></select></label>
-      <p class="pet-panel-note">智能陪伴使用任务状态与会话标识、Model/Token 用量、时长和互动记录；不读取对话正文、屏幕或Files。</p>
+      <p class="pet-panel-note">Companion features use task status, session identifiers, model/token usage, duration, and interaction history. They do not read conversation content, the screen, or files.</p>
     </section>
     <section id="mobileSyncOverlay" class="mobile-sync-overlay hidden" aria-hidden="true">
       <div class="mobile-sync-dialog" role="dialog" aria-modal="true" aria-labelledby="mobileSyncTitle">
@@ -179,11 +179,11 @@
                 <strong id="mobileControlTitle">Mobile control</strong>
                 <span id="mobileControlSummary">Waiting for the phone to report its authorization state. No actions are performed by default.</span>
               </div>
-              <button id="stopMobileControl" class="danger" type="button">立即StopAll控制</button>
+              <button id="stopMobileControl" class="danger" type="button">Stop all controls now</button>
               <div id="mobileControlDeviceList" class="mobile-control-device-list"></div>
               <p>Only versioned, predefined actions are supported; shells and arbitrary scripts are not accepted. Passwords, payments, banking, verification codes, data deletion, and permission bypasses are always blocked.</p>
             </section>
-            <div class="mobile-sync-warning"><strong>First-time setup:</strong>先用手机相机、微信或Browser扫码下载并安装 APP；再打开 Harness Mobile，点击“扫码连接电脑”，Rescan同一二维码。<br /><strong>Already installed:</strong>Scan with Harness Mobile to connect. The QR code is valid for 10 minutes and can be paired successfully only once.</div>
+            <div class="mobile-sync-warning"><strong>First-time setup:</strong> Use your phone camera or browser to scan the code, download, and install the app. Then open Harness Mobile, tap “Scan to connect computer,” and scan the same QR code again.<br /><strong>Already installed:</strong> Scan with Harness Mobile to connect. The QR code is valid for 10 minutes and can be paired successfully only once.</div>
             <div class="mobile-sync-add-row"><button id="refreshMobilePairing" type="button">Add phone</button><span id="mobileSyncPairExpiry"></span></div>
             <section id="mobileSyncPairCard" class="mobile-sync-pair-card hidden">
               <div class="mobile-sync-qr-wrap">
@@ -192,7 +192,7 @@
               </div>
               <div class="mobile-sync-pair-copy">
                 <h3>One QR code for both download and connection</h3>
-                <p><strong>相机、微信或Browser扫码：</strong>Download Harness Mobile.<br /><strong>Scan inside Harness Mobile:</strong>Connect to this computer and open the same projects, sessions, and task state.</p>
+                <p><strong>Scan with your camera or browser:</strong> Download Harness Mobile.<br /><strong>Scan inside Harness Mobile:</strong> Connect to this computer and open the same projects, sessions, and task state.</p>
                 <label for="mobileSyncUrl">Manual pairing URL</label>
                 <div class="mobile-sync-url-row">
                   <input id="mobileSyncUrl" type="text" readonly value="" />
@@ -201,10 +201,10 @@
               </div>
             </section>
             <section class="mobile-sync-devices">
-              <div class="mobile-sync-section-title"><h3>已配对Devices</h3><span id="mobileSyncDeviceCount">0 台</span></div>
+              <div class="mobile-sync-section-title"><h3>Paired devices</h3><span id="mobileSyncDeviceCount">0</span></div>
               <div id="mobileSyncDeviceList" class="mobile-sync-device-list"></div>
             </section>
-            <p class="mobile-sync-compatibility">连接顺序：局域网直连 → 内置原生 P2P（个人 WSS/443 协调）→ 同一 WSS/443 端到端加密中继 → 已有 EasyTier / Tailscale 兼容线路。所有远程通道均不可用时只暂停Remote connection，不影响电脑端和局域网使用。</p>
+            <p class="mobile-sync-compatibility">Connection order: local network → built-in native P2P (coordinated by personal WSS/443) → end-to-end encrypted WSS/443 relay → existing EasyTier/Tailscale fallback. If all remote routes are unavailable, only remote access is paused; desktop and local-network use continue.</p>
           </div>
           <p id="mobileSyncError" class="mobile-sync-error" role="alert"></p>
         </div>
@@ -218,7 +218,7 @@
         </header>
         <div class="storage-content">
           <section class="storage-summary">
-            <div><strong id="storageTotal">正在扫描…</strong><span id="storageRootLabel">HarnessData 本地数据</span></div>
+            <div><strong id="storageTotal">Scanning…</strong><span id="storageRootLabel">HarnessData local data</span></div>
             <button id="refreshStorage" type="button">Rescan</button>
           </section>
           <div id="storageCategories" class="storage-categories" aria-live="polite"></div>
@@ -227,7 +227,7 @@
             <div class="storage-options">
               <label><input id="storageOldRuntimes" type="checkbox" checked /> Old runtime versions</label>
               <label><input id="storageCaches" type="checkbox" checked /> Marketplace cache</label>
-              <label><input id="storageOldTemp" type="checkbox" /> Older than <select id="storageTempDays"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select> 的临时项</label>
+              <label><input id="storageOldTemp" type="checkbox" /> Temporary files older than <select id="storageTempDays"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
             </div>
             <button id="previewStorageCleanup" class="primary" type="button">Preview cleanup</button>
           </section>
@@ -238,7 +238,7 @@
             <button id="applyStorageCleanup" class="danger" type="button" disabled>Confirm and clean</button>
           </section>
           <p id="storageMessage" class="storage-message" role="status"></p>
-          <p class="storage-protection">永久保护：sessions、attachments、memories、workspace、当前 runtime，以及仍在活动或未达到年龄阈值的临时Files。</p>
+          <p class="storage-protection">Always protected: sessions, attachments, memories, workspace, the current runtime, and temporary files that are still active or below the age threshold.</p>
         </div>
       </div>
     </section>
@@ -250,7 +250,7 @@
         </header>
         <div class="memory-content">
           <section class="memory-status-card">
-            <div><strong id="memoryStatusTitle">正在检查Local memory</strong><span id="memoryStatusDetail">Data is stored only in HarnessData/memory.</span></div>
+            <div><strong id="memoryStatusTitle">Checking local memory</strong><span id="memoryStatusDetail">Data is stored only in HarnessData/memory.</span></div>
             <button id="memoryEnableToggle" class="primary" type="button" disabled>Loading…</button>
           </section>
           <div id="memoryEnabledContent" class="hidden">
@@ -268,7 +268,7 @@
             </section>
             <section class="memory-review-card" aria-labelledby="memoryReviewTitle">
               <div class="memory-review-heading"><h3 id="memoryReviewTitle">Memory review</h3><span>Candidate memories must be approved before automatic recall. Disabled and “never recall” entries are excluded.</span></div>
-              <div class="memory-review-toolbar" role="group" aria-label="Memory review筛选">
+              <div class="memory-review-toolbar" role="group" aria-label="Memory review filters">
                 <label>Filter by status
                   <select id="memoryStateFilter">
                     <option value="all">All statuses</option>
@@ -291,9 +291,9 @@
             </section>
             <section class="memory-data-actions">
               <button id="memoryExport" type="button">Export JSON</button>
-              <label><input id="memoryDeleteAllConfirm" type="checkbox" /> 我确认安全擦除数据库中的AllLocal memory</label>
+              <label><input id="memoryDeleteAllConfirm" type="checkbox" /> I confirm that all local memories in the database should be securely erased</label>
               <label><input id="memoryDeleteExports" type="checkbox" /> Also delete JSON exports generated by this app in HarnessData/memory-exports</label>
-              <button id="memoryDeleteAll" class="danger" type="button" disabled>删除All</button>
+              <button id="memoryDeleteAll" class="danger" type="button" disabled>Delete all</button>
             </section>
           </div>
           <p id="memoryMessage" class="memory-message" role="status"></p>
@@ -305,16 +305,16 @@
       <div id="terminalResizeHandle" class="terminal-resize-handle" role="separator" aria-label="Drag to resize terminal height" aria-orientation="horizontal" tabindex="0"></div>
       <header class="terminal-header">
         <div class="terminal-title-group">
-          <strong>终端</strong>
+          <strong>Terminal</strong>
           <span id="terminalShellBadge" class="terminal-shell-badge">Not started</span>
           <span id="terminalWorkspace" class="terminal-workspace" title="Current workspace"></span>
         </div>
         <div class="terminal-actions">
           <button id="terminalStart" type="button" title="New terminal">＋ New</button>
           <button id="terminalInterrupt" type="button" title="Send Ctrl+C to the current terminal" disabled>Interrupt</button>
-          <button id="terminalStop" type="button" title="Stop当前终端" disabled>Stop</button>
+          <button id="terminalStop" type="button" title="Stop current terminal" disabled>Stop</button>
           <button id="terminalClear" type="button" title="Clear display">Clear</button>
-          <button id="terminalClose" type="button" aria-label="收起Integrated terminal" title="收起Integrated terminal">×</button>
+          <button id="terminalClose" type="button" aria-label="Collapse integrated terminal" title="Collapse integrated terminal">×</button>
         </div>
       </header>
       <div id="terminalViewport" class="terminal-viewport">
@@ -331,13 +331,13 @@
         <header class="computer-use-authorization-head">
           <div>
             <span class="computer-use-authorization-badge">Model authorization request</span>
-            <h2 id="computerUseAuthorizationTitle">Computer Use 与Browser控制</h2>
+            <h2 id="computerUseAuthorizationTitle">Computer Use & browser control</h2>
           </div>
-          <button id="computerUseAuthorizationClose" class="computer-use-authorization-close" type="button" aria-label="Close并Deny授权">×</button>
+          <button id="computerUseAuthorizationClose" class="computer-use-authorization-close" type="button" aria-label="Close and deny authorization">×</button>
         </header>
         <div class="computer-use-authorization-body">
-          <p id="computerUseAuthorizationDescription">这一次授权同时开启右栏Browser控制与内置 Computer Use。桌面控制将进入无限制模式，可读取并控制所有显示器组成的完整 Windows 虚拟桌面，不再选择单个窗口或按内容过滤操作；右栏Browser仍保留密码、账号、验证码、支付和银行信息等硬限制。</p>
-          <p class="computer-use-authorization-note">Authorize this session仅在当前应用运行期间Active；Authorize permanently会跨重启保留，并在应用启动时自动恢复共享控制会话。按 Esc 可Stop当前会话，也可在“设置 → 插件 → Computer Use”中Stop或撤销Authorize permanently。</p>
+          <p id="computerUseAuthorizationDescription">This authorization enables both right-side browser control and built-in Computer Use. Desktop control enters unrestricted mode and can read and control the full Windows virtual desktop across all displays, without window selection or content-based action filtering. The right-side browser still enforces strict restrictions for passwords, accounts, verification codes, payments, and banking information.</p>
+          <p class="computer-use-authorization-note">Session authorization lasts only while the app is running. Permanent authorization survives restarts and automatically restores the shared control session at startup. Press Esc to stop the current session, or stop/revoke permanent authorization under Settings → Plugins → Computer Use.</p>
           <p class="computer-use-authorization-refocus" id="computerUseAuthorizationRefocus" role="status" hidden></p>
           <p id="computerUseAuthorizationStatus" class="computer-use-authorization-status" role="status"></p>
         </div>
@@ -361,14 +361,14 @@
           <div class="skin-picker-header-actions"><button id="restoreOfficialTheme" type="button">Restore official appearance</button><button id="closeSkinPicker" class="skin-picker-close" type="button" aria-label="Close">×</button></div>
         </header>
         <nav class="skin-picker-tabs" aria-label="Appearance categories">
-          <button id="skinThemeTab" type="button" aria-selected="true">主题Appearance</button>
+          <button id="skinThemeTab" type="button" aria-selected="true">Themes</button>
           <button id="skinWallpaperTab" type="button" aria-selected="false">Wallpaper library</button>
           <button id="skinModeTab" type="button" aria-selected="false">Interface mode</button>
         </nav>
         <div id="skinThemePane" class="skin-picker-pane">
           <div id="skinPickerGrid" class="skin-picker-grid"></div>
           <section class="skin-custom-editor">
-            <div class="skin-custom-heading"><div><h3>Custom theme</h3><p>调整明暗与Base colors；壁纸统一在“Wallpaper library”中导入和切换。</p></div></div>
+            <div class="skin-custom-heading"><div><h3>Custom theme</h3><p>Adjust light/dark mode and base colors. Import and switch wallpapers in the Wallpaper Library.</p></div></div>
             <section class="skin-custom-group" aria-labelledby="skinPaletteTitle">
               <h4 id="skinPaletteTitle">Base colors</h4>
               <div class="skin-custom-colors">
@@ -378,12 +378,12 @@
                 <label>Text color<input id="skinCustomText" type="color" value="#f4f7ff" /></label>
               </div>
             </section>
-            <div class="skin-custom-actions"><button id="skinApplyCustom" class="primary" type="button">应用并Save主题</button></div>
+            <div class="skin-custom-actions"><button id="skinApplyCustom" class="primary" type="button">Apply and save theme</button></div>
           </section>
         </div>
         <section id="skinWallpaperPane" class="skin-picker-pane skin-wallpaper-pane hidden" aria-labelledby="skinWallpaperLibraryTitle">
           <div class="skin-wallpaper-library-heading">
-            <div><h3 id="skinWallpaperLibraryTitle">Wallpaper library</h3><p>导入内容会Copy到 HarnessData 的受控目录；图片最大 50 MB、视频最大 2 GB、Wallpaper library总计最多 8 GB，Wallpaper Engine 或 Steam Close后仍可使用。</p></div>
+            <div><h3 id="skinWallpaperLibraryTitle">Wallpaper library</h3><p>Imported content is copied to a managed HarnessData folder. Images: up to 50 MB; videos: up to 2 GB; total wallpaper library: up to 8 GB. Imported wallpapers remain available when Wallpaper Engine or Steam is closed.</p></div>
             <span id="skinBackgroundState"></span>
           </div>
           <div class="skin-wallpaper-library-actions">
@@ -401,8 +401,8 @@
               <section id="skinWallpaperEnginePicker" class="skin-wallpaper-picker hidden" aria-live="polite">
                 <div class="skin-wallpaper-picker-heading"><strong>Importable Wallpaper Engine image/video projects</strong><span id="skinWallpaperEngineStatus" role="status">Scanning local Steam library…</span></div>
                 <div class="skin-wallpaper-picker-search">
-                  <label for="skinWallpaperEngineSearch" class="visually-hidden">Search Wallpaper Engine 壁纸</label>
-                  <input id="skinWallpaperEngineSearch" type="search" maxlength="200" autocomplete="off" placeholder="Search标题、类型或项目路径" aria-controls="skinWallpaperEngineItems" />
+                  <label for="skinWallpaperEngineSearch" class="visually-hidden">Search Wallpaper Engine wallpapers</label>
+                  <input id="skinWallpaperEngineSearch" type="search" maxlength="200" autocomplete="off" placeholder="Search titles, types, or project paths" aria-controls="skinWallpaperEngineItems" />
                   <button id="skinWallpaperEngineSearchClear" type="button" aria-label="ClearSearch" disabled>Clear</button>
                 </div>
                 <div id="skinWallpaperEngineItems" class="skin-wallpaper-items" role="list" aria-label="Wallpaper Engine scan results"></div>
@@ -423,17 +423,17 @@
                 <label><span>Border clarity <output id="skinBorderValue">48%</output></span><input id="skinBorderStrength" type="range" min="0" max="100" step="1" value="48" /></label>
                 <label><span>Text readability <output id="skinReadabilityValue">72%</output></span><input id="skinReadabilityStrength" type="range" min="0" max="100" step="1" value="72" /></label>
               </div>
-              <p class="skin-wallpaper-controls-note">Panel transparency和Text readability都可调到 0–100%；将Text readability调到 0 时不会再强制增加遮罩。</p>
-              <div class="skin-custom-actions"><button id="skinApplyWallpaperAppearance" class="primary" type="button">Save壁纸显示参数</button></div>
+              <p class="skin-wallpaper-controls-note">Panel transparency and text readability can both be adjusted from 0–100%. Setting text readability to 0 disables the additional readability overlay.</p>
+              <div class="skin-custom-actions"><button id="skinApplyWallpaperAppearance" class="primary" type="button">Save wallpaper display settings</button></div>
             </section>
           </div>
         </section>
         <section id="skinModePane" class="skin-picker-pane skin-mode-pane hidden" aria-labelledby="skinModeTitle">
-          <div class="skin-mode-heading"><div><h3 id="skinModeTitle">Interface mode</h3><p>模式只改变材质、层级和Calm动效；当前Appearance、配色和壁纸保持不变。</p></div><strong id="skinModeCurrent">Official Classic</strong></div>
+          <div class="skin-mode-heading"><div><h3 id="skinModeTitle">Interface mode</h3><p>Modes change only materials, hierarchy, and subtle motion. The current appearance, colors, and wallpaper remain unchanged.</p></div><strong id="skinModeCurrent">Official Classic</strong></div>
           <div id="skinModeGrid" class="skin-mode-grid"></div>
           <section class="skin-mode-options" aria-label="Accessibility & performance">
-            <label><span><strong>Reduce motion</strong><small>CloseInterface mode的位移与过渡，系统设置仍然优先。</small></span><input id="skinReducedMotion" type="checkbox" /></label>
-            <label><span><strong>Low-performance mode</strong><small>Close背景模糊和复杂阴影，保留配色与可读层级。</small></span><input id="skinLowPerformance" type="checkbox" /></label>
+            <label><span><strong>Reduce motion</strong><small>Disable interface-mode movement and transitions. System settings still take priority.</small></span><input id="skinReducedMotion" type="checkbox" /></label>
+            <label><span><strong>Low-performance mode</strong><small>Disable background blur and complex shadows while preserving colors and readable hierarchy.</small></span><input id="skinLowPerformance" type="checkbox" /></label>
           </section>
           <p class="skin-mode-note">Existing users keep “Official Classic” by default. You can switch back at any time without reloading the session.</p>
         </section>
@@ -442,7 +442,7 @@
     <section id="modelRoutingOverlay" class="model-routing-overlay hidden" aria-hidden="true">
       <div class="model-routing-dialog" role="dialog" aria-modal="true" aria-labelledby="modelRoutingTitle">
         <header class="model-routing-header">
-          <div><h2 id="modelRoutingTitle">Model routing & usage</h2><p>配置Primary model与Subagents路由，查看各ProviderAccount usage；配置只Save在本机，不受官方更新覆盖。</p></div>
+          <div><h2 id="modelRoutingTitle">Model routing & usage</h2><p>Configure primary model and subagent routing, and view provider account usage. Settings are stored locally and are not overwritten by official updates.</p></div>
           <div class="model-routing-header-actions"><button id="closeModelRouting" class="model-routing-close" type="button" aria-label="Close">×</button></div>
         </header>
         <div class="model-routing-content">
@@ -455,7 +455,7 @@
             <div class="model-routing-card">
               <div class="model-routing-title">Subagents</div>
               <div class="model-routing-mode">
-                <button type="button" id="modelRoutingSubInherit" aria-pressed="true">跟随Primary model</button>
+                <button type="button" id="modelRoutingSubInherit" aria-pressed="true">Follow primary model</button>
                 <button type="button" id="modelRoutingSubIndependent" aria-pressed="false">Choose separately</button>
               </div>
               <div id="modelRoutingSubSummary" class="model-routing-summary" role="status" aria-live="polite"></div>
@@ -467,8 +467,8 @@
           </section>
           <section class="model-routing-meters" aria-labelledby="modelRoutingMetersTitle">
             <div class="model-routing-meters-head">
-              <div><h3 id="modelRoutingMetersTitle">Account usage</h3><p>不同Provider会按余额、套餐用量或消费限额显示；外部额度页仍走受控链接。</p></div>
-              <button type="button" id="modelRoutingRefreshMeters">Refresh额度</button>
+              <div><h3 id="modelRoutingMetersTitle">Account usage</h3><p>Providers may report balances, plan usage, or spending limits. External usage pages are opened through controlled links.</p></div>
+              <button type="button" id="modelRoutingRefreshMeters">Refresh usage</button>
             </div>
             <div id="modelRoutingMeters" class="model-routing-meter-grid" aria-live="polite"></div>
           </section>
@@ -486,7 +486,7 @@
         </div>
         <h2 id="updateReadyTitle">Update ready</h2>
         <p id="updateReadyDetail">The new version has been downloaded and passed security checks.</p>
-        <p class="update-ready-note">点击安装后，当前程序将Close，随后打开纯中文installer。</p>
+        <p class="update-ready-note">After you click Install, the app will close and the system installer will open.</p>
         <div class="update-ready-actions">
           <button id="updateLaterButton" type="button">Install later</button>
           <button id="updateNowButton" class="primary" type="button">Install now</button>
@@ -497,7 +497,7 @@
     <section id="updateNoticeOverlay" class="update-notice-overlay hidden" aria-hidden="true">
       <div class="update-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="updateNoticeTitle" aria-describedby="updateNoticeSummary">
         <div class="update-notice-badge">New version available</div>
-        <h2 id="updateNoticeTitle">Harness Desktop 有新版本</h2>
+        <h2 id="updateNoticeTitle">A new version of Harness Desktop is available</h2>
         <p id="updateNoticeSummary">What’s included in this update:</p>
         <ul id="updateNoticeNotes" class="update-notice-notes"></ul>
         <div class="update-notice-actions">
