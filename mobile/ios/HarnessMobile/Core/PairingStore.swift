@@ -52,6 +52,6 @@ final class PairingStore {
 enum PairingStoreError: LocalizedError {
     case keychain(OSStatus)
     var errorDescription: String? {
-        switch self { case .keychain(let status): return "无法安全保存配对信息（Keychain \(status)）。" }
+        switch self { case .keychain(let status): return "Unable to securely save pairing information (Keychain \\(status))." }
     }
 }
