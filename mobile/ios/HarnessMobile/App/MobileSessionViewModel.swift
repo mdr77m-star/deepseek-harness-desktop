@@ -49,8 +49,8 @@ final class MobileSessionViewModel: ObservableObject {
         guard let profile else { return nil }
         let host = profile.pairURL.host ?? "Desktop"
         return profile.relay == nil
-            ? "\\(host) · Direct local-network connection"
-            : "\\(host) · Local network preferred, encrypted relay used when needed"
+            ? "\(host) · Direct local-network connection"
+            : "\(host) · Local network preferred, encrypted relay used when needed"
     }
 
     /// Progress copy shown while connecting.
