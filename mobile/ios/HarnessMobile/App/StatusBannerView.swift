@@ -28,7 +28,7 @@ struct StatusBannerView: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(style == .error ? Color.red : Color.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(style == .error ? "Connection failed: \\(text)" : text)
+                .accessibilityLabel(style == .error ? "Connection failed: \(text)" : text)
             if let actionTitle, let action {
                 Button(actionTitle) { action() }
                     .font(.subheadline.weight(.semibold))
