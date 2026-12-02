@@ -20,7 +20,7 @@
     async load() {
       this.host.dataset.rigStage = 'manifest-loading'
       const response = await fetch(this.manifestUrl)
-      if (!response.ok) throw new Error(`骨骼资源加载失败（HTTP ${response.status}）`)
+      if (!response.ok) throw new Error(`Failed to load rig assets (HTTP ${response.status})`)
       const manifest = await response.json()
       this.host.dataset.rigStage = 'renderer-starting'
       const PIXI = globalObject.PIXI
@@ -39,7 +39,7 @@
       const textureEntries = await Promise.all(Object.entries(manifest.parts).map(async ([name, item]) => {
         const url = new URL(item.file, this.manifestUrl).href
         const imageResponse = await fetch(url)
-        if (!imageResponse.ok) throw new Error(`骨骼部件加载失败：${name}（HTTP ${imageResponse.status}）`)
+        if (!imageResponse.ok) throw new Error(`Failed to load rig part ${name} (HTTP ${imageResponse.status})`)
         const bitmap = await createImageBitmap(await imageResponse.blob())
         return [name, PIXI.Texture.from(bitmap), item]
       }))
