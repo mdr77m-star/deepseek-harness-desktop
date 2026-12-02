@@ -1,33 +1,33 @@
 /*!
- * right-workspace.js — Desktop 自有「右侧工作区」统一控制器骨架。
+ * right-workspace.js — Unified controller skeleton for the desktop-owned right workspace.
  *
- * 无框架、可测试：核心逻辑（面板栈、宽度边界、序列化）与 DOM 解耦，
- * 可用 Node 直接加载做纯逻辑测试（module.exports），也可在浏览器中
- * 通过 window.HarnessRightWorkspace.create(options) 挂载。
+ * Framework-free and testable: core logic (panel stack, width limits, serialization) is decoupled from the DOM,
+ * can be loaded directly by Node for pure logic tests (module.exports), or in a browser
+ * through window.HarnessRightWorkspace.create(options).
  *
- * 不控制 Electron / 网络 / 文件：本文件不引用 preload 的 desktopHarness，
- * 也不做任何 IPC、fetch 或磁盘 IO。所有持久化能力都是可选的
- * Web Storage 适配器（默认关闭），由接线方决定是否启用。
+ * Does not control Electron, networking, or files: this file does not reference preload desktopHarness,
+ * perform IPC, fetch, or disk I/O. Persistence is provided only through an optional
+ * Web Storage adapter (disabled by default), enabled by the integration layer.
  *
- * 接入方式（不复制内容）：
- *  - host：可传入现有容器元素（或其 CSS 选择器）。若 host 内已存在
- *    dsh-right-workspace 骨架，则直接复用其中的 title/back/close/handle/slot；
- *    否则自动生成骨架并挂到 options.container ?? document.body。
- *  - slot：承载「当前模式视图」的容器。模式注册时传入的 view 是现有 DOM
- *    节点，激活时以 append 方式移入 slot（同一节点对象，从不 clone）。
- *  - 现有快捷按钮：通过 options.toggleEl 传入，控制器会同步
- *    aria-expanded / aria-controls，并把点击接到 toggle()。
+ * Integration (without cloning content):
+ *  - host: an existing container element (or CSS selector). If the host already contains
+ *    a dsh-right-workspace skeleton, the title/back/close/handle/slot elements are reused;
+ *    otherwise a skeleton is created and appended to options.container ?? document.body.
+ *  - slot: the container for the current mode view. Each registered view is an existing DOM
+ *    node moved into the slot with append (the same node object is moved, never cloned).
+ *  - existing shortcut button: pass it through options.toggleEl. The controller synchronizes
+ *    aria-expanded / aria-controls and wires its click to toggle().
  *
- * 快捷键：
- *  - Escape：工作区打开时关闭（不抢占 app.js 中各 overlay 的 Escape）。
- *  - Ctrl/Cmd+Shift+]：切换开合。当前 renderer 无此组合冲突，默认自动绑定；
- *    若接线方在别处占用，可设 options.bindShortcut = false，
- *    并自行调用 controller.handleShortcut(event) 仅暴露 key handler。
+ * Keyboard shortcuts:
+ *  - Escape: closes the workspace when open (does not override overlays in app.js).
+ *  - Ctrl/Cmd+Shift+]: toggles open/closed. No conflicts exist in the current renderer by default;
+ *    if another integration uses it, set options.bindShortcut = false
+ *    and call controller.handleShortcut(event) manually to expose only the key handler.
  *
- * 断点（与 right-workspace.css 一致）：
- *  - 默认（>900px）：紧凑首页或用户可调的工具覆盖层，不收窄官方工作区。
- *  - ≤900px：具体工具采用近全宽覆盖层（calc(100vw - 48px)），is-overlay = true。
- *  - ≤620px：全宽覆盖层（100vw）。
+ * Breakpoints (consistent with right-workspace.css):
+ *  - Default (>900px): compact home or user-resizable tool overlay; does not shrink the official workbench.
+ *  - ≤900px: individual tools use a nearly full-width overlay (calc(100vw - 48px)); is-overlay = true.
+ *  - ≤620px: full-width overlay (100vw).
  */
 (() => {
   'use strict'
@@ -39,16 +39,16 @@
     minWidth: 320,
     maxWidth: 1200,
     defaultWidth: 640,
-    ariaLabel: '右侧工作区',
+    ariaLabel: 'Right workspace',
     mount: true,
     bindShortcut: true,
     closeOnEscape: true,
-    storageKey: null, // 设置为字符串后启用 Web Storage 自动持久化
+    storageKey: null, // Set to a string to enable automatic Web Storage persistence
     overlayQuery: '(max-width: 900px)'
   })
 
   /* ------------------------------------------------------------------ *
-   * 纯核心：不依赖 window / document，可在 Node 中直接测试              *
+   * Pure core: no window/document dependency; can be tested directly in Node               *
    * ------------------------------------------------------------------ */
   function createCore(initial = {}) {
     let panes = new Map() // id -> pane spec
@@ -69,10 +69,10 @@
     function emit() {}
 
     return {
-      /* --- 模式注册 --- */
+      /* --- Mode registration --- */
       register(spec) {
         if (!spec || typeof spec.id !== 'string' || !spec.id) {
-          throw new TypeError('right-workspace: register 需要 { id }')
+          throw new TypeError('right-workspace: register requires { id }')
         }
         const pane = { ...spec }
         panes.set(pane.id, pane)
@@ -94,7 +94,7 @@
         return [...panes.keys()]
       },
 
-      /* --- 开合 --- */
+      /* --- Open / close --- */
       isOpen() {
         return open
       },
@@ -103,7 +103,7 @@
         return open
       },
 
-      /* --- 面板栈 --- */
+      /* --- Panel stack --- */
       get activeId() {
         return activeId
       },
@@ -143,7 +143,7 @@
         return { closed: false, id: null }
       },
 
-      /* --- 宽度 --- */
+      /* --- Width --- */
       width() {
         return width
       },
@@ -152,7 +152,7 @@
         return width
       },
 
-      /* --- 序列化 / 恢复 --- */
+      /* --- Serialization / restore --- */
       serialize() {
         return {
           version: 1,
@@ -248,7 +248,7 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * DOM 接线层：挂在真实页面上                                          *
+   * DOM integration layer: attach to the live page                               *
    * ------------------------------------------------------------------ */
   function resolveRef(value) {
     if (typeof value === 'string') return document.querySelector(value)
@@ -258,14 +258,14 @@
 
   function createWorkspace(options = {}) {
     if (typeof document === 'undefined') {
-      throw new Error('right-workspace: 缺少 document，无法创建 DOM 控制器（可用 createCore 做纯逻辑测试）')
+      throw new Error('right-workspace: document is required to create a DOM controller (use createCore for pure logic tests)')
     }
     const opts = { ...DEFAULTS, ...options }
 
     const host = resolveRef(options.host) || document.createElement('aside')
     const hasSkeleton = host.querySelector(':scope > .dsh-right-workspace__header, :scope > .dsh-right-workspace__slot')
 
-    /* --- 元素引用：优先复用现有 DOM，其次生成 --- */
+    /* --- Element references: reuse existing DOM first, create only when needed --- */
     const build = (className, tag = 'div') => {
       const el = document.createElement(tag)
       el.className = className
@@ -308,14 +308,14 @@
     if (!closeBtn) closeBtn = header?.querySelector(':scope > .dsh-right-workspace__close')
 
     if (handle) {
-      handle.setAttribute('aria-label', '拖动调整右侧工作区宽度')
+      handle.setAttribute('aria-label', 'Drag to resize the right workspace')
       handle.setAttribute('role', 'separator')
       handle.setAttribute('aria-orientation', 'vertical')
     }
 
     const core = createCore({ open: false, width: opts.defaultWidth, defaultWidth: opts.defaultWidth, minWidth: opts.minWidth, maxWidth: opts.maxWidth })
 
-    /* --- 超窄屏/覆盖状态 --- */
+    /* --- Extra-narrow / overlay state --- */
     let overlayQuery = null
     let overlay = false
     if (typeof window.matchMedia === 'function' && opts.overlayQuery) {
@@ -333,22 +333,22 @@
     }
     syncOverlay(overlay)
 
-    /* --- 事件转发（简单发布/订阅） --- */
+    /* --- Event dispatch (simple publish/subscribe) --- */
     const listeners = new Map()
     function on(type, fn) {
-      if (typeof fn !== 'function') throw new TypeError('on(event, fn) 需要函数')
+      if (typeof fn !== 'function') throw new TypeError('on(event, fn) requires a function')
       if (!listeners.has(type)) listeners.set(type, new Set())
       listeners.get(type).add(fn)
       return () => listeners.get(type)?.delete(fn)
     }
     function emit(type, payload) {
       for (const fn of listeners.get(type) || []) {
-        try { fn(payload ?? {}) } catch { /* 单监听器异常不阻断其他监听器 */ }
+        try { fn(payload ?? {}) } catch { /* An error in one listener must not block other listeners */ }
       }
       core.emit(type, payload)
     }
 
-    /* --- 渲染 --- */
+    /* --- Render --- */
     function paneTitle(pane) {
       if (!pane) return ''
       if (typeof pane.title === 'function') {
@@ -369,7 +369,7 @@
       const current = slot.firstElementChild
       if (current && (!pane || pane.view !== current)) current.remove()
       if (pane && pane.view instanceof Node) {
-        if (pane.view.parentElement !== slot) slot.append(pane.view) // 移动而非复制
+        if (pane.view.parentElement !== slot) slot.append(pane.view) // Move, do not clone
       }
     }
     function renderChrome() {
@@ -380,7 +380,7 @@
       back?.classList.toggle('is-visible', canBack)
       if (back) {
         back.disabled = !canBack
-        back.setAttribute('aria-label', canBack ? '返回上一个面板' : '没有可返回的面板')
+        back.setAttribute('aria-label', canBack ? 'Back to previous panel' : 'No previous panel')
       }
       if (toggleBtn) {
         toggleBtn.setAttribute('aria-expanded', String(isOpen))
@@ -402,7 +402,7 @@
       }
     }
 
-    /* --- 生命周期 --- */
+    /* --- Lifecycle --- */
     function open() { return controller.setOpen(true) }
     function close() { return controller.setOpen(false) }
     function toggle() { return controller.setOpen(!core.isOpen()) }
@@ -412,7 +412,7 @@
       if (!next) {
         core.setOpen(false)
       } else if (!core.activeId && core.ids().length) {
-        core.push(core.ids()[0]) // 没有活动模式时打开首个已注册模式
+        core.push(core.ids()[0]) // Open the first registered mode if none is active
       } else {
         core.setOpen(true)
       }
@@ -425,7 +425,7 @@
       return isOpen
     }
 
-    /* --- 持久化：可选 Web Storage 适配器，默认关闭 --- */
+    /* --- Optional persistence through Web Storage adapter (disabled by default) --- */
     function storage() {
       if (!opts.storageKey) return null
       try {
@@ -457,23 +457,23 @@
       }
     }
 
-    /* --- 控制器公开 API --- */
+    /* --- Public controller API --- */
     const controller = {
       version: VERSION,
       host,
 
-      /* 开合 */
+      /* Open / close */
       open, close, toggle, isOpen: () => core.isOpen(), setOpen,
 
-      /* 模式注册（browser / files / document / terminal 等） */
+      /* Mode registration (browser / files / document / terminal, etc.) */
       registerMode: (spec) => core.register(spec),
-      registerPane: (spec) => core.register(spec), // 别名
+      registerPane: (spec) => core.register(spec), // Alias
       unregisterMode: (id) => core.unregister(id),
       hasMode: (id) => core.has(id),
       getMode: (id) => core.get(id),
       getModes: () => [...core.ids()].map(id => core.get(id)).filter(Boolean),
 
-      /* 面板栈 */
+      /* Panel stack */
       getActiveModeId: () => core.activeId,
       getActiveMode: () => core.get(core.activeId),
       getStack: () => core.stack,
@@ -488,13 +488,13 @@
         return result
       },
 
-      /* 标题 */
+      /* Title */
       setTitle: (text) => { titleOverride = text == null ? null : String(text); renderTitle(); emit('titlechange', { title: titleOverride }); return controller },
       getTitle: () => titleOverride ?? paneTitle(core.get(core.activeId)),
       resetTitle: () => { titleOverride = null; renderTitle(); emit('titlechange', { title: controller.getTitle() }); return controller },
       refreshTitle: () => { renderTitle(); emit('titlechange', { title: controller.getTitle() }); return controller },
 
-      /* 宽度 */
+      /* Width */
       getWidth: () => core.width(),
       setWidth: (value) => {
         const previous = core.width()
@@ -507,11 +507,11 @@
       },
       resetWidth: () => controller.setWidth(opts.defaultWidth),
 
-      /* 窄屏覆盖状态 */
+      /* Narrow-screen overlay state */
       isOverlay: () => overlay,
       getOverlayQuery: () => opts.overlayQuery,
 
-      /* 键盘：支持外部转发 / 仅暴露 handler 的场景 */
+      /* Keyboard: external forwarding / handler-only exposure */
       handleShortcut: (event) => {
         const key = String(event.key || '').toLowerCase()
         const isBracketShortcut = event && (event.ctrlKey || event.metaKey) && event.shiftKey && (key === ']' || key === '}')
@@ -531,7 +531,7 @@
         return false
       },
 
-      /* 序列化 / 恢复 / 持久化 */
+      /* Serialize / restore / persistence */
       serialize: () => core.serialize(),
       restore: (state) => {
         const ok = core.restore(state)
@@ -545,10 +545,10 @@
       saveState: persist,
       loadSavedState,
 
-      /* 事件 */
+      /* Events */
       on,
 
-      /* 销毁：解除监听、移除宿主 */
+      /* Destroy: remove listeners and detach host */
       destroy() {
         if (dragFrame) cancelAnimationFrame(dragFrame)
         dragFrame = 0
@@ -568,16 +568,16 @@
       }
     }
 
-    /* --- 全局键盘 --- */
+    /* --- Global keyboard --- */
     function onGlobalKeyDown(event) {
       if (controller.handleKeyDown(event)) return
     }
-    /* --- 覆盖状态监听 --- */
+    /* --- Overlay state listeners --- */
     function onOverlayChange(event) {
       syncOverlay(event.matches)
       emit('overlaychange', { overlay })
     }
-    /* --- 宽度拖动 --- */
+    /* --- Width dragging --- */
     let dragging = false
     let pendingDragWidth = null
     let dragFrame = 0
@@ -626,7 +626,7 @@
       controller.setOpen(false, 'close-button')
     }
 
-    /* --- 绑定 --- */
+    /* --- Bindings --- */
     if (title) title.setAttribute('aria-live', 'polite')
     if (back) {
       back.textContent = '←'
@@ -635,7 +635,7 @@
     if (closeBtn) {
       closeBtn.textContent = '×'
       closeBtn.type = 'button'
-      closeBtn.setAttribute('aria-label', '关闭右侧工作区')
+      closeBtn.setAttribute('aria-label', 'Close right workspace')
     }
     if (handle) {
       handle.addEventListener('pointerdown', onHandleDown)
@@ -655,7 +655,7 @@
       if (!host.isConnected) container.append(host)
     }
 
-    /* 初始渲染；若配置了 storageKey 且已有存档则恢复 */
+    /* Initial render; restore saved state when storageKey is configured and a saved value exists */
     const restored = opts.storageKey ? loadSavedState() : false
     if (!restored) {
       renderChrome()
@@ -666,13 +666,13 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * 导出                                                               *
+   * Export                                                                 *
    * ------------------------------------------------------------------ */
   const api = Object.freeze({
     version: VERSION,
     DEFAULTS,
     create: createWorkspace,
-    createCore, // 纯逻辑核心，Node 测试可直接使用
+    createCore, // Pure logic core, directly available for Node tests
     browserStateModeAction,
     isExplicitLocalTarget,
     loadDocumentPreview,
