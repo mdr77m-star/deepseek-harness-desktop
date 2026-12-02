@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
 
-/// 会话状态模型。仅依赖 Core（PairingProfile / PairingStore / LoopbackProxy /
-/// NetworkMonitor / MobileAppUpdateChecker），不改变 Core 协议层。
+/// Session state model. Depends only on Core (PairingProfile / PairingStore / LoopbackProxy /
+/// NetworkMonitor / MobileAppUpdateChecker) and does not change the Core protocol layer.
 @MainActor
 final class MobileSessionViewModel: ObservableObject {
     enum State: Equatable {
@@ -33,39 +33,39 @@ final class MobileSessionViewModel: ObservableObject {
         checkForMobileAppUpdate()
     }
 
-    // MARK: - 供界面使用的派生状态（状态层级：配对 → 连接中 → 工作台 / 失败重连）
+    // MARK: - Derived state for the UI (paired → connecting → workbench / reconnect after failure)
 
-    /// 是否已保存过一台 Desktop（无论当前是否可用）。
+    /// Whether a desktop has been saved before, regardless of current availability.
     var isPaired: Bool { profile != nil }
 
-    /// 已配对 Desktop 的主机名。
+    /// Host name of the paired desktop.
     var pairedDesktopHost: String? { profile?.pairURL.host }
 
-    /// 是否存在 WSS/443 加密后备线路。
+    /// Whether an encrypted WSS/443 fallback route is available.
     var usesRelayFallback: Bool { profile?.relay != nil }
 
-    /// 已配对连接的一句话摘要，用于“最近使用的电脑”卡片。
+    /// One-line summary of the paired connection for the “Recently used computers” card.
     var connectionSummary: String? {
         guard let profile else { return nil }
         let host = profile.pairURL.host ?? "Desktop"
         return profile.relay == nil
-            ? "\(host) · 局域网直连"
-            : "\(host) · 局域网优先，必要时经加密中继"
+            ? "\\(host) · Direct local-network connection"
+            : "\\(host) · Local network preferred, encrypted relay used when needed"
     }
 
-    /// 正在连接时的进度文案。
+    /// Progress copy shown while connecting.
     var connectingDetail: String? {
         if case .connecting(let detail) = state { return detail }
         return nil
     }
 
-    /// 失败原因。
+    /// Failure reason.
     var failureMessage: String? {
         if case .failed(let message) = state { return message }
         return nil
     }
 
-    // MARK: - 应用更新检查（前台可选检查，失败不阻塞配对）
+    // MARK: - App update check (optional while active; failures never block pairing)
 
     func checkForMobileAppUpdate() {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "HarnessMobileUpdateManifestURL") as? String,
@@ -82,12 +82,12 @@ final class MobileSessionViewModel: ObservableObject {
         availableAppUpdate = nil
     }
 
-    // MARK: - 配对
+    // MARK: - Pairing
 
     func connect(_ value: String) {
         guard let next = PairingProfile.parse(value) else {
             scannerPresented = false
-            state = .failed("二维码或连接地址无效，请在 Desktop 重新生成配对二维码。")
+            state = .failed("The QR code or connection address is invalid. Generate a new pairing QR code on the desktop.")
             return
         }
         do { try store.save(next) }
@@ -103,22 +103,22 @@ final class MobileSessionViewModel: ObservableObject {
 
     func handleDeepLink(_ url: URL) { connect(url.absoluteString) }
 
-    // MARK: - 连接 / 重连
+    // MARK: - Connect / reconnect
 
-    /// 用已保存的配对信息重新连接。
+    /// Reconnect using the saved pairing information.
     func retry() {
         guard let profile else { return }
         Task { await activate(profile, pairing: false) }
     }
 
-    /// App 回到前台时只恢复原有代理/线路，不重建或 reload 工作台。
+    /// When the app returns to the foreground, restore the existing proxy/route without rebuilding or reloading the workbench.
     func sceneBecameActive() {
         guard let profile else { return }
         guard foregroundRecoveryTask == nil else { return }
         if case .connecting = state { return }
         guard networkMonitor.available else {
             if workbenchURL != nil {
-                state = .connecting("网络已断开，恢复后会自动连接…")
+                state = .connecting("Network disconnected. Reconnecting automatically when it is available…")
             }
             return
         }
@@ -129,22 +129,22 @@ final class MobileSessionViewModel: ObservableObject {
         }
     }
 
-    /// 工作台页加载失败时上报（保持工作台页面，便于用户重试）。
+    /// Report a workbench page-load failure while keeping the page mounted so the user can retry.
     func workbenchFailed(_ detail: String) {
         guard workbenchURL != nil else { return }
-        state = .failed(detail.isEmpty ? "工作台加载失败，请重试。" : detail)
+        state = .failed(detail.isEmpty ? "Workbench loading failed. Please retry." : detail)
     }
 
     func networkChanged() {
         guard networkMonitor.generation != lastNetworkGeneration, let profile else { return }
         lastNetworkGeneration = networkMonitor.generation
         proxy?.networkChanged()
-        state = networkMonitor.available ? .connecting("网络已切换，正在重新连接…") : .connecting("网络已断开，恢复后会自动连接…")
+        state = networkMonitor.available ? .connecting("Network changed. Reconnecting…") : .connecting("Network disconnected. Reconnecting automatically when it is available…")
         guard networkMonitor.available else { return }
         Task { await activate(profile, pairing: false) }
     }
 
-    // MARK: - 忘记配对
+    // MARK: - Forget pairing
 
     func forgetDesktop() {
         store.forget()
@@ -156,7 +156,7 @@ final class MobileSessionViewModel: ObservableObject {
         state = .unpaired
     }
 
-    // MARK: - 内部
+    // MARK: - Internal
 
     private func recoverFromForeground(_ profile: PairingProfile) async {
         guard self.profile == profile else { return }
@@ -180,12 +180,12 @@ final class MobileSessionViewModel: ObservableObject {
             guard self.profile == profile else { return }
             state = networkMonitor.available
                 ? .failed(error.localizedDescription)
-                : .connecting("网络已断开，恢复后会自动连接…")
+                : .connecting("Network disconnected. Reconnecting automatically when it is available…")
         }
     }
 
     private func activate(_ profile: PairingProfile, pairing: Bool) async {
-        state = .connecting(profile.relay == nil ? "正在连接 Desktop…" : "正在尝试局域网，必要时切换 WSS/443 加密线路…")
+        state = .connecting(profile.relay == nil ? "Connecting to Desktop…" : "Trying the local network. An encrypted WSS/443 route will be used if needed…")
         do {
             let activeProxy: LoopbackProxy
             if let proxy {
