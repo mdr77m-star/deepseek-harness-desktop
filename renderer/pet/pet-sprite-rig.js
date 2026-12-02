@@ -62,7 +62,7 @@ function loadImage(url) {
     const image = new Image()
     image.decoding = 'sync'
     image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error(`无法加载桌宠图集：${url}`))
+    image.onerror = () => reject(new Error(`Unable to load desktop companion atlas: ${url}`))
     image.src = url
   })
 }
@@ -96,7 +96,7 @@ export class MaidWhaleSpriteRig {
 
   async load() {
     const response = await fetch(this.manifestUrl)
-    if (!response.ok) throw new Error(`无法加载桌宠图集清单：${this.manifestUrl} (${response.status})`)
+    if (!response.ok) throw new Error(`Unable to load desktop companion atlas manifest: ${this.manifestUrl} (${response.status})`)
     this.manifest = await response.json()
     this.viewport = document.createElement('span')
     this.viewport.className = 'sprite-viewport'
