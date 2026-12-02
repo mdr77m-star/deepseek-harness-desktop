@@ -41,13 +41,13 @@ final class MobileDocumentViewer implements AutoCloseable {
         Uri current = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
         Uri target = Uri.parse(urlValue == null ? "" : urlValue);
         if (!sameOrigin(current, target) || !allowedPath(target.getPath())) {
-            notifyState("error", suggestedName, "无法打开不受信任的文档地址");
+            notifyState("error", suggestedName, "Unable to open an untrusted document URL");
             return;
         }
         String cookie = CookieManager.getInstance().getCookie(target.toString());
         String userAgent = webView.getSettings().getUserAgentString();
         String safeName = safeFileName(suggestedName, target);
-        notifyState("pending", safeName, "正在准备文档…");
+        notifyState("pending", safeName, "Preparing document…");
         downloads.execute(() -> {
             File downloaded = null;
             try {
@@ -57,7 +57,7 @@ final class MobileDocumentViewer implements AutoCloseable {
                 activity.runOnUiThread(() -> openDownloaded(ready, mimeType));
             } catch (Exception error) {
                 if (downloaded != null) downloaded.delete();
-                notifyState("error", safeName, "文档读取失败，请确认电脑端仍在线后重试");
+                notifyState("error", safeName, "Document loading failed. Make sure the computer is still online and try again.");
             }
         });
     }
@@ -131,10 +131,10 @@ final class MobileDocumentViewer implements AutoCloseable {
                 .setDataAndType(content, mimeType)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             view.setClipData(ClipData.newRawUri("Harness document", content));
-            activity.startActivity(Intent.createChooser(view, "打开文档"));
-            notifyState("success", document.getName(), "已交给手机上的文档应用打开");
+            activity.startActivity(Intent.createChooser(view, "Open document"));
+            notifyState("success", document.getName(), "Opened with a document app on your phone");
         } catch (ActivityNotFoundException | IllegalArgumentException | SecurityException error) {
-            notifyState("error", document.getName(), "手机上没有可打开此文档的应用");
+            notifyState("error", document.getName(), "No app on this phone can open this document");
         }
     }
 
