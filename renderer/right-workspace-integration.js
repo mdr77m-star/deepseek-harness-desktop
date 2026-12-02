@@ -26,7 +26,7 @@
   let browserRestorePending = true
   let browserIntentLane = Promise.resolve()
   let browserIntentReadyTimer = 0
-  const quickButtonDefaultTitle = quickButton?.getAttribute('title') || '切换右侧工作区'
+  const quickButtonDefaultTitle = quickButton?.getAttribute('title') || 'Toggle right workspace'
 
   function setBrowserContentVisible(visible) {
     const next = Boolean(visible)
@@ -81,15 +81,15 @@
   function createHomeView() {
     const view = element('section', 'right-workspace-pane right-workspace-home')
     view.id = 'rightWorkspaceHomePane'
-    view.setAttribute('aria-label', '右侧工作区首页')
-    view.append(element('h2', 'visually-hidden', '打开工作区工具'))
+    view.setAttribute('aria-label', 'Right workspace home')
+    view.append(element('h2', 'visually-hidden', 'Open workspace tools'))
     const actions = element('div', 'right-workspace-home-actions')
     const primaryKey = /mac/i.test(navigator.platform || '') ? '⌘' : 'Ctrl'
     const items = [
-      { id: 'files', label: '文件', icon: 'files', shortcut: `${primaryKey}+P`, ariaShortcut: 'Control+P Meta+P' },
-      { id: 'browser', label: '浏览器', icon: 'browser', shortcut: `${primaryKey}+T`, ariaShortcut: 'Control+T Meta+T' },
-      { id: 'schedules', label: '已安排', icon: 'schedules', shortcut: `${primaryKey}+Shift+A`, ariaShortcut: 'Control+Shift+A Meta+Shift+A' },
-      { id: 'devices', label: '设备', icon: 'devices', shortcut: `${primaryKey}+Shift+D`, ariaShortcut: 'Control+Shift+D Meta+Shift+D' }
+      { id: 'files', label: 'Files', icon: 'files', shortcut: `${primaryKey}+P`, ariaShortcut: 'Control+P Meta+P' },
+      { id: 'browser', label: 'Browser', icon: 'browser', shortcut: `${primaryKey}+T`, ariaShortcut: 'Control+T Meta+T' },
+      { id: 'schedules', label: 'Scheduled', icon: 'schedules', shortcut: `${primaryKey}+Shift+A`, ariaShortcut: 'Control+Shift+A Meta+Shift+A' },
+      { id: 'devices', label: 'Devices', icon: 'devices', shortcut: `${primaryKey}+Shift+D`, ariaShortcut: 'Control+Shift+D Meta+Shift+D' }
     ]
     for (const item of items) {
       const action = button(undefined, 'right-workspace-home-action', () => openMode(item.id, { push: true }))
@@ -111,7 +111,7 @@
   function createBrowserView() {
     const view = element('section', 'right-workspace-pane right-workspace-browser-pane')
     view.id = 'rightWorkspaceBrowserPane'
-    view.setAttribute('aria-label', '浏览器')
+    view.setAttribute('aria-label', 'Browser')
     const children = [
       document.querySelector('.browser-tab-strip'),
       document.querySelector('.browser-toolbar'),
@@ -133,10 +133,10 @@
   schedulesView.setAttribute('aria-labelledby', 'rightWorkspaceSchedulesHeading')
   const documentView = element('section', 'right-workspace-pane right-workspace-document-pane')
   documentView.id = 'rightWorkspaceDocumentPane'
-  documentView.setAttribute('aria-label', '文档预览')
+  documentView.setAttribute('aria-label', 'Document preview')
   const browserView = createBrowserView()
   const deviceWorkspace = deviceFactory?.create({ api })
-  const devicesView = deviceWorkspace?.view || statusPanel('设备面板未能加载。', true)
+  const devicesView = deviceWorkspace?.view || statusPanel('The device panel could not be loaded.', true)
 
   const controller = factory.create({
     host,
@@ -147,14 +147,14 @@
     mount: false,
     bindShortcut: true,
     closeOnEscape: true,
-    ariaLabel: '右侧工作区'
+    ariaLabel: 'Right workspace'
   })
-  controller.registerMode({ id: 'home', title: '工作区', view: homeView })
-  controller.registerMode({ id: 'browser', title: '浏览器', view: browserView })
-  controller.registerMode({ id: 'files', title: '文件', view: filesView })
-  controller.registerMode({ id: 'schedules', title: '已安排', view: schedulesView })
-  controller.registerMode({ id: 'devices', title: '设备', view: devicesView })
-  controller.registerMode({ id: 'document', title: '文档预览', view: documentView })
+  controller.registerMode({ id: 'home', title: 'Workspace', view: homeView })
+  controller.registerMode({ id: 'browser', title: 'Browser', view: browserView })
+  controller.registerMode({ id: 'files', title: 'Files', view: filesView })
+  controller.registerMode({ id: 'schedules', title: 'Scheduled', view: schedulesView })
+  controller.registerMode({ id: 'devices', title: 'Devices', view: devicesView })
+  controller.registerMode({ id: 'document', title: 'Document preview', view: documentView })
   controller.replace('browser')
   controller.close()
 
@@ -198,7 +198,7 @@
 
   async function resource(kind, payload = {}) {
     const sessionId = activeSessionId()
-    if (!sessionId) throw Object.assign(new Error('打开或继续一个会话后即可使用此面板。'), { code: 'RIGHT_WORKSPACE_NO_SESSION' })
+    if (!sessionId) throw Object.assign(new Error('Open or resume a session before using this panel.'), { code: 'RIGHT_WORKSPACE_NO_SESSION' })
     return api.getRightWorkspaceResource(kind, { ...payload, sessionId })
   }
 
@@ -207,15 +207,15 @@
     const heading = element('div', 'right-workspace-data-heading')
     const copy = element('div')
     copy.append(element('h2', '', titleText), element('p', '', hint))
-    const refresh = button('刷新', 'right-workspace-secondary', onRefresh)
+    const refresh = button('Refresh', 'right-workspace-secondary', onRefresh)
     heading.append(copy, refresh)
     const search = element('label', 'right-workspace-search')
-    const searchText = element('span', 'visually-hidden', `搜索${titleText}`)
+    const searchText = element('span', 'visually-hidden', `Search ${titleText}`)
     const input = element('input')
     input.id = id
     input.type = 'search'
     input.maxLength = 200
-    input.placeholder = `搜索${titleText}`
+    input.placeholder = `Search ${titleText}`
     input.value = query
     input.addEventListener('input', event => onQuery(event.target.value))
     search.append(searchText, input)
@@ -226,18 +226,18 @@
   function renderFiles(opts = {}) {
     if (opts.preserve) captureDataScroll('files')
     filesView.replaceChildren()
-    filesView.append(dataHeader('rightWorkspaceFilesSearch', '文件', '查看当前会话工作区中的上传文件；文本和常用媒体可预览，自包含 HTML 可隔离试玩，其余类型可下载或用系统应用打开。', filesQuery, value => {
+    filesView.append(dataHeader('rightWorkspaceFilesSearch', 'Files', 'View files uploaded to the current session workspace. Text and common media can be previewed, standalone HTML can be sandboxed, and other file types can be downloaded or opened with a system app.', filesQuery, value => {
       filesQuery = value
       renderFiles({ preserve: true })
       document.querySelector('#rightWorkspaceFilesSearch')?.focus({ preventScroll: true })
     }, () => loadFiles({ preserve: true })))
     if (!activeSessionId()) {
-      filesView.append(statusPanel('尚未识别到当前会话。请先打开或继续一个会话。'))
+      filesView.append(statusPanel('The current session has not been identified. Open or resume a session first.'))
       applyDataScroll('files', false)
       return
     }
     if (!filesSnapshot) {
-      filesView.append(statusPanel('正在读取文件…'))
+      filesView.append(statusPanel('Loading files…'))
       applyDataScroll('files', false)
       return
     }
@@ -249,7 +249,7 @@
     const needle = filesQuery.trim().toLocaleLowerCase()
     const rows = (filesSnapshot.files || []).filter(file => !needle || String(file.path || '').toLocaleLowerCase().includes(needle))
     if (!rows.length) {
-      filesView.append(statusPanel(needle ? '没有匹配的文件。' : '还没有上传文件。可使用对话输入区的回形针添加文件。'))
+      filesView.append(statusPanel(needle ? 'No matching files.' : 'No files have been uploaded yet. Use the paperclip in the conversation composer to add files.'))
       applyDataScroll('files', false)
       return
     }
@@ -261,7 +261,7 @@
       open.prepend(element('span', 'right-workspace-file-mark', '▤'))
       const body = element('div', 'right-workspace-row-copy')
       body.append(open, meta)
-      row.append(body, button('预览', 'right-workspace-secondary', () => openDocument(file.path)))
+      row.append(body, button('Preview', 'right-workspace-secondary', () => openDocument(file.path)))
       list.append(row)
     }
     filesView.append(list)
@@ -294,20 +294,20 @@
   function documentOpenAction(file, fallbackPath) {
     if (!file.openable && !file.contentUrl) return null
     const local = !file.contentUrl && typeof file.path === 'string' && file.path
-    const action = button('使用系统应用打开或显示', 'right-workspace-secondary')
+    const action = button('Open with system app or reveal', 'right-workspace-secondary')
     action.setAttribute('aria-live', 'polite')
     action.addEventListener('click', async () => {
       const original = action.textContent
       action.disabled = true
       action.setAttribute('aria-busy', 'true')
-      action.textContent = '正在安全处理…'
+      action.textContent = 'Processing securely…'
       try {
         const result = local
           ? await api.openLocal(file.path)
           : await api.openRightWorkspaceFile({ sessionId: activeSessionId(), path: file.path || fallbackPath, name: file.name || 'workspace-file' })
-        action.textContent = String(result?.action || '').startsWith('reveal') ? '已在文件夹中显示' : '已打开'
+        action.textContent = String(result?.action || '').startsWith('reveal') ? 'Revealed in folder' : 'Opened'
       } catch (error) {
-        action.textContent = error?.message || '打开失败'
+        action.textContent = error?.message || 'Open failed'
         action.classList.add('is-error')
       } finally {
         action.setAttribute('aria-busy', 'false')
@@ -338,8 +338,8 @@
     if (file.previewable && source && previewKind === 'image') {
       const image = element('img', 'right-workspace-document-image')
       image.src = source
-      image.alt = file.name || '图片预览'
-      image.addEventListener('error', () => image.replaceWith(statusPanel('图片解码失败；可使用系统应用打开。')), { once: true })
+      image.alt = file.name || 'Image preview'
+      image.addEventListener('error', () => image.replaceWith(statusPanel('Image decoding failed. You can open it with a system app.')), { once: true })
       documentView.append(image)
       return
     }
@@ -362,23 +362,23 @@
     if (file.previewable && source && previewKind === 'html-app') {
       documentView.classList.add('is-interactive')
       const stage = element('div', 'right-workspace-document-app-stage')
-      const state = element('div', 'right-workspace-document-app-status', '隔离试玩：脚本可运行；网络、表单和宿主文件访问已禁用。')
+      const state = element('div', 'right-workspace-document-app-status', 'Sandbox preview: scripts can run; network, forms, and host file access are disabled.')
       state.setAttribute('aria-live', 'polite')
       const frame = element('iframe', 'right-workspace-document-app')
-      frame.title = `${file.name || 'HTML'} 隔离试玩`
+      frame.title = `${file.name || 'HTML'} sandbox preview`
       frame.referrerPolicy = 'no-referrer'
       frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock')
       frame.setAttribute('allow', 'fullscreen')
       frame.setAttribute('allowfullscreen', '')
       frame.addEventListener('load', () => {
-        state.textContent = '试玩已载入；单击画面即可操作，重新加载可恢复初始状态。'
+        state.textContent = 'Preview loaded. Click the content to interact; reload to restore its initial state.'
       })
       frame.addEventListener('error', () => {
-        state.textContent = '试玩载入失败；可重新加载或使用系统浏览器打开。'
+        state.textContent = 'Preview failed to load. Reload it or open it with the system browser.'
         state.classList.add('is-error')
       })
-      const reload = button('重新加载', 'right-workspace-secondary', () => {
-        state.textContent = '正在重新加载隔离试玩…'
+      const reload = button('Reload', 'right-workspace-secondary', () => {
+        state.textContent = 'Reloading sandbox preview…'
         state.classList.remove('is-error')
         frame.src = source
         frame.focus({ preventScroll: true })
@@ -392,19 +392,19 @@
     if (file.previewable && source && previewKind === 'pdf') {
       const frame = element('iframe', 'right-workspace-document-pdf')
       frame.src = source
-      frame.title = `${file.name || 'PDF'} 预览`
+      frame.title = `${file.name || 'PDF'} preview`
       frame.referrerPolicy = 'no-referrer'
       documentView.append(frame)
       return
     }
     if (!file.previewable) {
       const reasons = {
-        external: '此文件类型可交给系统应用打开；安装包、脚本等主动内容只会在文件夹中显示。',
-        unsupported: '此文件类型可交给系统应用打开；主动内容不会直接执行。',
-        'too-large': '文件超过内嵌预览上限，可交给系统应用打开或显示。',
-        binary: '文件包含二进制内容，可交给系统应用打开或显示。'
+        external: 'This file type can be opened by a system app. Installers, scripts, and other active content are only revealed in the folder.',
+        unsupported: 'This file type can be opened by a system app. Active content is never executed directly.',
+        'too-large': 'The file exceeds the embedded preview limit. Open it with a system app or reveal it in the folder.',
+        binary: 'The file contains binary data. Open it with a system app or reveal it in the folder.'
       }
-      documentView.append(statusPanel(reasons[file.reason] || '无法安全内嵌预览；可交给系统应用打开或显示。'))
+      documentView.append(statusPanel(reasons[file.reason] || 'Unable to preview this file safely. You can open it with a system app or reveal it in the folder.'))
       return
     }
     const pre = element('pre', 'right-workspace-document-text')
@@ -415,7 +415,7 @@
 
   async function openDocument(path) {
     browserRestorePending = false
-    documentView.replaceChildren(statusPanel('正在打开文档…'))
+    documentView.replaceChildren(statusPanel('Opening document…'))
     controller.push('document')
     syncChrome()
     try {
@@ -428,7 +428,7 @@
 
   async function openLocalDocument(target) {
     browserRestorePending = false
-    documentView.replaceChildren(statusPanel('正在安全读取本机文档…'))
+    documentView.replaceChildren(statusPanel('Reading local document securely…'))
     controller.push('document')
     controller.open()
     host.classList.remove('hidden')
@@ -443,21 +443,21 @@
   }
 
   function scheduleDraft(mode, prompt, value) {
-    if (mode === 'after') return `请在当前会话创建一个定时任务：${JSON.stringify(prompt)}，在 ${value} 秒后提醒。创建后告诉我任务 ID。`
-    if (mode === 'every') return `请在当前会话创建一个固定频率定时任务：${JSON.stringify(prompt)}，每 ${value} 秒提醒一次。创建后告诉我任务 ID。`
+    if (mode === 'after') return `Please create a scheduled task in the current session: ${JSON.stringify(prompt)}. Remind me in ${value} seconds. Tell me the task ID after creating it.`
+    if (mode === 'every') return `Please create a recurring scheduled task in the current session: ${JSON.stringify(prompt)}. Remind me every ${value} seconds. Tell me the task ID after creating it.`
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-    return `请在当前会话创建一个定时任务：${JSON.stringify(prompt)}，在本地时间 ${value}（时区 ${zone}）提醒一次。创建后告诉我任务 ID。`
+    return `Please create a scheduled task in the current session: ${JSON.stringify(prompt)}. Remind me once at local time ${value} (time zone: ${zone}). Tell me the task ID after creating it.`
   }
 
   function sendDraft(text, messageNode) {
     const sessionId = activeSessionId()
     if (!sessionId || !text) {
-      messageNode.textContent = '当前会话输入框不可用。'
+    messageNode.textContent = 'The current session composer is unavailable.'
       messageNode.classList.add('is-error')
       return false
     }
     runtimeView.send('right-workspace:command', { type: 'set-draft', sessionId, text })
-    messageNode.textContent = '请求已放入输入框；请检查后手动发送。'
+    messageNode.textContent = 'The request has been added to the input box. Review it and send it manually.'
     messageNode.classList.remove('is-error')
     runtimeView.focus()
     return true
@@ -466,7 +466,7 @@
   function renderSchedules(opts = {}) {
     if (opts.preserve) captureDataScroll('schedules')
     schedulesView.replaceChildren()
-    schedulesView.append(dataHeader('rightWorkspaceSchedulesSearch', '已安排', '会话级提醒只在本会话运行时触发；任何变更都会先进入输入框。', schedulesQuery, value => {
+    schedulesView.append(dataHeader('rightWorkspaceSchedulesSearch', 'Scheduled', 'Session-level reminders run only while this session is active. Every change is first placed in the input box for review.', schedulesQuery, value => {
       schedulesQuery = value
       renderSchedules({ preserve: true })
       document.querySelector('#rightWorkspaceSchedulesSearch')?.focus({ preventScroll: true })
@@ -476,9 +476,9 @@
     const prompt = element('input')
     prompt.type = 'text'
     prompt.maxLength = 4096
-    prompt.placeholder = '提醒内容'
+    prompt.placeholder = 'Reminder details'
     const mode = element('select')
-    for (const [value, label] of [['after', '延时一次'], ['at', '指定时间'], ['every', '固定频率']]) {
+    for (const [value, label] of [['after', 'Once after a delay'], ['at', 'At a specific time'], ['every', 'At a fixed interval']]) {
       const option = element('option', '', label)
       option.value = value
       mode.append(option)
@@ -487,15 +487,15 @@
     time.type = 'number'
     time.min = '1'
     time.step = '1'
-    time.placeholder = '秒数'
+    time.placeholder = 'Seconds'
     mode.addEventListener('change', () => {
       time.value = ''
       time.type = mode.value === 'at' ? 'datetime-local' : 'number'
       time.min = mode.value === 'every' ? '300' : '1'
-      time.placeholder = mode.value === 'at' ? '' : mode.value === 'every' ? '至少 300 秒' : '秒数'
+      time.placeholder = mode.value === 'at' ? '' : mode.value === 'every' ? 'At least 300 seconds' : 'Seconds'
     })
     const note = element('p', 'right-workspace-inline-status')
-    const submit = button('放入输入框', 'right-workspace-primary')
+    const submit = button('Add to input', 'right-workspace-primary')
     submit.type = 'submit'
     form.append(prompt, mode, time, submit)
     form.addEventListener('submit', event => {
@@ -503,7 +503,7 @@
       const seconds = Number(time.value)
       const valid = prompt.value.trim() && (mode.value === 'at' ? time.value : Number.isSafeInteger(seconds) && seconds > 0 && (mode.value !== 'every' || seconds >= 300))
       if (!valid) {
-        note.textContent = '请填写提醒内容和有效时间；固定频率至少为 300 秒。'
+        note.textContent = 'Enter reminder details and a valid time. Repeating reminders must be at least 300 seconds apart.'
         note.classList.add('is-error')
         return
       }
@@ -512,21 +512,21 @@
     schedulesView.append(form, note)
 
     const suggestions = element('div', 'right-workspace-suggestions')
-    suggestions.append(element('span', '', '建议'))
+    suggestions.append(element('span', '', 'Suggestions'))
     for (const item of [
-      ['每日简报', '每天早上提醒我整理今日重点'],
-      ['每周回顾', '每周提醒我整理本周工作进展'],
-      ['跟进监控', '提醒我检查最近的构建与部署状态']
+      ['Daily brief', 'Remind me every morning to organize today’s priorities'],
+      ['Weekly review', 'Remind me each week to review this week’s progress'],
+      ['Build monitor', 'Remind me to check the latest build and deployment status']
     ]) suggestions.append(button(item[0], 'right-workspace-chip', () => { prompt.value = item[1]; prompt.focus() }))
     schedulesView.append(suggestions)
 
     if (!activeSessionId()) {
-      schedulesView.append(statusPanel('尚未识别到当前会话。请先打开或继续一个会话。'))
+      schedulesView.append(statusPanel('The current session has not been identified. Open or resume a session first.'))
       applyDataScroll('schedules', false)
       return
     }
     if (!schedulesSnapshot) {
-      schedulesView.append(statusPanel('正在读取已安排任务…'))
+      schedulesView.append(statusPanel('Loading scheduled tasks…'))
       applyDataScroll('schedules', false)
       return
     }
@@ -539,14 +539,14 @@
     const rows = (schedulesSnapshot.schedules || []).filter(item => !needle || `${item.prompt} ${item.id} ${item.kind}`.toLocaleLowerCase().includes(needle))
     const hasScheduleList = rows.length > 0
     if (!hasScheduleList) {
-      schedulesView.append(statusPanel(needle ? '没有匹配的任务。' : '当前会话还没有已安排任务。'))
+      schedulesView.append(statusPanel(needle ? 'No matching tasks.' : 'There are no scheduled tasks in the current session.'))
     } else {
       const list = element('div', 'right-workspace-list')
       for (const item of rows) {
         const row = element('article', 'right-workspace-row')
         const copy = element('div', 'right-workspace-row-copy')
-        copy.append(element('strong', '', item.prompt), element('span', 'right-workspace-row-meta', `${item.state === 'overdue' ? '已逾期' : '等待中'} · ${formatDate(item.scheduledAt)} · ${item.id}`))
-        const stop = button('准备停用', 'right-workspace-secondary', () => sendDraft(`请删除当前会话中任务 ID 为 ${JSON.stringify(item.id)} 的定时任务，并告诉我结果。`, note))
+        copy.append(element('strong', '', item.prompt), element('span', 'right-workspace-row-meta', `${item.state === 'overdue' ? 'Overdue' : 'Pending'} · ${formatDate(item.scheduledAt)} · ${item.id}`))
+        const stop = button('Prepare to disable', 'right-workspace-secondary', () => sendDraft(`Please delete the scheduled task with ID ${JSON.stringify(item.id)} from the current session and tell me the result.`, note))
         row.append(copy, stop)
         list.append(row)
       }
@@ -554,9 +554,9 @@
     }
     const recent = (schedulesSnapshot.history || []).filter(item => !needle || `${item.prompt || ''} ${item.id} ${item.operation}`.toLocaleLowerCase().includes(needle)).slice(0, 5)
     if (recent.length) {
-      schedulesView.append(element('h3', 'right-workspace-subheading', '最近活动'))
+      schedulesView.append(element('h3', 'right-workspace-subheading', 'Recent activity'))
       const history = element('div', 'right-workspace-list')
-      const labels = { created: '已创建', deleted: '已停用', dispatched: '已触发' }
+      const labels = { created: 'Created', deleted: 'Disabled', dispatched: 'Triggered' }
       for (const item of recent) {
         const row = element('article', 'right-workspace-row')
         const copy = element('div', 'right-workspace-row-copy')
@@ -700,7 +700,7 @@
     if (quickButton) {
       quickButton.dataset.browserIntentBridge = state
       quickButton.title = state === 'unavailable'
-        ? '自动打开未就绪；仍可点击打开右侧工作区'
+        ? 'Automatic opening is not ready yet. You can still click to open the right workspace'
         : quickButtonDefaultTitle
     }
   }
@@ -732,7 +732,7 @@
     browserIntentLane = browserIntentLane.catch(() => {}).then(async () => {
       if (intent.action === 'show-browser') {
         await openMode('browser')
-        window.harnessDesktopBrowserSidebar?.setStatus?.('已按明确指令打开右侧浏览器。')
+        window.harnessDesktopBrowserSidebar?.setStatus?.('The right-side browser was opened at your explicit request.')
         return
       }
       const result = await api.getBrowserState().catch(() => null)
@@ -740,7 +740,7 @@
       const action = factory.browserIntentTabAction({ currentUrl: snapshot.url, targetUrl: intent.url })
       if (action === 'navigate-current') await api.navigateBrowser(intent.url)
       else if (action === 'open-new-tab') await api.newBrowserTab(intent.url)
-      window.harnessDesktopBrowserSidebar?.setStatus?.('已在后台浏览器打开明确网址；需要预览时可手动打开右侧工作区。')
+      window.harnessDesktopBrowserSidebar?.setStatus?.('The specified URL was opened in the background browser. Open the right workspace manually when you want to preview it.')
     }).catch(error => {
       console.warn('browser auto-open intent failed', error)
       window.harnessDesktopBrowserSidebar?.setStatus?.(error?.message || String(error), { error: true })
