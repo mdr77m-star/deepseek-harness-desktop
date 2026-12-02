@@ -61,7 +61,7 @@ public final class ControlForegroundService extends Service {
     private volatile boolean cancelled;
     private volatile long lastStatusAt;
     private volatile String phase = "ready";
-    private volatile String detail = "等待已配对会话下发操作";
+    private volatile String detail = "Waiting for a paired session to send an action";
     private Runnable timeoutTask;
 
     static void start(Context context) {
@@ -98,7 +98,7 @@ public final class ControlForegroundService extends Service {
         if (service == null || Build.VERSION.SDK_INT < 29) return;
         int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
         if (Build.VERSION.SDK_INT >= 29) types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
-        service.startForeground(NOTIFICATION_ID, service.notification("正在截取当前屏幕，可随时停止"), types);
+        service.startForeground(NOTIFICATION_ID, service.notification("Capturing the current screen. You can stop at any time."), types);
     }
 
     static void demoteAfterCapture() {
@@ -118,9 +118,9 @@ public final class ControlForegroundService extends Service {
         String action = intent == null ? ACTION_START : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             ControlPreferences.setEnabled(this, false);
-            cancelCurrent("USER_STOPPED", "用户已立即停止手机控制。 ");
+            cancelCurrent("USER_STOPPED", "Mobile control was stopped immediately by the user. ");
             phase = "stopped";
-            detail = "手机控制已关闭";
+            detail = "Mobile control is disabled";
             network.execute(() -> {
                 postStatus();
                 stopForeground(STOP_FOREGROUND_REMOVE);
@@ -132,7 +132,7 @@ public final class ControlForegroundService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        updateNotification("手机控制已开启，等待操作");
+        updateNotification("Mobile control is enabled and waiting for actions");
         return START_NOT_STICKY;
     }
 
@@ -142,14 +142,14 @@ public final class ControlForegroundService extends Service {
 
     @Override public void onTaskRemoved(Intent rootIntent) {
         ControlPreferences.setEnabled(this, false);
-        cancelCurrent("APP_EXITED", "APP 已退出，所有命令失效。 ");
+        cancelCurrent("APP_EXITED", "The app exited. All pending commands are invalid. ");
         stopSelf();
         super.onTaskRemoved(rootIntent);
     }
 
     @Override public void onDestroy() {
         if (instance == this) instance = null;
-        cancelCurrent("SERVICE_STOPPED", "前台控制服务已停止。 ");
+        cancelCurrent("SERVICE_STOPPED", "The foreground control service has stopped. ");
         network.shutdownNow();
         mainHandler.removeCallbacksAndMessages(null);
         HarnessControlAccessibilityService accessibility = HarnessControlAccessibilityService.get();
@@ -178,29 +178,29 @@ public final class ControlForegroundService extends Service {
             ControlCommand command = ControlCommand.parse(commandValue);
             if ("stop".equals(command.type)) {
                 ControlPreferences.setEnabled(this, false);
-                cancelCurrent("DESKTOP_STOP", "电脑端已停止手机控制。 ");
+                cancelCurrent("DESKTOP_STOP", "The desktop stopped mobile control. ");
                 phase = "stopped";
-                detail = "电脑端已立即停止控制";
+                detail = "Desktop control was stopped immediately";
                 postStatus();
                 stopSelf();
                 return;
             }
             if ("cancel".equals(command.type)) {
-                if (current != null && command.payload.optString("commandId").equals(current.id)) cancelCurrent("COMMAND_CANCELLED", "命令已取消。 ");
+                if (current != null && command.payload.optString("commandId").equals(current.id)) cancelCurrent("COMMAND_CANCELLED", "The command was cancelled. ");
                 return;
             }
             current = command;
             cancelled = false;
             phase = "executing";
             detail = actionLabel(command.action);
-            updateNotification(detail + " · 可随时停止");
+            updateNotification(detail + " · You can stop at any time");
             postStatus();
-            timeoutTask = () -> finish(ControlResult.fail(command.id, "TIMEOUT", "手机操作超时，已取消。 "), 0);
+            timeoutTask = () -> finish(ControlResult.fail(command.id, "TIMEOUT", "The mobile action timed out and was cancelled. "), 0);
             mainHandler.postDelayed(timeoutTask, command.timeoutMs);
             execute(command, 0);
         } catch (Exception error) {
             phase = "connection-error";
-            detail = "控制通道暂时不可用，正在重试";
+            detail = "Control route is temporarily unavailable. Retrying";
         } finally {
             polling.set(false);
         }
@@ -211,14 +211,14 @@ public final class ControlForegroundService extends Service {
         HarnessControlAccessibilityService accessibility = HarnessControlAccessibilityService.get();
         if (command.requiresConfirmation) {
             if (accessibility == null) {
-                finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "敏感动作需要先开启 Harness 无障碍服务。 "), attempt);
+                finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "This sensitive action requires the Harness accessibility service to be enabled first. "), attempt);
                 return;
             }
             phase = "waiting-confirmation";
-            detail = "等待你在手机上确认";
+            detail = "Waiting for your confirmation on the phone";
             updateNotification(detail);
             accessibility.confirmSensitive(command.action, allowed -> {
-                if (!allowed) finish(ControlResult.fail(command.id, "USER_DENIED", "用户拒绝了本次敏感操作。 "), command.retryLimit);
+                if (!allowed) finish(ControlResult.fail(command.id, "USER_DENIED", "The user denied this sensitive action. "), command.retryLimit);
                 else executeApproved(command, attempt);
             });
             return;
@@ -236,13 +236,13 @@ public final class ControlForegroundService extends Service {
                         (float) command.payload.optDouble("x"),
                         (float) command.payload.optDouble("y"),
                         60,
-                        ok -> gestureResult(command, attempt, ok, "已点击指定位置。")
+                        ok -> gestureResult(command, attempt, ok, "Tapped the selected location.")
                     ));
                     case "longPress" -> requireAccessibility(command, attempt, service -> service.tap(
                         (float) command.payload.optDouble("x"),
                         (float) command.payload.optDouble("y"),
                         command.payload.optLong("durationMs", 650),
-                        ok -> gestureResult(command, attempt, ok, "已长按指定位置。")
+                        ok -> gestureResult(command, attempt, ok, "Long-pressed the selected location.")
                     ));
                     case "swipe" -> requireAccessibility(command, attempt, service -> service.swipe(
                         (float) command.payload.optDouble("startX"),
@@ -250,14 +250,14 @@ public final class ControlForegroundService extends Service {
                         (float) command.payload.optDouble("endX"),
                         (float) command.payload.optDouble("endY"),
                         command.payload.optLong("durationMs", 450),
-                        ok -> gestureResult(command, attempt, ok, "已完成滑动。")
+                        ok -> gestureResult(command, attempt, ok, "Swipe completed.")
                     ));
-                    case "back" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_BACK, "已返回上一页。 ");
-                    case "home" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_HOME, "已返回主屏幕。 ");
-                    case "recents" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_RECENTS, "已打开最近任务。 ");
+                    case "back" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_BACK, "Returned to the previous screen. ");
+                    case "home" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_HOME, "Returned to the home screen. ");
+                    case "recents" -> executeGlobal(command, attempt, AccessibilityService.GLOBAL_ACTION_RECENTS, "Opened recent apps. ");
                     case "textInput" -> requireAccessibility(command, attempt, service -> {
                         boolean ok = service.inputText(command.payload.optString("text", ""));
-                        finish(ok ? ControlResult.ok(command.id, "已向当前非密码编辑控件输入文字。", null) : ControlResult.fail(command.id, "TEXT_TARGET_UNAVAILABLE", "没有找到可安全输入的非密码编辑控件。 "), attempt);
+                        finish(ok ? ControlResult.ok(command.id, "Text was entered into the current non-password input control.", null) : ControlResult.fail(command.id, "TEXT_TARGET_UNAVAILABLE", "No safe, non-password input control was found. "), attempt);
                     });
                     case "openApp" -> openApp(command, attempt);
                     case "openUri" -> openUri(command, attempt);
@@ -265,10 +265,10 @@ public final class ControlForegroundService extends Service {
                     case "screenshot" -> startScreenCapture(command);
                     case "fileOpen", "fileCreate" -> startDocumentPicker(command);
                     case "clearCache" -> clearCache(command, attempt);
-                    default -> finish(ControlResult.fail(command.id, "UNSUPPORTED_ACTION", "不支持的手机操作。 "), command.retryLimit);
+                    default -> finish(ControlResult.fail(command.id, "UNSUPPORTED_ACTION", "This mobile action is not supported. "), command.retryLimit);
                 }
             } catch (Exception error) {
-                finish(ControlResult.fail(command.id, "ACTION_FAILED", "手机操作失败：" + error.getMessage()), attempt);
+                finish(ControlResult.fail(command.id, "ACTION_FAILED", "Mobile action failed: " + error.getMessage()), attempt);
             }
         });
     }
@@ -276,32 +276,32 @@ public final class ControlForegroundService extends Service {
     private void executeObserve(ControlCommand command, int attempt) throws JSONException {
         HarnessControlAccessibilityService service = HarnessControlAccessibilityService.get();
         if (service == null) {
-            finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "请先开启 Harness 无障碍服务。 "), attempt);
+            finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "Enable the Harness accessibility service first. "), attempt);
             return;
         }
         JSONObject data = service.observe(command.payload.optInt("maxNodes", 80), command.payload.optBoolean("includeText", true));
-        finish(ControlResult.ok(command.id, "已读取当前前台页面的可访问节点摘要。", data), attempt);
+        finish(ControlResult.ok(command.id, "Read the accessibility-node summary of the current foreground screen.", data), attempt);
     }
 
     private void executeGlobal(ControlCommand command, int attempt, int action, String message) {
         requireAccessibility(command, attempt, service -> {
             boolean ok = service.global(action);
-            finish(ok ? ControlResult.ok(command.id, message, null) : ControlResult.fail(command.id, "GLOBAL_ACTION_FAILED", "系统拒绝了全局导航操作。 "), attempt);
+            finish(ok ? ControlResult.ok(command.id, message, null) : ControlResult.fail(command.id, "GLOBAL_ACTION_FAILED", "The system rejected the global navigation action. "), attempt);
         });
     }
 
     private void openApp(ControlCommand command, int attempt) {
         String packageName = command.payload.optString("packageName", "");
         if (!packageName.matches("[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)+")) {
-            finish(ControlResult.fail(command.id, "INVALID_PACKAGE", "目标应用包名无效。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "INVALID_PACKAGE", "The target app package name is invalid. "), command.retryLimit);
             return;
         }
         Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(intent);
-            finish(ControlResult.ok(command.id, "已请求打开目标应用。", new JSONObject().put("packageName", packageName)), attempt);
+            finish(ControlResult.ok(command.id, "Requested that the target app be opened.", new JSONObject().put("packageName", packageName)), attempt);
         } catch (Exception error) {
-            finish(ControlResult.fail(command.id, "APP_NOT_FOUND", "未找到可打开的目标应用。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "APP_NOT_FOUND", "The target app could not be found. "), command.retryLimit);
         }
     }
 
@@ -309,14 +309,14 @@ public final class ControlForegroundService extends Service {
         Uri uri = Uri.parse(command.payload.optString("uri", ""));
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
         if (!ALLOWED_URI_SCHEMES.contains(scheme)) {
-            finish(ControlResult.fail(command.id, "URI_NOT_ALLOWED", "该链接协议不在允许列表中。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "URI_NOT_ALLOWED", "This link protocol is not on the allowlist. "), command.retryLimit);
             return;
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            finish(ControlResult.ok(command.id, "已交给系统打开明确链接。", null), attempt);
+            finish(ControlResult.ok(command.id, "Asked the system to open the specified link.", null), attempt);
         } catch (Exception error) {
-            finish(ControlResult.fail(command.id, "URI_OPEN_FAILED", "没有可处理此链接的应用。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "URI_OPEN_FAILED", "No app can handle this link. "), command.retryLimit);
         }
     }
 
@@ -332,15 +332,15 @@ public final class ControlForegroundService extends Service {
         else intent = new Intent(Settings.ACTION_SETTINGS);
         try {
             startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            finish(ControlResult.ok(command.id, "已打开系统设置页面。", null), attempt);
+            finish(ControlResult.ok(command.id, "Opened the system settings page.", null), attempt);
         } catch (Exception error) {
-            finish(ControlResult.fail(command.id, "SETTINGS_UNAVAILABLE", "此系统没有对应的设置页面。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "SETTINGS_UNAVAILABLE", "The corresponding system settings page is unavailable. "), command.retryLimit);
         }
     }
 
     private void startScreenCapture(ControlCommand command) {
         phase = "waiting-capture";
-        detail = "等待你允许屏幕捕获";
+        detail = "Waiting for you to approve screen capture";
         updateNotification(detail);
         Intent intent = new Intent(this, ScreenCaptureActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
@@ -348,12 +348,12 @@ public final class ControlForegroundService extends Service {
             .putExtra("maxWidth", command.payload.optInt("maxWidth", 720))
             .putExtra("quality", command.payload.optInt("quality", 62));
         try { startActivity(intent); }
-        catch (Exception error) { finish(ControlResult.fail(command.id, "CAPTURE_PROMPT_FAILED", "无法显示屏幕捕获授权。 "), command.retryLimit); }
+        catch (Exception error) { finish(ControlResult.fail(command.id, "CAPTURE_PROMPT_FAILED", "Unable to show the screen-capture approval prompt. "), command.retryLimit); }
     }
 
     private void startDocumentPicker(ControlCommand command) {
         phase = "waiting-file";
-        detail = "等待你在系统文件选择器中选择";
+        detail = "Waiting for you to choose a file in the system picker";
         updateNotification(detail);
         Intent intent = new Intent(this, DocumentPickerActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
@@ -364,42 +364,42 @@ public final class ControlForegroundService extends Service {
             .putExtra("maxBytes", command.payload.optInt("maxBytes", 2 * 1024 * 1024))
             .putExtra("contentBase64", command.payload.optString("contentBase64", ""));
         try { startActivity(intent); }
-        catch (Exception error) { finish(ControlResult.fail(command.id, "FILE_PICKER_FAILED", "无法打开系统文件选择器。 "), command.retryLimit); }
+        catch (Exception error) { finish(ControlResult.fail(command.id, "FILE_PICKER_FAILED", "Unable to open the system file picker. "), command.retryLimit); }
     }
 
     private void clearCache(ControlCommand command, int attempt) {
         String packageName = command.payload.optString("packageName", "");
         if (!packageName.matches("[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)+")) {
-            finish(ControlResult.fail(command.id, "INVALID_PACKAGE", "目标应用包名无效。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "INVALID_PACKAGE", "The target app package name is invalid. "), command.retryLimit);
             return;
         }
         try {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             phase = "guided-cache";
-            detail = "已打开存储设置，正在查找“清除缓存”";
+            detail = "Opened storage settings. Looking for “Clear cache”";
             updateNotification(detail);
             mainHandler.postDelayed(() -> {
                 HarnessControlAccessibilityService service = HarnessControlAccessibilityService.get();
                 if (service != null && service.clickClearCacheButton()) {
-                    finish(ControlResult.ok(command.id, "已点击系统“清除缓存”按钮；未触碰“清除数据”。", new JSONObject()), attempt);
+                    finish(ControlResult.ok(command.id, "Tapped the system “Clear cache” button. “Clear data” was not touched.", new JSONObject()), attempt);
                 } else {
-                    finish(ControlResult.fail(command.id, "CACHE_GUIDED_MODE", "系统或 ROM 未提供可识别的“清除缓存”按钮。已停留在目标应用设置页，请手动点击；未执行清除数据。 "), command.retryLimit);
+                    finish(ControlResult.fail(command.id, "CACHE_GUIDED_MODE", "The system or ROM did not provide a recognizable “Clear cache” button. The target app settings page remains open; tap it manually. No data was cleared. "), command.retryLimit);
                 }
             }, 1500L);
         } catch (Exception error) {
-            finish(ControlResult.fail(command.id, "CACHE_SETTINGS_UNAVAILABLE", "无法打开目标应用系统设置页。 "), command.retryLimit);
+            finish(ControlResult.fail(command.id, "CACHE_SETTINGS_UNAVAILABLE", "Unable to open the target app system settings page. "), command.retryLimit);
         }
     }
 
     private void requireAccessibility(ControlCommand command, int attempt, java.util.function.Consumer<HarnessControlAccessibilityService> action) {
         HarnessControlAccessibilityService service = HarnessControlAccessibilityService.get();
-        if (service == null) finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "请先开启 Harness 无障碍服务。 "), attempt);
+        if (service == null) finish(ControlResult.fail(command.id, "ACCESSIBILITY_REQUIRED", "Enable the Harness accessibility service first. "), attempt);
         else action.accept(service);
     }
 
     private void gestureResult(ControlCommand command, int attempt, boolean ok, String message) {
-        finish(ok ? ControlResult.ok(command.id, message, null) : ControlResult.fail(command.id, "GESTURE_CANCELLED", "系统取消了手势。 "), attempt);
+        finish(ok ? ControlResult.ok(command.id, message, null) : ControlResult.fail(command.id, "GESTURE_CANCELLED", "The system cancelled the gesture. "), attempt);
     }
 
     private synchronized void finish(ControlResult result, int attempt) {
@@ -413,8 +413,8 @@ public final class ControlForegroundService extends Service {
         timeoutTask = null;
         current = null;
         phase = result.ok ? "completed" : "failed";
-        detail = result.ok ? "操作已完成" : result.message;
-        updateNotification(detail + " · 可随时停止");
+        detail = result.ok ? "Action completed" : result.message;
+        updateNotification(detail + " · You can stop at any time");
         network.execute(() -> {
             try { request("POST", "/__harness_mobile__/control/result", result.toJson(), 10 * 1024 * 1024); }
             catch (Exception ignored) {}
@@ -451,7 +451,7 @@ public final class ControlForegroundService extends Service {
 
     private JSONObject request(String method, String path, JSONObject body, int maximumBytes) throws Exception {
         String origin = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getString(MainActivity.SAVED_ORIGIN, "");
-        if (!PairingLinkValidator.isSafeHarnessUrl(origin, false) && !origin.contains(PairingProfile.STABLE_HOST)) throw new IllegalStateException("尚未连接电脑工作台");
+        if (!PairingLinkValidator.isSafeHarnessUrl(origin, false) && !origin.contains(PairingProfile.STABLE_HOST)) throw new IllegalStateException("Not connected to the desktop workbench");
         URL url = new URL(origin.replaceAll("/$", "") + path);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod(method);
@@ -476,7 +476,7 @@ public final class ControlForegroundService extends Service {
                 byte[] buffer = new byte[8192];
                 int count;
                 while ((count = input.read(buffer)) >= 0) {
-                    if (output.size() + count > maximumBytes) throw new IllegalStateException("控制响应超过大小上限");
+                    if (output.size() + count > maximumBytes) throw new IllegalStateException("Control response exceeds the size limit");
                     output.write(buffer, 0, count);
                 }
             }
@@ -489,8 +489,8 @@ public final class ControlForegroundService extends Service {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT < 26) return;
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Harness 手机控制", NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("显示手机控制状态，并提供立即停止入口");
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Harness mobile control", NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription("Shows mobile-control status and provides an immediate stop action");
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
@@ -499,13 +499,13 @@ public final class ControlForegroundService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, ControlForegroundService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Harness 手机控制")
+            .setContentTitle("Harness mobile control")
             .setContentText(message)
             .setContentIntent(settings)
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .addAction(android.R.drawable.ic_media_pause, "立即停止", stop)
+            .addAction(android.R.drawable.ic_media_pause, "Stop now", stop)
             .build();
     }
 
@@ -515,15 +515,15 @@ public final class ControlForegroundService extends Service {
 
     private static String actionLabel(String action) {
         return switch (action) {
-            case "observe" -> "正在观察当前页面";
-            case "tap" -> "正在点击";
-            case "longPress" -> "正在长按";
-            case "swipe" -> "正在滑动";
-            case "textInput" -> "等待确认输入文字";
-            case "screenshot" -> "等待屏幕捕获授权";
-            case "fileOpen", "fileCreate" -> "等待系统文件选择";
-            case "clearCache" -> "准备打开应用存储设置";
-            default -> "正在执行手机操作";
+            case "observe" -> "Observing the current screen";
+            case "tap" -> "Tapping";
+            case "longPress" -> "Long-pressing";
+            case "swipe" -> "Swiping";
+            case "textInput" -> "Waiting for text-input confirmation";
+            case "screenshot" -> "Waiting for screen-capture approval";
+            case "fileOpen", "fileCreate" -> "Waiting for system file selection";
+            case "clearCache" -> "Preparing to open app storage settings";
+            default -> "Performing a mobile action";
         };
     }
 }
