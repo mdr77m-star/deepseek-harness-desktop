@@ -1,8 +1,8 @@
 /*!
- * modal-focus.js — 壳层 aria-modal 对话框的 Tab 边界约束与焦点恢复。
+ * modal-focus.js — Tab-boundary constraints and focus restoration for shell aria-modal dialogs.
  *
- * 只在焦点将逃出模态框时接管 Tab；模态内部仍交给浏览器处理，从而保留
- * radio、select 与 tabindex 的原生键盘语义。同一 document 只安装一次。
+ * Intercepts Tab only when focus would leave the modal; inside the modal, browser behavior remains untouched,
+ * preserving native keyboard behavior for radio, select, and tabindex. Installed only once per document.
  */
 (() => {
   'use strict'
