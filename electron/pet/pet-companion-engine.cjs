@@ -1,16 +1,16 @@
 const RELATIONSHIP_LEVELS = Object.freeze([
-  { at: 0, title: '初见' },
-  { at: 4, title: '熟悉' },
-  { at: 12, title: '默契' },
-  { at: 28, title: '信赖' },
-  { at: 55, title: '搭档' },
-  { at: 95, title: '知心' },
-  { at: 150, title: '并肩' },
-  { at: 240, title: '长久相伴' }
+  { at: 0, title: 'First meeting' },
+  { at: 4, title: 'Familiar' },
+  { at: 12, title: 'In sync' },
+  { at: 28, title: 'Trusted' },
+  { at: 55, title: 'Partners' },
+  { at: 95, title: 'Close friends' },
+  { at: 150, title: 'Side by side' },
+  { at: 240, title: 'Long-term companions' }
 ])
 
 const STYLE_VALUES = new Set(['calm', 'warm', 'playful'])
-const QUALITY_LABELS = Object.freeze({ refined: '精炼 TOK', standard: '标准 TOK', fragments: 'TOK 碎片' })
+const QUALITY_LABELS = Object.freeze({ refined: 'Refined TOK', standard: 'Standard TOK', fragments: 'TOK fragments' })
 
 function boundedInteger(value, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
   const number = Math.floor(Number(value) || 0)
@@ -68,11 +68,11 @@ function localHour(date) {
 
 function greetingFor(date) {
   const hour = localHour(date)
-  if (hour < 6) return '夜深了'
-  if (hour < 11) return '早上好'
-  if (hour < 14) return '中午好'
-  if (hour < 19) return '下午好'
-  return '晚上好'
+  if (hour < 6) return 'It’s late'
+  if (hour < 11) return 'Good morning'
+  if (hour < 14) return 'Good afternoon'
+  if (hour < 19) return 'Good afternoon'
+  return 'Good evening'
 }
 
 class PetCompanionEngine {
@@ -121,14 +121,14 @@ class PetCompanionEngine {
     const greeting = greetingFor(this.now())
     const message = awayHours >= 20 && completed > 0
       ? {
-          calm: `欢迎回来。我们已经一起完成 ${completed} 项任务。`,
-          warm: `欢迎回来，我还记得我们一起完成过 ${completed} 项任务。`,
-          playful: `女仆鲸重新报到！共同完成的 ${completed} 项任务我都记着呢。`
+          calm: `Welcome back. We’ve completed ${completed} tasks together.`,
+          warm: `Welcome back! I still remember the ${completed} tasks we completed together.`,
+          playful: `Maid Whale reporting for duty! I remember all ${completed} of our shared tasks.`
         }[style]
       : {
-          calm: `${greeting}。女仆鲸已就位，需要处理任务时我会提醒。`,
-          warm: `${greeting}，${relationship.title} Lv.${relationship.level} 的陪伴继续。`,
-          playful: `${greeting}！女仆鲸巡航恢复，今天也一起把任务海域照看好。`
+          calm: `${greeting}. Maid Whale is ready. I’ll let you know when a task needs attention.`,
+          warm: `${greeting}! Our ${relationship.title} Lv.${relationship.level} journey continues.`,
+          playful: `${greeting}! Maid Whale is back on patrol. Let’s keep today’s task waters in view.`
         }[style]
     return this.emit('awakening', { preferences, message }, { action: 'wave', duration: 3600, cooldownMs: 30_000 })
   }
@@ -140,27 +140,27 @@ class PetCompanionEngine {
     let message
     if (running > 1) {
       message = {
-        calm: `现在有 ${running} 项任务进行中；我会优先提醒需要你处理的那项。`,
-        warm: `${running} 项任务同时开工啦，我会替你盯住需要处理的节点。`,
-        playful: `多线巡航启动：${running} 项任务在跑，我来当你的瞭望员。`
+        calm: `${running} tasks are in progress. I’ll prioritize anything that needs your attention.`,
+        warm: `${running} tasks are running at once. I’ll keep an eye on the milestones that need you.`,
+        playful: `Multi-task patrol is on: ${running} tasks are running. I’ll be your lookout!`
       }[style]
     } else if (streak >= 3) {
       message = {
-        calm: `任务开始，当前连续完成 ${streak} 项。`,
-        warm: `连续完成 ${streak} 项的节奏还在，我继续陪你跑这一项。`,
-        playful: `${streak} 连胜还在发光，这一项也一起拿下！`
+        calm: `Task started. You’ve completed ${streak} tasks in a row so far.`,
+        warm: `That streak of ${streak} completed tasks is still going. I’ll stay with you for this one.`,
+        playful: `${streak} wins in a row! Let’s add another one.`
       }[style]
     } else if (boundedInteger(daily.tasks) === 0) {
       message = {
-        calm: '今天第一项任务已开始；需要你时我会提醒。',
-        warm: '今天第一项开始啦，我会安静陪跑，需要你时再叫你。',
-        playful: '今日首次出航！这项任务由女仆鲸陪你一起盯。'
+        calm: 'Your first task of the day has started. I’ll let you know when you’re needed.',
+        warm: 'The first task of the day is underway. I’ll quietly keep you company and call when needed.',
+        playful: 'First mission of the day! I’ll keep watch with you.'
       }[style]
     } else {
       message = {
-        calm: '任务已开始；状态变化时我会提醒。',
-        warm: '新任务开工，我会陪你守着进度。',
-        playful: '新的任务浪头来了，出发！'
+        calm: 'Task started. I’ll let you know when its status changes.',
+        warm: 'A new task is underway. I’ll stay with you and watch the progress.',
+        playful: 'A new task wave is here. Let’s go!'
       }[style]
     }
     return this.emit('task-started', { preferences, message }, { duration: 3000, cooldownMs: 8_000 })
@@ -169,9 +169,9 @@ class PetCompanionEngine {
   needsInput({ preferences = {} } = {}) {
     const style = companionStyle(preferences)
     const message = {
-      calm: '这一步需要你决定。点我即可回到对应任务。',
-      warm: '任务走到需要你决定的地方了，点我就能马上回去。',
-      playful: '侦测到一个选择题！点我回任务现场拍板吧。'
+      calm: 'This step needs your decision. Tap me to return to the task.',
+      warm: 'The task has reached a point where you need to decide. Tap me to jump right back in.',
+      playful: 'A decision point detected! Tap me to return and make the call.'
     }[style]
     return this.emit('needs-input', { preferences, message }, { duration: 5200, critical: true })
   }
@@ -179,9 +179,9 @@ class PetCompanionEngine {
   inputResolved({ preferences = {} } = {}) {
     const style = companionStyle(preferences)
     const message = {
-      calm: '已收到你的决定，任务继续。',
-      warm: '收到啦，任务继续往前走，我接着陪你守着。',
-      playful: '指令收到，航线恢复！'
+      calm: 'Your decision is in. The task can continue.',
+      warm: 'Got it! The task is moving forward. I’ll keep watching the progress.',
+      playful: 'Decision received. We’re back on course!'
     }[style]
     return this.emit('input-resolved', { preferences, message }, { duration: 2600, cooldownMs: 10_000 })
   }
@@ -190,14 +190,14 @@ class PetCompanionEngine {
     const style = companionStyle(preferences)
     const message = cancelled
       ? {
-          calm: '任务已停止；需要时可以重新开始。',
-          warm: '这项任务先停在这里，准备好后我们再出发。',
-          playful: '这次先返航，整理好补给再开一局。'
+          calm: 'The task has stopped. You can restart it whenever you are ready.',
+          warm: 'Let’s pause this task here. We can start again when you’re ready.',
+          playful: 'Let’s head back for now, restock, and launch another round later.'
         }[style]
       : {
-          calm: '任务遇到问题。点我回去查看错误。',
-          warm: '任务卡住了，点我回去看看；我先替你守住现场。',
-          playful: '前方触礁！点我返回现场，我们一起找突破口。'
+          calm: 'The task encountered a problem. Tap me to review the error.',
+          warm: 'The task is stuck. Tap me to take a look; I’ll keep the context safe meanwhile.',
+          playful: 'Obstacle ahead! Tap me to return. We’ll find a way through together.'
         }[style]
     return this.emit(cancelled ? 'task-cancelled' : 'task-blocked', { preferences, message }, { duration: 5200, critical: !cancelled })
   }
@@ -208,12 +208,12 @@ class PetCompanionEngine {
     const streak = boundedInteger(state.companion?.taskStreak)
     const today = boundedInteger(daily.completed)
     const tok = boundedInteger(quantity)
-    const reward = tok > 0 ? `，获得 +${tok} ${QUALITY_LABELS[quality] || QUALITY_LABELS.standard}` : ''
-    const streakText = streak >= 2 ? `，连续完成 ${streak} 项` : ''
+    const reward = tok > 0 ? `, earned +${tok} ${QUALITY_LABELS[quality] || QUALITY_LABELS.standard}` : ''
+    const streakText = streak >= 2 ? `, ${streak} tasks completed in a row` : ''
     const message = {
-      calm: `今天第 ${today} 项完成${streakText}${reward}。`,
-      warm: `今天第 ${today} 项顺利完成${streakText}${reward}，辛苦啦！`,
-      playful: `第 ${today} 项拿下${streakText}${reward}！庆功时间到。`
+      calm: `Task number ${today} completed today${streakText}${reward}.`,
+      warm: `Task number ${today} completed successfully${streakText}${reward}. Great work!`,
+      playful: `Task ${today} is done${streakText}${reward}! Time to celebrate.`
     }[style]
     return this.emit('task-completed', { preferences, message }, { duration: 5600, critical: true })
   }
@@ -225,27 +225,27 @@ class PetCompanionEngine {
     let message
     if (leveledUp) {
       message = {
-        calm: `陪伴关系提升为「${relationship.title}」Lv.${relationship.level}。`,
-        warm: `我们的默契升级到「${relationship.title}」Lv.${relationship.level} 了。`,
-        playful: `默契升级！「${relationship.title}」Lv.${relationship.level} 达成。`
+        calm: `Companion level increased to “${relationship.title}” Lv.${relationship.level}.`,
+        warm: `Our bond has grown to “${relationship.title}” Lv.${relationship.level}!`,
+        playful: `Bond level up! “${relationship.title}” Lv.${relationship.level} unlocked.`
       }[style]
     } else if (kind === 'petting') {
       message = {
-        calm: `已记下这次互动，当前默契 Lv.${relationship.level}。`,
-        warm: `好舒服，我会记得你喜欢这样陪我。默契 Lv.${relationship.level}。`,
-        playful: `摸摸能量已充满！默契 Lv.${relationship.level}。`
+        calm: `Interaction recorded. Current bond level: Lv.${relationship.level}.`,
+        warm: `That feels nice. I’ll remember that you like being petted this way. Bond Lv.${relationship.level}.`,
+        playful: `Petting energy fully charged! Bond Lv.${relationship.level}.`
       }[style]
     } else if (kind === 'play') {
       message = {
-        calm: '互动已记录。',
-        warm: '尾巴也有自己的小脾气哦。',
-        playful: '抓到尾巴啦——反击！'
+        calm: 'Interaction recorded.',
+        warm: 'Even my tail has a mind of its own.',
+        playful: 'You caught my tail—counterattack!'
       }[style]
     } else {
       message = {
-        calm: '我在。',
-        warm: '我在呢，需要看任务就点菜单。',
-        playful: '女仆鲸在线，随时听候差遣！'
+        calm: 'I’m here.',
+        warm: 'I’m here. Tap the menu whenever you want to check on a task.',
+        playful: 'Maid Whale is online and ready when you are!'
       }[style]
     }
     return this.emit('interaction', { preferences, message }, { duration: 2800, cooldownMs: leveledUp ? 0 : 45_000 })
@@ -256,8 +256,8 @@ class PetCompanionEngine {
     if (style === 'calm') return null
     const minutes = boundedInteger(elapsedMinutes)
     const message = style === 'playful'
-      ? `这项任务已经航行 ${minutes} 分钟，我还在瞭望；需要你时会立刻提醒。`
-      : `这项任务已经运行 ${minutes} 分钟，我还在替你盯着，需要你时会提醒。`
+      ? `This task has been running for ${minutes} minutes. I’m still keeping watch and will let you know when you’re needed.`
+      : `This task has been running for ${minutes} minutes. I’m keeping an eye on it and will let you know when you’re needed.`
     return this.emit('long-running', { preferences, message }, { duration: 4200, cooldownMs: 20 * 60_000 })
   }
 }
