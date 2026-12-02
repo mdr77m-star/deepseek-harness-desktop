@@ -4,25 +4,25 @@
   const overlay = document.querySelector('#memoryOverlay')
   if (!api || !button || !overlay) return
 
-  // ---- UI ↔ 后端契约（Schema v2，向后兼容；后端见 electron/bridge/memory-service.cjs）----
-  // 条目可选字段（v1 无这些字段时为 undefined，界面一律回退默认值）：
-  //   status       生命周期：candidate | active | stale | superseded | conflict | archived
-  //                缺省视为 active；读取端兼容 lifecycle / lifecycleStatus / state 别名。
-  //   scopeType    作用域类型：personal | project | team | task（别名 scope）
-  //   scopeRef     作用域引用
-  //   sourceType   来源类型：manual | session | goal | task | file | import
-  //   sourceRef    来源引用；v1 的 sourceSessionId 仍作为来源显示。
-  //   revision     修订版本，正整数；缺省 1。
-  //   verifiedAt   验证时间；expiresAt 过期时间；pinned 置顶；supersedesId 关联条目。
-  // 写入统一走 api.updateMemory(id, patch)：
-  //   生命周期变更 → { status: 'active' | 'archived' }（批准候选 / 停用归档 / 重新启用；
-  //                   stale/superseded/conflict 由后端置位）
-  //   never recall → { recallPolicy: 'never' | 'auto' }（v1 已原生支持）
-  //   编辑纠错     → { title, content, tags }
-  // listMemories / searchMemories 过滤选项：{ status, scopeType }（v1 忽略未知键是安全的；
-  //   本页同时在客户端对整页结果做过滤兜底，保证 v1 下筛选仍正确）。
-  // status().counts 可选扩展：candidates/active/stale…；缺省回退 entries。
-  // 保持默认私有（拒绝敏感内容、用户可随时关闭）、安全删除与可访问性不变。
+  // ---- UI ↔ backend contract (Schema v2, backward compatible; backend: electron/bridge/memory-service.cjs) ----
+  // Optional entry fields (undefined in v1; the UI always falls back to safe defaults):
+  //   status       lifecycle: candidate | active | stale | superseded | conflict | archived
+  //                defaults to active; the reader also accepts lifecycle / lifecycleStatus / state aliases.
+  //   scopeType    scope type: personal | project | team | task (alias: scope)
+  //   scopeRef     scope reference
+  //   sourceType   source type: manual | session | goal | task | file | import
+  //   sourceRef    source reference; v1 sourceSessionId is still displayed as the source.
+  //   revision     positive integer revision; defaults to 1.
+  //   verifiedAt   verification time; expiresAt expiration time; pinned is a pin; supersedesId links an entry.
+  // Writes always go through api.updateMemory(id, patch):
+  //   lifecycle change → { status: 'active' | 'archived' } (approve candidate / archive / reactivate;
+  //                     stale/superseded/conflict are set by the backend)
+  //   never recall → { recallPolicy: 'never' | 'auto' } (natively supported since v1)
+  //   correction      → { title, content, tags }
+  // listMemories / searchMemories filters: { status, scopeType } (v1 safely ignores unknown keys;
+  //   this page also filters complete result pages client-side so filtering still works with v1).
+  // status().counts may include candidates/active/stale…; falls back to entries when absent.
+  // Keep the default private (reject sensitive content; users can disable it), secure deletion, and accessibility unchanged.
 
   const MEMORY_STATUS = Object.freeze({
     CANDIDATE: 'candidate',
@@ -34,37 +34,37 @@
   })
   const MEMORY_STATUS_VALUES = new Set(Object.values(MEMORY_STATUS))
   const STATUS_LABELS = Object.freeze({
-    candidate: '待批准候选',
-    active: '有效',
-    stale: '已过期',
-    superseded: '已替代',
-    conflict: '冲突',
-    archived: '已停用'
+    candidate: 'Pending approval',
+    active: 'Active',
+    stale: 'Expired',
+    superseded: 'Superseded',
+    conflict: 'Conflict',
+    archived: 'Disabled'
   })
   const STATUS_MESSAGES = Object.freeze({
-    active: '该记忆已重新启用并参与自动召回。',
-    archived: '已停用（归档）该记忆；不再参与自动召回。',
-    stale: '该记忆已标记为过期。',
-    superseded: '该记忆已标记为替代。',
-    conflict: '该记忆已标记为冲突。'
+    active: 'This memory was re-enabled and now participates in automatic recall.',
+    archived: 'This memory was disabled (archived) and will no longer appear in automatic recall.',
+    stale: 'This memory was marked as expired.',
+    superseded: 'This memory was marked as superseded.',
+    conflict: 'This memory was marked as a conflict.'
   })
   const SCOPE_LABELS = Object.freeze({
-    personal: '个人',
-    project: '项目',
-    team: '团队',
-    task: '任务'
+    personal: 'Personal',
+    project: 'Project',
+    team: 'Team',
+    task: 'Task'
   })
   const SOURCE_LABELS = Object.freeze({
-    manual: '手动',
-    session: '会话',
-    goal: '目标',
-    task: '任务',
-    file: '文件',
-    import: '导入'
+    manual: 'Manual',
+    session: 'Session',
+    goal: 'Goal',
+    task: 'Task',
+    file: 'File',
+    import: 'Import'
   })
   const STATUS_PATCH_KEY = 'status'
   const MAX_PAGE_SIZE = 200
-  const MAX_LOAD_ENTRIES = 1000 // v1 默认 maxEntries=1000，分页遍历上界
+  const MAX_LOAD_ENTRIES = 1000 // v1 defaults to maxEntries=1000; this is the pagination limit
 
   const closeButton = document.querySelector('#closeMemory')
   const statusTitle = document.querySelector('#memoryStatusTitle')
@@ -105,7 +105,7 @@
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
   }
 
-  /** 向后兼容读取生命周期字段；v1 条目（无字段）一律视为 active。 */
+  /** Read lifecycle fields backward-compatibly; entries without a field in v1 are treated as active. */
   function statusOf(entry) {
     const value = entry.status ?? entry.lifecycle ?? entry.lifecycleStatus ?? entry.state
     return MEMORY_STATUS_VALUES.has(value) ? value : MEMORY_STATUS.ACTIVE
@@ -129,7 +129,7 @@
     const ref = typeof entry.sourceRef === 'string' && entry.sourceRef.trim() ? entry.sourceRef.trim() : null
     const session = typeof entry.sourceSessionId === 'string' && entry.sourceSessionId.trim() ? entry.sourceSessionId.trim() : null
     if (type && SOURCE_LABELS[type]) return [SOURCE_LABELS[type], ref || session].filter(Boolean).join(' ')
-    return ref || session || '本机'
+    return ref || session || 'This device'
   }
 
   function revisionOf(entry) {
@@ -142,24 +142,24 @@
     const enabled = next.enabled === true
     const counts = next.counts || {}
     const perState = [
-      ['candidates', '候选'],
-      ['active', '有效'],
-      ['stale', '过期'],
-      ['superseded', '替代'],
-      ['conflict', '冲突'],
-      ['archived', '停用']
+      ['candidates', 'Candidates'],
+      ['active', 'Active'],
+      ['stale', 'Expired'],
+      ['superseded', 'Superseded'],
+      ['conflict', 'Conflicts'],
+      ['archived', 'Disabled']
     ].filter(([key]) => Number(counts[key]) > 0)
     statusTitle.textContent = enabled
       ? perState.length
-        ? `已保存 ${counts.entries ?? 0} 条本地记忆（${perState.map(([key, label]) => `${label} ${counts[key]}`).join(' · ')}）`
-        : `已保存 ${counts.entries ?? 0} 条本地记忆`
-      : '本地记忆未开启'
-    let detail = `${next.fts5 ? 'FTS5 本地全文搜索' : '本地兼容搜索'} · ${next.secureDelete ? '安全删除已启用' : '安全删除不可用'} · 数据库位于 HarnessData/memory`
+        ? `Saved ${counts.entries ?? 0} local memories (${perState.map(([key, label]) => `${label}: ${counts[key]}`).join(' · ')})`
+        : `Saved ${counts.entries ?? 0} local memories`
+      : 'Local memory is disabled'
+    let detail = `${next.fts5 ? 'FTS5 local full-text search' : 'Local fallback search'} · ${next.secureDelete ? 'Secure deletion enabled' : 'Secure deletion unavailable'} · Database: HarnessData/memory`
     if (enabled && Number(counts.candidates ?? 0) > 0) {
-      detail += `。有 ${counts.candidates} 条候选记忆等待审核，批准后才会参与自动召回`
+      detail += `. ${counts.candidates} candidate memory item(s) are awaiting review and will enter automatic recall only after approval`
     }
-    statusDetail.textContent = enabled ? detail : '已停用；数据库会保留但不会读取或写入，可在下方全部删除。'
-    enableToggle.textContent = enabled ? '关闭本地记忆' : '开启本地记忆'
+    statusDetail.textContent = enabled ? detail : 'Disabled. The database is preserved but will not be read or written. You can delete everything below.'
+    enableToggle.textContent = enabled ? 'Disable local memory' : 'Enable local memory'
     enableToggle.disabled = false
     enabledContent.classList.toggle('hidden', !enabled)
     sensitivity.value = (next.preferences?.sensitivityMode ?? next.limits?.sensitivityMode ?? 'reject') === 'redact' ? 'redact' : 'reject'
@@ -197,7 +197,7 @@
     const titleWrap = document.createElement('div')
     titleWrap.className = 'memory-result-title'
     const title = document.createElement('strong')
-    title.textContent = entry.title || entry.kind || '未命名记忆'
+      title.textContent = entry.title || entry.kind || 'Untitled memory'
     titleWrap.append(title)
     const badge = document.createElement('span')
     badge.className = `memory-badge is-${status}`
@@ -206,31 +206,31 @@
     if (entry.recallPolicy === 'never') {
       const never = document.createElement('span')
       never.className = 'memory-badge is-never'
-      never.textContent = '永不召回'
+      never.textContent = 'Never recall'
       titleWrap.append(never)
     }
     if (entry.pinned === true) {
       const pinned = document.createElement('span')
       pinned.className = 'memory-badge is-pinned'
-      pinned.textContent = '置顶'
+      pinned.textContent = 'Pinned'
       titleWrap.append(pinned)
     }
     const actions = document.createElement('div')
     actions.className = 'memory-result-actions'
     if (status === MEMORY_STATUS.CANDIDATE) {
-      actionButton(actions, '批准候选', 'approve', () => setStatus(entry.id, status, MEMORY_STATUS.ACTIVE))
+      actionButton(actions, 'Approve candidate', 'approve', () => setStatus(entry.id, status, MEMORY_STATUS.ACTIVE))
     } else if (status === MEMORY_STATUS.ACTIVE) {
-      actionButton(actions, '停用', 'disable', () => setStatus(entry.id, status, MEMORY_STATUS.ARCHIVED))
+      actionButton(actions, 'Disable', 'disable', () => setStatus(entry.id, status, MEMORY_STATUS.ARCHIVED))
     } else if (status === MEMORY_STATUS.STALE || status === MEMORY_STATUS.SUPERSEDED || status === MEMORY_STATUS.CONFLICT || status === MEMORY_STATUS.ARCHIVED) {
-      actionButton(actions, '重新启用', 'reuse', () => setStatus(entry.id, status, MEMORY_STATUS.ACTIVE))
+      actionButton(actions, 'Reactivate', 'reuse', () => setStatus(entry.id, status, MEMORY_STATUS.ACTIVE))
     }
     if (entry.recallPolicy === 'never') {
-      actionButton(actions, '恢复召回', 'recall', () => setRecallPolicy(entry.id, 'auto'))
+      actionButton(actions, 'Resume recall', 'recall', () => setRecallPolicy(entry.id, 'auto'))
     } else {
-      actionButton(actions, '不再召回', 'recall', () => setRecallPolicy(entry.id, 'never'))
+      actionButton(actions, 'Never recall', 'recall', () => setRecallPolicy(entry.id, 'never'))
     }
-    actionButton(actions, '编辑', 'edit', () => startEdit(card, entry))
-    actionButton(actions, '删除', 'danger', () => removeEntry(entry.id))
+    actionButton(actions, 'Edit', 'edit', () => startEdit(card, entry))
+    actionButton(actions, 'Delete', 'danger', () => removeEntry(entry.id))
     header.append(titleWrap, actions)
 
     const content = document.createElement('p')
@@ -238,14 +238,14 @@
     content.textContent = entry.content
 
     const meta = document.createElement('small')
-    const parts = [`更新于 ${formatTime(entry.updatedAt)}`, `来源 ${sourceOf(entry)}`, `v${revisionOf(entry)}`]
+    const parts = [`Updated ${formatTime(entry.updatedAt)}`, `Source: ${sourceOf(entry)}`, `v${revisionOf(entry)}`]
     const scope = scopeLabelOf(entry)
-    if (scope) parts.push(`作用域 ${scope}`)
-    parts.push(entry.verifiedAt ? `验证于 ${formatTime(entry.verifiedAt)}` : '未验证')
-    if (entry.expiresAt) parts.push(`过期于 ${formatTime(entry.expiresAt)}`)
-    if (entry.supersedesId) parts.push(`关联 ${entry.supersedesId}`)
+    if (scope) parts.push(`Scope: ${scope}`)
+    parts.push(entry.verifiedAt ? `Verified ${formatTime(entry.verifiedAt)}` : 'Not verified')
+    if (entry.expiresAt) parts.push(`Expires ${formatTime(entry.expiresAt)}`)
+    if (entry.supersedesId) parts.push(`Linked entry: ${entry.supersedesId}`)
     const tags = Array.isArray(entry.tags) && entry.tags.length ? ` · ${entry.tags.join('、')}` : ''
-    const matched = matchInfo && entry.matched?.length ? ` · 命中：${entry.matched.join('、')}` : ''
+    const matched = matchInfo && entry.matched?.length ? ` · Matches: ${entry.matched.join(', ')}` : ''
     meta.textContent = `${parts.join(' · ')}${tags}${matched}`
     card.append(header, content, meta)
     return card
@@ -255,7 +255,7 @@
     results.replaceChildren()
     if (!entries.length) {
       const empty = document.createElement('p')
-      empty.textContent = matchInfo ? '没有匹配的本地记忆。' : '没有符合条件的本地记忆。'
+      empty.textContent = matchInfo ? 'No matching local memories.' : 'No local memories match these filters.'
       results.append(empty)
       return
     }
@@ -266,37 +266,37 @@
     if (card.querySelector('.memory-edit-form')) return
     const form = document.createElement('form')
     form.className = 'memory-edit-form'
-    form.setAttribute('aria-label', '编辑记忆纠错')
+    form.setAttribute('aria-label', 'Edit memory and correction')
     const titleInputEl = document.createElement('input')
     titleInputEl.type = 'text'
     titleInputEl.maxLength = 200
-    titleInputEl.placeholder = '标题（可选）'
+    titleInputEl.placeholder = 'Title (optional)'
     titleInputEl.value = entry.title || ''
     const contentArea = document.createElement('textarea')
     contentArea.maxLength = 20000
     contentArea.rows = 4
-    contentArea.placeholder = '记忆内容'
+    contentArea.placeholder = 'Memory content'
     contentArea.value = entry.content
     const tagsField = document.createElement('input')
     tagsField.type = 'text'
     tagsField.maxLength = 300
-    tagsField.placeholder = '标签，用逗号分隔'
+    tagsField.placeholder = 'Tags, separated by commas'
     tagsField.value = Array.isArray(entry.tags) ? entry.tags.join('、') : ''
     const row = document.createElement('div')
     const saveBtn = document.createElement('button')
     saveBtn.type = 'submit'
     saveBtn.className = 'primary'
-    saveBtn.textContent = '保存'
+    saveBtn.textContent = 'Save'
     const cancelBtn = document.createElement('button')
     cancelBtn.type = 'button'
-    cancelBtn.textContent = '取消'
+    cancelBtn.textContent = 'Cancel'
     row.append(saveBtn, cancelBtn)
     form.append(titleInputEl, contentArea, tagsField, row)
     form.addEventListener('submit', async event => {
       event.preventDefault()
       const nextTitle = titleInputEl.value.trim()
       const nextContent = contentArea.value.trim()
-      if (!nextContent) return setMessage('记忆内容不能为空。', true)
+      if (!nextContent) return setMessage('Memory content cannot be empty.', true)
       saveBtn.disabled = true
       try {
         await api.updateMemory(entry.id, {
@@ -304,10 +304,10 @@
           content: nextContent,
           tags: tagsField.value.split(/[,，]/u).map(value => value.trim()).filter(Boolean)
         })
-        setMessage('已保存纠错后的记忆。')
+        setMessage('Memory correction saved.')
         await loadAll()
       } catch (error) {
-        setMessage(error.code === 'HIGH_RISK_REJECTED' ? '检测到密码、令牌、Cookie、银行卡或验证码，已拒绝保存。' : (error.message || String(error)), true)
+        setMessage(error.code === 'HIGH_RISK_REJECTED' ? 'A password, token, cookie, bank card, or verification code was detected. Saving was blocked.' : (error.message || String(error)), true)
         saveBtn.disabled = false
       }
     })
@@ -328,25 +328,25 @@
     const applied = statusOf(result) === target
     setMessage(applied
       ? (from === MEMORY_STATUS.CANDIDATE && target === MEMORY_STATUS.ACTIVE
-          ? '已批准候选记忆；现在正常参与自动召回。'
-          : (STATUS_MESSAGES[target] || `已更新为「${STATUS_LABELS[target]}」。`))
-      : `已请求${STATUS_LABELS[target]}；当前记忆服务尚未支持该状态字段，升级后生效。`)
+          ? 'Candidate memory approved. It now participates in automatic recall.'
+          : (STATUS_MESSAGES[target] || `Status updated to “${STATUS_LABELS[target]}”.`))
+      : `Requested status “${STATUS_LABELS[target]}”. The current memory service does not support this status field yet; it will take effect after an upgrade.`)
     await loadAll()
   }
 
   async function setRecallPolicy(id, policy) {
     await api.updateMemory(id, { recallPolicy: policy })
-    setMessage(policy === 'never' ? '已设为永不召回；该记忆不会出现在自动召回结果中。' : '已恢复自动召回。')
+    setMessage(policy === 'never' ? 'Set to never recall. This memory will not appear in automatic recall results.' : 'Automatic recall has been restored.')
     await loadAll()
   }
 
   async function removeEntry(id) {
     await api.deleteMemory(id)
-    setMessage('已删除该条本地记忆。')
+    setMessage('This local memory was deleted.')
     await loadAll()
   }
 
-  /** 分页遍历全部条目（上限 MAX_LOAD_ENTRIES），并把 status/scopeType 过滤选项传给后端供 v2 服务端过滤。 */
+  /** Page through all entries (up to MAX_LOAD_ENTRIES) and pass status/scopeType to the backend for v2 server-side filtering. */
   async function fetchAllEntries() {
     const collected = []
     const options = { page: 1, pageSize: MAX_PAGE_SIZE }
@@ -365,7 +365,7 @@
     return collected
   }
 
-  /** 客户端过滤兜底：v1 后端忽略 status/scopeType 键，此处保证筛选在任意版本下都生效。 */
+  /** Client-side fallback filtering keeps filters working with any backend version when v1 ignores status/scopeType. */
   function filterEntries(entries) {
     let out = entries
     if (activeStatus !== 'all') out = out.filter(entry => statusOf(entry) === activeStatus)
@@ -384,7 +384,7 @@
     scopeFilter.replaceChildren()
     const all = document.createElement('option')
     all.value = 'all'
-    all.textContent = '全部作用域'
+    all.textContent = 'All scopes'
     scopeFilter.append(all)
     for (const value of values) {
       const option = document.createElement('option')
@@ -442,11 +442,11 @@
 
   async function toggleEnabled() {
     enableToggle.disabled = true
-    setMessage(state?.enabled ? '正在关闭本地记忆…' : '正在创建本地记忆数据库…')
+    setMessage(state?.enabled ? 'Disabling local memory…' : 'Creating the local memory database…')
     try {
       renderStatus(await api.setMemoryEnabled(!state?.enabled))
       if (state.enabled) await loadAll()
-      setMessage(state.enabled ? '本地记忆已开启；后台仅保存稳定偏好与项目约束，敏感内容会拒绝或脱敏。' : '本地记忆已关闭，现有数据库保留但不会读取或写入。')
+      setMessage(state.enabled ? 'Local memory is enabled. In the background it stores only stable preferences and project constraints; sensitive content is rejected or redacted.' : 'Local memory is disabled. The existing database is preserved but will not be read or written.')
     } catch (error) {
       setMessage(error.message || String(error), true)
     } finally {
@@ -457,7 +457,7 @@
   async function savePreferences() {
     try {
       renderStatus(await api.setMemoryPreferences({ sensitivityMode: sensitivity.value, autoRecall: autoRecall.checked, autoCapture: autoCapture.checked }))
-      setMessage('记忆隐私偏好已保存。')
+      setMessage('Memory privacy preferences saved.')
     } catch (error) {
       setMessage(error.message || String(error), true)
     }
@@ -465,7 +465,7 @@
 
   async function addMemory() {
     const content = contentInput.value.trim()
-    if (!content) return setMessage('请输入要保存的记忆内容。', true)
+    if (!content) return setMessage('Enter the memory content you want to save.', true)
     addButton.disabled = true
     try {
       await api.addMemory({
@@ -480,9 +480,9 @@
       contentInput.value = ''
       tagsInput.value = ''
       await loadAll()
-      setMessage('已保存到本地记忆。')
+      setMessage('Saved to local memory.')
     } catch (error) {
-      setMessage(error.code === 'HIGH_RISK_REJECTED' ? '检测到密码、令牌、Cookie、银行卡或验证码，已拒绝保存。' : (error.message || String(error)), true)
+      setMessage(error.code === 'HIGH_RISK_REJECTED' ? 'A password, token, cookie, bank card, or verification code was detected. Saving was blocked.' : (error.message || String(error)), true)
     } finally {
       addButton.disabled = false
     }
@@ -499,7 +499,7 @@
       const response = await api.searchMemories(query, options)
       const hits = filterEntries(Array.isArray(response.hits) ? response.hits : [])
       renderEntries(hits, true)
-      setMessage(`找到 ${hits.length} 条；使用${response.source === 'like' ? '本地兼容搜索' : '本地全文搜索'}。`)
+      setMessage(`Found ${hits.length} item(s) using ${response.source === 'like' ? 'local fallback search' : 'local full-text search'}.`)
     } catch (error) {
       setMessage(error.message || String(error), true)
     } finally {
@@ -530,7 +530,7 @@
     exportButton.disabled = true
     try {
       const exported = await api.exportMemories()
-      setMessage(`已导出 ${exported.count} 条记忆到 HarnessData/memory-exports。`)
+      setMessage(`Exported ${exported.count} memories to HarnessData/memory-exports.`)
     } catch (error) { setMessage(error.message || String(error), true) }
     finally { exportButton.disabled = false }
   })
@@ -543,7 +543,7 @@
       deleteAllConfirm.checked = false
       deleteExports.checked = false
       await loadAll()
-      setMessage(`已安全擦除 ${response.deleted} 条本地记忆并清空审计元数据；删除 ${response.deletedExports || 0} 个导出副本。`)
+      setMessage(`Securely erased ${response.deleted} local memories and cleared audit metadata; removed ${response.deletedExports || 0} exported copies.`)
     } catch (error) {
       setMessage(error.message || String(error), true)
       deleteAllButton.disabled = !deleteAllConfirm.checked

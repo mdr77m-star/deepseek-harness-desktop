@@ -147,17 +147,17 @@ public final class HarnessControlAccessibilityService extends AccessibilityServi
         mainHandler.post(() -> {
             cancelConfirmation();
             String message;
-            if ("textInput".equals(action)) message = "Agent 请求向当前可编辑控件输入文字。请确认当前页面不包含密码、验证码、支付或账户安全信息。";
-            else if ("fileCreate".equals(action)) message = "Agent 请求打开系统文件选择器保存文件。只有你明确选择的位置会被授权。";
-            else message = "Agent 只能打开目标应用的系统存储页，并尝试点击“清除缓存”。绝不会点击“清除数据”。";
+            if ("textInput".equals(action)) message = "The agent requests text input into the current editable control. Confirm that the current screen does not contain passwords, verification codes, payment details, or account-security information.";
+            else if ("fileCreate".equals(action)) message = "The agent requests the system file picker to save a file. Only the location you explicitly choose will be authorized.";
+            else message = "The agent can only open the target app system storage page and attempt to tap “Clear cache.” It will never tap “Clear data.”";
             AtomicBoolean settled = new AtomicBoolean();
             confirmationDialog = new AlertDialog.Builder(this)
-                .setTitle("确认手机操作")
+                .setTitle("Confirm mobile action")
                 .setMessage(message)
-                .setNegativeButton("拒绝", (dialog, which) -> {
+                .setNegativeButton("Deny", (dialog, which) -> {
                     if (settled.compareAndSet(false, true)) callback.accept(false);
                 })
-                .setPositiveButton("允许本次", (dialog, which) -> {
+                .setPositiveButton("Allow once", (dialog, which) -> {
                     if (settled.compareAndSet(false, true)) callback.accept(true);
                 })
                 .setOnCancelListener(dialog -> {

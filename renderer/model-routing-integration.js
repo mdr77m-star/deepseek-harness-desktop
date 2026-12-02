@@ -21,14 +21,14 @@
   function resolveSubagentDisplay({ inherited = true, mainProvider = '', mainModel = '', independentProvider = '', independentModel = '' } = {}) {
     const provider = String((inherited ? mainProvider : independentProvider) || '').trim()
     const model = String((inherited ? mainModel : independentModel) || '').trim()
-    const route = provider && model ? `${provider} / ${model}` : inherited ? '等待主模型选择' : '尚未完整指定'
+    const route = provider && model ? `${provider} / ${model}` : inherited ? 'Waiting for primary model selection' : 'Not fully configured'
     return {
       provider,
       model,
       disabled: Boolean(inherited),
       message: inherited
-        ? `跟随主模型：当前同步为 ${route}；切换到“单独指定”即可编辑。`
-        : `单独指定：当前为 ${route}；下方服务商和模型可直接编辑。`
+        ? `Following the primary model. Currently synchronized to ${route}; switch to “Choose separately” to edit.`
+        : `Separate selection. Currently set to ${route}; edit the provider and model below.`
     }
   }
 
@@ -144,7 +144,7 @@
     const resetText = seconds => {
       if (!seconds) return ''
       const date = new Date(Number(seconds) * 1000)
-      return Number.isNaN(date.getTime()) ? '' : `重置：${new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)}`
+      return Number.isNaN(date.getTime()) ? '' : `Resets: ${new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)}`
     }
     const amount = (value, unit) => {
       if (value === null || value === undefined || value === '') return '—'
@@ -157,22 +157,22 @@
     }
     const renderMeter = meter => {
       if (meter.kind === 'balance') return `
-        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || '余额')}</span><span>${escapeHtml(meter.currency || '')}</span></div>
+        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || 'Balance')}</span><span>${escapeHtml(meter.currency || '')}</span></div>
         <div class="hd-meter-value">${amount(meter.total, meter.currency)}</div>
-        <div class="hd-meter-detail">赠送 ${amount(meter.granted, meter.currency)} · 充值 ${amount(meter.toppedUp, meter.currency)}</div></div>`
+        <div class="hd-meter-detail">Bonus ${amount(meter.granted, meter.currency)} · Topped up ${amount(meter.toppedUp, meter.currency)}</div></div>`
       if (meter.kind === 'usage-window') return `
-        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || '套餐用量')}</span><span>剩余 ${percent(meter.remainingPercent)}</span></div>
+        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || 'Plan usage')}</span><span>Remaining ${percent(meter.remainingPercent)}</span></div>
         <div class="hd-meter-bar"><span style="width:${percent(meter.usedPercent)}"></span></div>
-        <div class="hd-meter-detail">已用 ${percent(meter.usedPercent)}${resetText(meter.resetsAt) ? ` · ${escapeHtml(resetText(meter.resetsAt))}` : ''}</div></div>`
+        <div class="hd-meter-detail">Used ${percent(meter.usedPercent)}${resetText(meter.resetsAt) ? ` · ${escapeHtml(resetText(meter.resetsAt))}` : ''}</div></div>`
       if (meter.kind === 'spending-budget') return `
-        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || '消费限额')}</span><span>剩余 ${percent(meter.remainingPercent)}</span></div>
+        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || 'Spending limit')}</span><span>Remaining ${percent(meter.remainingPercent)}</span></div>
         <div class="hd-meter-value">${escapeHtml(meter.used)} / ${escapeHtml(meter.limit)}</div>
         <div class="hd-meter-detail">${escapeHtml(resetText(meter.resetsAt))}</div></div>`
       if (meter.kind === 'token-counter') return `
-        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || '用量')}</span></div><div class="hd-meter-value">${amount(meter.value, meter.unit)}</div></div>`
+        <div class="hd-meter-row"><div class="hd-meter-row-head"><span>${escapeHtml(meter.label || 'Usage')}</span></div><div class="hd-meter-value">${amount(meter.value, meter.unit)}</div></div>`
       return ''
     }
-    const meterStateLabel = snapshot => ({ ready: snapshot.stale ? '上次结果' : '实时', unsupported: '暂不支持', 'auth-required': '需授权', unavailable: '不可用', error: '刷新失败' })[snapshot.status] || snapshot.status
+    const meterStateLabel = snapshot => ({ ready: snapshot.stale ? 'Last result' : 'Live', unsupported: 'Unsupported', 'auth-required': 'Authorization required', unavailable: 'Unavailable', error: 'Refresh failed' })[snapshot.status] || snapshot.status
     const renderMeters = panel => {
       const state = window.__HARNESS_DESKTOP_MODEL_ROUTING_STATE__ || {}
       const metersState = state.meters || {}
@@ -180,18 +180,18 @@
       const snapshots = metersState.snapshots || []
       container.innerHTML = snapshots.length ? snapshots.map(snapshot => `
         <div class="hd-meter-provider">
-          <div class="hd-meter-provider-head"><strong>${escapeHtml(snapshot.provider?.name || snapshot.provider?.id || '服务商')}</strong><span class="hd-meter-state">${escapeHtml(meterStateLabel(snapshot))}</span></div>
+          <div class="hd-meter-provider-head"><strong>${escapeHtml(snapshot.provider?.name || snapshot.provider?.id || 'Provider')}</strong><span class="hd-meter-state">${escapeHtml(meterStateLabel(snapshot))}</span></div>
           ${(snapshot.meters || []).map(renderMeter).join('')}
           ${snapshot.message ? `<div class="hd-meter-message">${escapeHtml(snapshot.message)}</div>` : ''}
           ${snapshot.action ? `<a href="#" class="hd-meter-action" data-hd-meter-url="${escapeHtml(snapshot.action.url)}">${escapeHtml(snapshot.action.label)}</a>` : ''}
-        </div>`).join('') : `<div class="hd-meter-message">${metersState.error ? `额度读取失败：${escapeHtml(metersState.error)}` : '没有已配置的服务商。'}</div>`
+        </div>`).join('') : `<div class="hd-meter-message">${metersState.error ? `Failed to read usage: ${escapeHtml(metersState.error)}` : 'No providers configured.'}</div>`
       container.querySelectorAll('[data-hd-meter-url]').forEach(link => link.addEventListener('click', event => {
         event.preventDefault()
         request('open-external', { url: link.dataset.hdMeterUrl })
       }))
       const refresh = panel.querySelector('[data-hd-meter-refresh]')
       refresh.disabled = Boolean(metersState.loading)
-      refresh.textContent = metersState.loading ? '刷新中…' : '刷新额度'
+      refresh.textContent = metersState.loading ? 'Refreshing…' : 'Refresh usage'
     }
 
     const paint = panel => {
@@ -209,8 +209,8 @@
       }
       const mainProviderValue = panel.dataset.dirty ? mainProvider.value : initialMain.provider
       const mainModelValue = panel.dataset.dirty ? mainModel.value : initialMain.model
-      fillSelect(mainProvider, providerRows, mainProviderValue, '选择服务商')
-      fillSelect(mainModel, modelsFor(state, mainProvider.value).map(value => ({ value, label: value })), mainModelValue, '选择模型')
+      fillSelect(mainProvider, providerRows, mainProviderValue, 'Select provider')
+      fillSelect(mainModel, modelsFor(state, mainProvider.value).map(value => ({ value, label: value })), mainModelValue, 'Select model')
       const subagentDisplay = resolveSubagentDisplay({
         inherited,
         mainProvider: mainProvider.value,
@@ -218,20 +218,20 @@
         independentProvider: panel.dataset.subProvider,
         independentModel: panel.dataset.subModel
       })
-      fillSelect(subProvider, providerRows, subagentDisplay.provider, '选择服务商')
-      fillSelect(subModel, modelsFor(state, subProvider.value).map(value => ({ value, label: value })), subagentDisplay.model, '选择模型')
+      fillSelect(subProvider, providerRows, subagentDisplay.provider, 'Select provider')
+      fillSelect(subModel, modelsFor(state, subProvider.value).map(value => ({ value, label: value })), subagentDisplay.model, 'Select model')
       setSubagentMode(panel, subagentDisplay.disabled)
       panel.querySelector('[data-hd-sub-summary]').textContent = subagentDisplay.message
       const status = panel.querySelector('[data-hd-route-status]')
       status.dataset.error = state.error ? 'true' : 'false'
       status.textContent = state.error
-        ? `保存失败：${state.error}`
+        ? `Save failed: ${state.error}`
         : state.saved
-          ? '已保存；主模型和子代理路由从下一次新建会话起生效。'
-          : `当前基于 ${state.basePreset || 'standard'} Agent 预设；配置保存在用户目录，不受官方更新覆盖。`
+          ? 'Saved. Primary-model and subagent routing changes take effect in new sessions.'
+          : `Based on the ${state.basePreset || 'standard'} agent preset. Settings are stored in the user directory and are not overwritten by official updates.`
       const button = panel.querySelector('[data-hd-route-save]')
       button.disabled = Boolean(state.saving)
-      button.textContent = state.saving ? '正在保存…' : '保存模型路由'
+      button.textContent = state.saving ? 'Saving…' : 'Save model routing'
       renderMeters(panel)
     }
 
@@ -240,27 +240,27 @@
       panel.id = 'harness-desktop-model-routing'
       panel.innerHTML = `
         <div class="hd-route-shell">
-          <div class="hd-route-head"><div><h2>主模型与子代理</h2><p class="hd-route-intro">自动识别每个服务商提供的全部模型，也保留手动添加的自定义模型。</p></div></div>
+          <div class="hd-route-head"><div><h2>Primary model and subagents</h2><p class="hd-route-intro">Automatically detect all models offered by each provider and keep manually added custom models.</p></div></div>
           <div class="hd-route-grid">
             <div class="hd-route-card">
-              <div class="hd-route-title">主模型</div>
-              <label class="hd-route-field">服务商<select data-hd-main-provider></select></label>
-              <label class="hd-route-field">模型<select data-hd-main-model></select></label>
+              <div class="hd-route-title">Primary model</div>
+              <label class="hd-route-field">Provider<select data-hd-main-provider></select></label>
+              <label class="hd-route-field">Model<select data-hd-main-model></select></label>
             </div>
             <div class="hd-route-card">
-              <div class="hd-route-title">子代理</div>
-              <div class="hd-route-mode"><button type="button" data-hd-sub-mode="inherit">跟随主模型</button><button type="button" data-hd-sub-mode="independent">单独指定</button></div>
+              <div class="hd-route-title">Subagents</div>
+              <div class="hd-route-mode"><button type="button" data-hd-sub-mode="inherit">Follow primary model</button><button type="button" data-hd-sub-mode="independent">Choose separately</button></div>
               <div class="hd-route-summary" data-hd-sub-summary role="status" aria-live="polite"></div>
               <div class="hd-route-fields" data-hd-sub-fields>
-                <label class="hd-route-field">服务商<select data-hd-sub-provider></select></label>
-                <label class="hd-route-field">模型<select data-hd-sub-model></select></label>
+                <label class="hd-route-field">Provider<select data-hd-sub-provider></select></label>
+                <label class="hd-route-field">Model<select data-hd-sub-model></select></label>
               </div>
             </div>
           </div>
-          <div class="hd-route-footer"><span class="hd-route-status" data-hd-route-status></span><button type="button" data-hd-route-save>保存模型路由</button></div>
+          <div class="hd-route-footer"><span class="hd-route-status" data-hd-route-status></span><button type="button" data-hd-route-save>Save model routing</button></div>
         </div>
         <section class="hd-meter-section">
-          <div class="hd-meter-head"><div><h3>账户额度</h3><p class="hd-route-intro">不同服务商会按余额、套餐用量或消费限额显示。</p></div><button type="button" data-hd-meter-refresh>刷新额度</button></div>
+          <div class="hd-meter-head"><div><h3>Account usage</h3><p class="hd-route-intro">Providers may report balances, plan usage, or spending limits.</p></div><button type="button" data-hd-meter-refresh>Refresh usage</button></div>
           <div class="hd-meter-grid" data-hd-meter-grid></div>
         </section>
       `
@@ -308,8 +308,8 @@
       if (!tabs) {
         tabs = document.createElement('nav')
         tabs.id = 'harness-desktop-model-tabs'
-        tabs.setAttribute('aria-label', '模型设置分区')
-        tabs.innerHTML = '<button type="button" data-hd-model-view="routing">模型路由</button><button type="button" data-hd-model-view="credentials">服务商与 API 密钥</button>'
+        tabs.setAttribute('aria-label', 'Model settings sections')
+        tabs.innerHTML = '<button type="button" data-hd-model-view="routing">Model routing</button><button type="button" data-hd-model-view="credentials">Providers and API keys</button>'
         tabs.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
           applyModelView(content, panel, tabs, button.dataset.hdModelView)
           content.scrollTop = 0
@@ -322,7 +322,7 @@
     const mount = () => {
       const dialog = document.querySelector('[role="dialog"][aria-modal="true"]')
       if (!dialog) return
-      const modelsNav = [...dialog.querySelectorAll('nav button')].find(button => /模型|Models/i.test(button.textContent || ''))
+      const modelsNav = [...dialog.querySelectorAll('nav button')].find(button => /Models/i.test(button.textContent || ''))
       if (!modelsNav || modelsNav.getAttribute('aria-current') !== 'true') {
         dialog.querySelectorAll('[data-hd-model-native-hidden]').forEach(element => element.removeAttribute('data-hd-model-native-hidden'))
         dialog.querySelectorAll('[data-hd-model-settings-content]').forEach(element => element.removeAttribute('data-hd-model-settings-content'))

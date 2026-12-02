@@ -2,8 +2,8 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
-/// 二维码扫描页。适配权限被拒/相机不可用等状态：不再直接关闭页面，
-/// 而是给出解释与“打开设置”入口；支持 Dynamic Type 与 VoiceOver。
+/// QR-code scanner screen. Handles denied permission and unavailable camera states without closing the page;
+/// instead, it explains the issue and offers an Open Settings action. Supports Dynamic Type and VoiceOver.
 struct QRScannerView: UIViewControllerRepresentable {
     let onCode: (String) -> Void
     let onCancel: () -> Void
@@ -54,10 +54,10 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         session.stopRunning()
     }
 
-    // MARK: - 界面骨架（Dynamic Type + VoiceOver）
+    // MARK: - Interface structure (Dynamic Type + VoiceOver)
 
     private func buildChrome() {
-        titleLabel.text = "扫描配对二维码"
+        titleLabel.text = "Scan pairing QR code"
         titleLabel.font = .preferredFont(forTextStyle: .headline)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white
@@ -66,8 +66,8 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
         cancelButton.setImage(UIImage(systemName: "xmark"), for: .normal)
         cancelButton.tintColor = .white
-        cancelButton.accessibilityLabel = "取消扫描"
-        cancelButton.accessibilityHint = "关闭二维码扫描"
+        cancelButton.accessibilityLabel = "Cancel scan"
+        cancelButton.accessibilityHint = "Close the QR-code scanner"
         cancelButton.addTarget(self, action: #selector(cancelScan), for: .touchUpInside)
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(cancelButton)
@@ -79,7 +79,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         finderFrame.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(finderFrame)
 
-        instructionLabel.text = "将二维码对齐到框内"
+        instructionLabel.text = "Align the QR code inside the frame"
         instructionLabel.font = .preferredFont(forTextStyle: .subheadline)
         instructionLabel.adjustsFontForContentSizeCategory = true
         instructionLabel.textColor = .white.withAlphaComponent(0.92)
@@ -104,7 +104,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         ])
     }
 
-    // MARK: - 相机授权
+    // MARK: - Camera authorization
 
     private func requestCameraAndStart() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -147,7 +147,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         DispatchQueue.global(qos: .userInitiated).async { [session] in session.startRunning() }
     }
 
-    // MARK: - 权限/硬件异常状态
+    // MARK: - Permission / hardware error states
 
     private func showIssue(_ issue: ScannerIssue) {
         session.stopRunning()
@@ -167,7 +167,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         icon.accessibilityElementsHidden = true
 
         let title = UILabel()
-        title.text = issue == .denied ? "需要相机权限" : "相机不可用"
+        title.text = issue == .denied ? "Camera permission required" : "Camera unavailable"
         title.font = UIFont.preferredFont(forTextStyle: .title3, weight: .semibold)
         title.adjustsFontForContentSizeCategory = true
         title.textColor = .white
@@ -175,8 +175,8 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
         let body = UILabel()
         body.text = issue == .denied
-            ? "请在系统设置中允许 DeepSeek Harness 使用相机，才能扫描配对二维码。"
-            : "当前设备没有可用的摄像头。请在 Desktop 端选择“直接粘贴配对地址”，然后把链接粘贴到 App 中。"
+            ? "Allow DeepSeek Harness to use the camera in system settings to scan a pairing QR code."
+            : "This device has no available camera. On the desktop, choose “Paste pairing address” and paste that link into the app."
         body.font = .preferredFont(forTextStyle: .body)
         body.adjustsFontForContentSizeCategory = true
         body.numberOfLines = 0
@@ -190,21 +190,21 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         actions.translatesAutoresizingMaskIntoConstraints = false
 
         let cancel = UIButton(type: .system)
-        cancel.setTitle("取消", for: .normal)
+        cancel.setTitle("Cancel", for: .normal)
         cancel.setTitleColor(.white, for: .normal)
         cancel.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body, weight: .semibold)
         cancel.titleLabel?.adjustsFontForContentSizeCategory = true
         cancel.addTarget(self, action: #selector(cancelScan), for: .touchUpInside)
-        cancel.accessibilityLabel = "取消扫描"
+        cancel.accessibilityLabel = "Cancel scan"
 
         if issue == .denied {
             let settings = UIButton(type: .system)
-            settings.setTitle("打开设置", for: .normal)
+            settings.setTitle("Open Settings", for: .normal)
             settings.setTitleColor(.systemTeal, for: .normal)
             settings.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body, weight: .semibold)
             settings.titleLabel?.adjustsFontForContentSizeCategory = true
             settings.addTarget(self, action: #selector(openSettings), for: .touchUpInside)
-            settings.accessibilityHint = "跳转到系统设置中的相机权限页面"
+            settings.accessibilityHint = "Go to the camera permission page in system settings"
             actions.addArrangedSubview(cancel)
             actions.addArrangedSubview(settings)
         } else {
@@ -231,14 +231,14 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         UIApplication.shared.open(url)
     }
 
-    // MARK: - 识别
+    // MARK: - Recognition
 
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         guard !completed, let code = (metadataObjects.first as? AVMetadataMachineReadableCodeObject)?.stringValue else { return }
         completed = true
         session.stopRunning()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        UIAccessibility.post(notification: .announcement, argument: "已识别配对二维码")
+        UIAccessibility.post(notification: .announcement, argument: "Pairing QR code recognized")
         onCode?(code)
     }
 

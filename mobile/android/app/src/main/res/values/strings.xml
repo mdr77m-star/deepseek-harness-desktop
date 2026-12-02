@@ -1,119 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DeepSeek Harness</string>
-    <string name="control_accessibility_description">仅在你打开手机控制总开关后，读取当前页面的可访问节点，并执行明确的点击、滑动、输入和系统导航命令。密码、支付、验证码和账户安全操作不会自动执行。</string>
+    <string name="control_accessibility_description">Only after you enable the master mobile-control switch, the app may read accessible nodes on the current screen and perform explicit taps, swipes, text input, and system navigation. Passwords, payments, verification codes, and account-security actions are never performed automatically.</string>
 
-    <!-- 品牌 -->
+    <!-- Branding -->
     <string name="branding_deepseek">deepseek</string>
     <string name="branding_harness">HARNESS</string>
 
-    <!-- 配对页 -->
-    <string name="pairing_title">连接桌面工作台</string>
-    <string name="pairing_subtitle">在桌面端设置中打开“手机同步”，扫描一次，之后会自动重连。</string>
-    <string name="scan_button">扫码连接电脑</string>
-    <string name="pairing_url_hint">或粘贴桌面端配对地址</string>
-    <string name="connect_button">使用配对地址连接</string>
-    <string name="pairing_error_invalid">配对地址无效。请扫描电脑端新生成的二维码，并确认手机与电脑在同一 Wi-Fi。</string>
-    <string name="pairing_error_save_failed">无法安全保存配对信息，请检查系统密钥存储后重试。</string>
-    <string name="pairing_footer">优先使用局域网；不在同一网络时自动切换加密备用线路。不会替换手机已有 VPN。</string>
-    <string name="pairing_or">或</string>
-    <string name="scan_prompt">扫描电脑端 Harness Desktop 的配对二维码</string>
+    <!-- Pairing screen -->
+    <string name="pairing_title">Connect to desktop workbench</string>
+    <string name="pairing_subtitle">Enable “Mobile sync” in desktop settings and scan once. The phone will reconnect automatically afterward.</string>
+    <string name="scan_button">Scan to connect computer</string>
+    <string name="pairing_url_hint">Or paste the desktop pairing address</string>
+    <string name="connect_button">Connect using pairing address</string>
+    <string name="pairing_error_invalid">Invalid pairing address. Scan the newly generated QR code on the computer and make sure the phone and computer are on the same Wi-Fi network.</string>
+    <string name="pairing_error_save_failed">Unable to securely save pairing information. Check system key storage and try again.</string>
+    <string name="pairing_footer">The local network is preferred. An encrypted fallback route is used automatically when the devices are on different networks. Existing phone VPN connections are not replaced.</string>
+    <string name="pairing_or">Or</string>
+    <string name="scan_prompt">Scan the Harness Desktop pairing QR code</string>
 
-    <!-- 连接状态 -->
-    <string name="connecting_title">正在连接电脑</string>
-    <string name="connecting_default_status">正在尝试局域网，必要时会自动切换远程线路…</string>
-    <string name="connecting_lan_status">正在尝试局域网，必要时会自动切换 WSS/443 加密线路…</string>
-    <string name="connecting_workbench_status">正在连接桌面工作台…</string>
-    <string name="connecting_failed_toast">应用内连接通道启动失败，将尝试局域网直连</string>
-    <string name="network_lost_status">网络已断开，恢复后会自动重新连接…</string>
-    <string name="network_switched_remote_status">网络已切换，正在重建加密远程线路…</string>
-    <string name="network_switched_local_status">网络已切换，正在重新连接桌面工作台…</string>
-    <string name="waiting_desktop_status">电脑端正在准备工作台，连接成功后会自动打开…</string>
-    <string name="pairing_expired_status">配对信息已失效，请在桌面端重新生成二维码后扫码。</string>
-    <string name="retry_waiting_status">正在等待电脑响应，线路恢复后会自动打开…</string>
-    <string name="wss_connecting_status">正在建立端到端加密的 WSS/443 远程线路…</string>
-    <string name="wss_ready_status">WSS/443 远程线路已连接，正在打开工作台…</string>
-    <string name="wss_failed_status">WSS/443 线路暂未接通，正在自动重试；局域网连接仍然可用…</string>
-    <string name="easytier_connecting_status">正在建立加密远程线路，首次连接可能需要一些时间…</string>
-    <string name="easytier_ready_status">远程线路已连接，正在打开工作台…</string>
-    <string name="easytier_failed_status">远程线路暂未接通，正在自动重试；局域网连接仍然可用…</string>
-    <string name="workbench_loading_status">已连接电脑，工作台功能仍在加载…</string>
-    <string name="workbench_slow_status">工作台加载时间较长。可以点右上角连接按钮立即重试。</string>
-    <string name="terminal_http_status">电脑返回了无法继续加载的响应（%1$d）。配对信息仍已保留，请重试；若电脑端已重置，再重新扫码。</string>
-    <string name="terminal_web_status">工作台加载失败：%1$s。配对信息仍已保留，请重试；若电脑端已重置，再重新扫码。</string>
-    <string name="terminal_ssl_status">无法验证电脑连接的安全证书。为保护配对身份，已停止加载；请检查电脑时间或证书后重试。</string>
-    <string name="action_retry_load">重试加载</string>
-    <string name="action_rescan">重新扫码</string>
-    <string name="page_loading_progress">页面加载进度</string>
-    <string name="page_loading_started">页面开始加载</string>
-    <string name="page_loading_finished">页面加载完成</string>
-    <string name="vpn_notice">已检测到系统 VPN。Harness 仅代理本应用流量，不会关闭或替换现有 VPN。</string>
-    <string name="no_app_to_open">没有可打开此链接的应用</string>
-    <string name="reconnect_description">连接设置</string>
+    <!-- Connection status -->
+    <string name="connecting_title">Connecting to computer</string>
+    <string name="connecting_default_status">Trying the local network. A remote route will be selected automatically if needed…</string>
+    <string name="connecting_lan_status">Trying the local network. An encrypted WSS/443 route will be selected automatically if needed…</string>
+    <string name="connecting_workbench_status">Connecting to the desktop workbench…</string>
+    <string name="connecting_failed_toast">The in-app connection route failed to start. Trying a direct local-network connection.</string>
+    <string name="network_lost_status">Network disconnected. Reconnecting automatically when it is available…</string>
+    <string name="network_switched_remote_status">Network changed. Rebuilding the encrypted remote route…</string>
+    <string name="network_switched_local_status">Network changed. Reconnecting to the desktop workbench…</string>
+    <string name="waiting_desktop_status">The desktop is preparing the workbench. It will open automatically after connection…</string>
+    <string name="pairing_expired_status">Pairing information has expired. Generate a new QR code on the desktop and scan it again.</string>
+    <string name="retry_waiting_status">Waiting for the computer to respond. The workbench will open automatically when the route is restored…</string>
+    <string name="wss_connecting_status">Establishing an end-to-end encrypted WSS/443 remote route…</string>
+    <string name="wss_ready_status">WSS/443 remote route connected. Opening the workbench…</string>
+    <string name="wss_failed_status">The WSS/443 route is not connected yet. Retrying automatically; the local-network connection remains available…</string>
+    <string name="easytier_connecting_status">Establishing an encrypted remote route. The first connection may take a little time…</string>
+    <string name="easytier_ready_status">Remote route connected. Opening the workbench…</string>
+    <string name="easytier_failed_status">The remote route is not connected yet. Retrying automatically; the local-network connection remains available…</string>
+    <string name="workbench_loading_status">Connected to the computer. Workbench features are still loading…</string>
+    <string name="workbench_slow_status">The workbench is taking longer than expected to load. Tap the connection button in the upper-right corner to retry now.</string>
+    <string name="terminal_http_status">The computer returned a response that prevents loading (%1$d). Pairing information is preserved. Try again, or scan a new code if the desktop has been reset.</string>
+    <string name="terminal_web_status">Workbench loading failed: %1$s. Pairing information is preserved. Try again, or scan a new code if the desktop has been reset.</string>
+    <string name="terminal_ssl_status">Unable to verify the computer connection certificate. Loading was stopped to protect the paired identity. Check the computer clock or certificate and try again.</string>
+    <string name="action_retry_load">Retry loading</string>
+    <string name="action_rescan">Scan again</string>
+    <string name="page_loading_progress">Page loading progress</string>
+    <string name="page_loading_started">Page loading started</string>
+    <string name="page_loading_finished">Page loading complete</string>
+    <string name="vpn_notice">A system VPN was detected. Harness only proxies traffic for this app and does not disable or replace your existing VPN.</string>
+    <string name="no_app_to_open">No app is available to open this link</string>
+    <string name="reconnect_description">Connection settings</string>
 
-    <!-- 连接设置对话框 -->
-    <string name="connection_settings_title">连接设置</string>
-    <string name="connection_settings_message_vpn">检测到系统 VPN。Harness 当前使用应用内线路，不会抢占系统 VPN。配对信息会保留，重新连接无需扫码。</string>
-    <string name="connection_settings_message">配对信息会保留，网络恢复后自动重连；只有“忘记此电脑”才需要重新扫码。</string>
-    <string name="action_cancel">取消</string>
-    <string name="action_reconnect_now">立即重连</string>
-    <string name="action_forget_computer">忘记此电脑</string>
-    <string name="forget_title">忘记这台电脑？</string>
-    <string name="forget_message">下次连接需要重新扫描电脑端二维码。</string>
-    <string name="action_forget">忘记</string>
+    <!-- Connection settings dialog -->
+    <string name="connection_settings_title">Connection settings</string>
+    <string name="connection_settings_message_vpn">A system VPN was detected. Harness is using its in-app route and will not take over the system VPN. Pairing information is preserved, so reconnecting does not require another scan.</string>
+    <string name="connection_settings_message">Pairing information is preserved and the app reconnects automatically when the network returns. You only need to scan again after choosing “Forget this computer.”</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reconnect_now">Reconnect now</string>
+    <string name="action_forget_computer">Forget this computer</string>
+    <string name="forget_title">Forget this computer?</string>
+    <string name="forget_message">You will need to scan the computer QR code again to reconnect.</string>
+    <string name="action_forget">Forget</string>
 
-    <!-- 更新对话框 -->
-    <string name="update_title_required">需要更新手机 App</string>
-    <string name="update_title_optional">手机 App 有新版本</string>
-    <string name="update_message">Android 版 %1$s 已可用。下载后仍由 Android 系统核验应用签名并要求您确认安装。</string>
-    <string name="update_download">下载并校验 Android APK</string>
-    <string name="update_later">稍后</string>
-    <string name="update_downloading">正在下载并校验 APK…</string>
-    <string name="update_verify_failed">APK 校验失败</string>
-    <string name="update_no_installer">系统中没有可用的 APK 安装器</string>
+    <!-- Update dialog -->
+    <string name="update_title_required">Mobile app update required</string>
+    <string name="update_title_optional">A new mobile app version is available</string>
+    <string name="update_message">Android version %1$s is available. After downloading, Android will verify the app signature and ask you to confirm installation.</string>
+    <string name="update_download">Download and verify Android APK</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading and verifying APK…</string>
+    <string name="update_verify_failed">APK verification failed</string>
+    <string name="update_no_installer">No APK installer is available on the system</string>
 
-    <!-- 手机控制设置页 -->
-    <string name="back_settings">‹ 返回设置</string>
-    <string name="control_title">手机控制</string>
-    <string name="control_summary">完成下面的授权后，当前已配对的 Harness 会话才能操作本机。</string>
-    <string name="step1_title">1. 开启无障碍服务</string>
-    <string name="step1_status">用于读取当前页面的可访问节点，并执行点击、滑动、输入和系统导航。</string>
-    <string name="step2_title">2. 屏幕捕获</string>
-    <string name="step2_status">不会预先申请。只有 Agent 确实需要看屏幕时，系统才会显示一次捕获授权；每次只截取当前画面并立即停止。</string>
-    <string name="step3_title">3. 通知与文件</string>
-    <string name="step3_status">前台通知始终提供“立即停止”。文件只通过系统选择器按次授权，不申请整个存储空间。</string>
-    <string name="master_switch_text">允许当前已配对会话操作手机</string>
-    <string name="stop_now_button">立即停止</string>
-    <string name="safety_note">安全边界：密码、支付、银行、验证码、账户安全、清除数据、静默安装/卸载和权限绕过不会自动执行。输入文字、保存文件和清理缓存必须在手机端再次确认。</string>
+    <!-- Mobile control settings -->
+    <string name="back_settings">‹ Back to settings</string>
+    <string name="control_title">Mobile control</string>
+    <string name="control_summary">The currently paired Harness session can control this device only after you complete the authorizations below.</string>
+    <string name="step1_title">1. Enable accessibility service</string>
+    <string name="step1_status">Used to read accessible nodes on the current screen and perform taps, swipes, text input, and system navigation.</string>
+    <string name="step2_title">2. Screen capture</string>
+    <string name="step2_status">No permission is requested in advance. Android asks for one-time screen-capture approval only when the agent genuinely needs to see the screen. Each request captures only the current screen and then stops.</string>
+    <string name="step3_title">3. Notifications and files</string>
+    <string name="step3_status">The foreground notification always provides a “Stop now” action. Files are authorized one at a time through the system picker; full storage access is not requested.</string>
+    <string name="master_switch_text">Allow the currently paired session to control this phone</string>
+    <string name="stop_now_button">Stop now</string>
+    <string name="safety_note">Safety boundaries: passwords, payments, banking, verification codes, account security, data deletion, silent installation/uninstallation, and permission bypasses are never performed automatically. Text input, file saving, and cache cleanup require confirmation on the phone.</string>
 
-    <string name="accessibility_on_status">已开启：可以读取当前页面的可访问节点并执行固定手势。</string>
-    <string name="accessibility_off_status">未开启：点击下一步，在系统列表中选择“DeepSeek Harness 手机控制”。</string>
-    <string name="accessibility_open">打开无障碍设置</string>
-    <string name="accessibility_view">查看无障碍设置</string>
-    <string name="capture_approved_status">最近一次屏幕捕获由你允许。下一次需要看屏幕时，系统仍会再次询问；图像只在返回任务结果时短暂保留。</string>
-    <string name="capture_not_requested_status">尚未申请。只有 Agent 确实需要看屏幕时，系统才会显示捕获授权；每次截取后立即停止。</string>
-    <string name="notification_on_status">已允许通知。前台通知会显示当前动作和“立即停止”。文件仍只通过系统选择器按次授权。</string>
-    <string name="notification_off_status">通知尚未允许。建议开启，以便在任何页面看到控制状态和“立即停止”。文件不需要整个存储权限。</string>
-    <string name="notification_granted">通知已允许</string>
-    <string name="notification_request">允许控制状态通知</string>
-    <string name="notification_supported">系统已支持前台通知</string>
-    <string name="ready_enabled">手机控制已就绪</string>
-    <string name="live_enabled">当前允许已配对会话下发固定动作。通知栏和本页都可立即停止。</string>
-    <string name="ready_accessibility_only">权限已完成，打开总开关即可使用</string>
-    <string name="live_disabled">当前已关闭。待执行命令不会运行。</string>
-    <string name="ready_setup_required">先完成无障碍授权，再打开总开关</string>
-    <string name="live_safety">当前已关闭。密码、支付、验证码和账户安全操作始终拒绝。</string>
-    <string name="notification_granted_toast">已允许控制状态通知</string>
-    <string name="notification_denied_toast">未允许通知；仍可在此页面立即停止</string>
-    <string name="accessibility_needed_toast">请先在系统页面开启 Harness 手机控制无障碍服务</string>
-    <string name="stop_now_toast">手机控制已立即停止，待执行命令已清空。</string>
+    <string name="accessibility_on_status">Enabled: accessible nodes on the current screen can be read and predefined gestures can be performed.</string>
+    <string name="accessibility_off_status">Disabled: tap Next, then select “DeepSeek Harness Mobile Control” in the system list.</string>
+    <string name="accessibility_open">Open accessibility settings</string>
+    <string name="accessibility_view">View accessibility settings</string>
+    <string name="capture_approved_status">You approved the most recent screen capture. Android will ask again the next time screen access is needed. The image is retained only briefly while the task result is returned.</string>
+    <string name="capture_not_requested_status">Not requested. Android asks for screen-capture approval only when the agent genuinely needs to see the screen, and capture stops immediately after each request.</string>
+    <string name="notification_on_status">Notifications are allowed. The foreground notification shows the current action and a “Stop now” control. Files are still authorized one at a time through the system picker.</string>
+    <string name="notification_off_status">Notifications are not allowed yet. Enabling them is recommended so you can see control status and “Stop now” from any screen. Full storage permission is not required for files.</string>
+    <string name="notification_granted">Notifications allowed</string>
+    <string name="notification_request">Allow control-status notifications</string>
+    <string name="notification_supported">Foreground notifications are supported by the system</string>
+    <string name="ready_enabled">Mobile control is ready</string>
+    <string name="live_enabled">The paired session can now send predefined actions. You can stop them immediately from the notification or this page.</string>
+    <string name="ready_accessibility_only">Permissions are complete. Enable the master switch to start.</string>
+    <string name="live_disabled">Currently disabled. Queued commands will not run.</string>
+    <string name="ready_setup_required">Complete accessibility authorization before enabling the master switch.</string>
+    <string name="live_safety">Currently disabled. Password, payment, verification-code, and account-security actions are always blocked.</string>
+    <string name="notification_granted_toast">Control-status notifications allowed</string>
+    <string name="notification_denied_toast">Notifications are not allowed. You can still stop control immediately on this page.</string>
+    <string name="accessibility_needed_toast">Enable the Harness Mobile Control accessibility service in system settings first.</string>
+    <string name="stop_now_toast">Mobile control stopped immediately and queued commands were cleared.</string>
 
-    <!-- 扫码页 -->
-    <string name="scanner_back">‹ 返回</string>
-    <string name="scanner_back_description">返回配对页面</string>
-    <string name="scanner_hint">竖直握住手机，对准电脑端配对二维码</string>
-    <string name="scanner_permission_title">需要相机权限</string>
-    <string name="scanner_permission_message">仅在扫码页面使用相机读取电脑上的配对二维码。不会保存照片或视频；你也可以返回后粘贴配对地址。</string>
-    <string name="scanner_permission_retry">允许相机并重试</string>
-    <string name="scanner_permission_settings">打开系统设置</string>
+    <!-- QR scanner -->
+    <string name="scanner_back">‹ Back</string>
+    <string name="scanner_back_description">Return to pairing screen</string>
+    <string name="scanner_hint">Hold the phone upright and point it at the pairing QR code on the computer.</string>
+    <string name="scanner_permission_title">Camera permission required</string>
+    <string name="scanner_permission_message">The camera is used only on the scanner screen to read the pairing QR code on your computer. Photos and videos are not saved. You can also go back and paste the pairing address.</string>
+    <string name="scanner_permission_retry">Allow camera and retry</string>
+    <string name="scanner_permission_settings">Open system settings</string>
 </resources>

@@ -142,7 +142,7 @@ let gitRuntimeState = {
   sshAgent: { available: false, running: false }
 }
 let updateState = {
-  displayVersion: '当前版本',
+  displayVersion: 'Current version',
   pendingCount: 0,
   items: [],
   checking: false,
@@ -170,7 +170,7 @@ let distributionState = {
 let appearanceState = { themeId: 'porcelain-mist', customTheme: {}, wallpaperLibrary: { activeId: null, items: [] }, customBackgroundDataUrl: null, uiMode: 'official', reducedMotion: false, lowPerformance: false }
 let petState = {
   status: 'idle', fullness: 80, energy: 78, mood: 72, inventory: { refined: 0, standard: 0, fragments: 0 },
-  relationship: { level: 1, title: '初见', progress: 0, taskStreak: 0 },
+  relationship: { level: 1, title: 'First meeting', progress: 0, taskStreak: 0 },
   companion: { daily: { completed: 0, tasks: 0 } },
   preferences: { enabled: true, awake: false, alwaysOnTop: true, autoFeed: true, proactive: true, companionStyle: 'warm' }
 }
@@ -217,10 +217,10 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character =>
 })[character])
 
 const uiModeCatalog = Object.freeze([
-  { id: 'official', name: '官方经典', description: '保持官方材质与层级，作为随时可恢复的稳定基线。' },
-  { id: 'aurora', name: '极光玻璃', description: '低透明玻璃、柔和渐变光影与清晰细边框。' },
-  { id: 'spatial', name: '空间专注', description: '突出当前会话，辅助区域仅做轻度视觉降噪。' },
-  { id: 'tactile', name: '触感实体', description: '在主要按钮和输入区增加克制的高光与按压反馈。' }
+  { id: 'official', name: 'Official Classic', description: 'Keeps the official materials and hierarchy as a stable baseline you can restore at any time.' },
+  { id: 'aurora', name: 'Aurora Glass', description: 'Low-opacity glass, soft gradient lighting, and crisp thin borders.' },
+  { id: 'spatial', name: 'Spatial Focus', description: 'Emphasizes the current session while keeping supporting areas visually quiet.' },
+  { id: 'tactile', name: 'Tactile', description: 'Adds restrained highlights and tactile feedback to primary buttons and input areas.' }
 ])
 
 const customThemeDefaults = Object.freeze({
@@ -404,7 +404,7 @@ function wallpaperLibraryMessage(message = '', error = false) {
 }
 
 async function applySavedWallpaper(id) {
-  wallpaperLibraryMessage('正在从本地副本应用壁纸…')
+  wallpaperLibraryMessage('Applying wallpaper from the local copy…')
   disposeWallpaperCardPreviews()
   try {
     await skinPickerHost.apply(async () => {
@@ -413,23 +413,23 @@ async function applySavedWallpaper(id) {
       renderSkinPicker()
     })
   } catch (error) {
-    wallpaperLibraryMessage(`应用失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Apply failed: ${error.message}`, true)
   }
 }
 
 async function deleteSavedWallpaper(id) {
   const item = appearanceState.wallpaperLibrary?.items?.find(entry => entry.id === id)
   if (!item) return
-  if (!window.confirm(`从壁纸库移除“${item.title}”？只会删除 Harness 管理的本地副本，不会修改原始文件。`)) return
-  wallpaperLibraryMessage('正在移除壁纸记录…')
+  if (!window.confirm(`Remove “${item.title}” from the wallpaper library? Only the Harness-managed local copy will be deleted; the original file will not be changed.`)) return
+  wallpaperLibraryMessage('Removing wallpaper entry…')
   try {
     appearanceState = await api.deleteWallpaper(id)
     if (selectedWallpaperId === id) selectedWallpaperId = null
     await publishAppearanceState()
     renderSkinPicker()
-    wallpaperLibraryMessage('已移除壁纸记录。')
+    wallpaperLibraryMessage('Wallpaper entry removed.')
   } catch (error) {
-    wallpaperLibraryMessage(`移除失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Removal failed: ${error.message}`, true)
   }
 }
 
@@ -486,28 +486,28 @@ function renderWallpaperLibrary() {
     const sourceUnavailable = item.source === 'wallpaper-engine' && item.sourceStatus === 'unavailable'
     const preview = item.available && item.previewUrl
       ? item.kind === 'video'
-        ? `<video data-wallpaper-preview data-preview-src="${escapeHtml(item.previewUrl)}" preload="none" muted loop playsinline aria-hidden="true"></video><span class="skin-wallpaper-preview-kind" aria-hidden="true">悬停预览视频</span>`
+        ? `<video data-wallpaper-preview data-preview-src="${escapeHtml(item.previewUrl)}" preload="none" muted loop playsinline aria-hidden="true"></video><span class="skin-wallpaper-preview-kind" aria-hidden="true">Hover to preview video</span>`
         : `<img data-wallpaper-preview src="${escapeHtml(item.previewUrl)}" alt="" loading="lazy" decoding="async" />`
-      : `<span class="skin-wallpaper-preview-placeholder">${item.available ? (item.kind === 'video' ? '视频预览载入中' : '预览载入中') : '本地副本已失效'}</span>`
+      : `<span class="skin-wallpaper-preview-placeholder">${item.available ? (item.kind === 'video' ? 'Loading video preview' : 'Loading preview') : 'Local copy is unavailable'}</span>`
     const badge = !item.available
-      ? '<span class="skin-wallpaper-badge" data-warning="true">副本失效</span>'
+      ? '<span class="skin-wallpaper-badge" data-warning="true">Copy unavailable</span>'
       : current
-        ? '<span class="skin-wallpaper-badge" data-active="true">正在使用</span>'
+        ? '<span class="skin-wallpaper-badge" data-active="true">In use</span>'
         : sourceUnavailable
-          ? '<span class="skin-wallpaper-badge" data-warning="true">源不可同步</span>'
-          : '<span class="skin-wallpaper-badge">已保存</span>'
+          ? '<span class="skin-wallpaper-badge" data-warning="true">Source cannot be synced</span>'
+          : '<span class="skin-wallpaper-badge">Saved</span>'
     const sourceText = item.source === 'wallpaper-engine'
-      ? sourceUnavailable ? 'Wallpaper Engine · 本地副本仍可使用' : 'Wallpaper Engine · 已复制到本机'
-      : '本地导入 · 已复制到本机'
+      ? sourceUnavailable ? 'Wallpaper Engine · Local copy is still available' : 'Wallpaper Engine · Copied locally'
+      : 'Local import · Copied locally'
     return `
-      <article class="skin-wallpaper-library-card" role="listitem" tabindex="0" data-wallpaper-id="${escapeHtml(item.id)}" data-selected="${item.id === selectedWallpaperId}" data-unavailable="${!item.available}" aria-label="${escapeHtml(item.title)}，${item.kind === 'video' ? '视频' : '图片'}">
+      <article class="skin-wallpaper-library-card" role="listitem" tabindex="0" data-wallpaper-id="${escapeHtml(item.id)}" data-selected="${item.id === selectedWallpaperId}" data-unavailable="${!item.available}" aria-label="${escapeHtml(item.title)}，${item.kind === 'video' ? 'Video' : 'Image'}">
         <span class="skin-wallpaper-library-preview" data-kind="${escapeHtml(item.kind)}" data-unavailable="${!item.available}">${preview}</span>
         <div class="skin-wallpaper-library-body">
           <div class="skin-wallpaper-library-title"><strong>${escapeHtml(item.title)}</strong>${badge}</div>
-          <div class="skin-wallpaper-library-meta">${item.kind === 'video' ? '视频' : '图片'} · ${sourceText}</div>
+          <div class="skin-wallpaper-library-meta">${item.kind === 'video' ? 'Video' : 'Image'} · ${sourceText}</div>
           <div class="skin-wallpaper-library-card-actions">
-            <button type="button" data-action="apply" ${item.available ? '' : 'disabled'}>${current ? '正在使用' : '使用此壁纸'}</button>
-            <button type="button" data-action="delete">${item.available ? '移除' : '移除失效记录'}</button>
+            <button type="button" data-action="apply" ${item.available ? '' : 'disabled'}>${current ? 'In use' : 'Use this wallpaper'}</button>
+            <button type="button" data-action="delete">${item.available ? 'Remove' : 'Remove unavailable entry'}</button>
           </div>
         </div>
       </article>`
@@ -559,7 +559,7 @@ function renderSkinPicker() {
       <div class="skin-picker-body">
         <div class="skin-picker-title"><strong>${escapeHtml(theme.name)}</strong><span class="skin-picker-license" data-nc="${Boolean(theme.nonCommercial)}">${escapeHtml(theme.license)}</span></div>
         <div class="skin-picker-description">${escapeHtml(theme.description)}</div>
-        <div class="skin-picker-meta"><span class="skin-picker-author">${escapeHtml(theme.author)}</span><span>${theme.id === appearanceState.themeId ? '当前使用' : '双击使用'}</span>${theme.source ? `<button type="button" class="skin-picker-source" data-source="${escapeHtml(theme.source)}">来源</button>` : ''}</div>
+        <div class="skin-picker-meta"><span class="skin-picker-author">${escapeHtml(theme.author)}</span><span>${theme.id === appearanceState.themeId ? 'Currently selected' : 'Double-click to apply'}</span>${theme.source ? `<button type="button" class="skin-picker-source" data-source="${escapeHtml(theme.source)}">Source</button>` : ''}</div>
       </div>
     </article>`).join('')
   skinPickerGrid.querySelectorAll('[data-skin-id]').forEach(card => {
@@ -599,28 +599,28 @@ function renderSkinPicker() {
   const wallpaperEngineBound = Boolean(appearanceState.customTheme?.wallpaperEngineProject)
   skinWallpaperEngineSync.disabled = !wallpaperEngineBound
   skinChooseWallpaperEngineButton.disabled = false
-  skinWallpaperEngineSync.title = wallpaperEngineBound ? '仅在你主动点击时读取项目源并更新受控本地副本' : '当前壁纸不是 Wallpaper Engine 项目'
-  const wallpaperPrefix = wallpaperEngineBound ? 'Wallpaper Engine 本地副本；' : ''
+  skinWallpaperEngineSync.title = wallpaperEngineBound ? 'Reads the project source and updates the managed local copy only when you click' : 'The current wallpaper is not a Wallpaper Engine project'
+  const wallpaperPrefix = wallpaperEngineBound ? 'Wallpaper Engine local copy; ' : ''
   skinBackgroundState.textContent = appearanceState.customBackgroundVideoDataUrl
-    ? `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? '视频壁纸正在使用' : '视频壁纸已保存'}`
+    ? `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? 'Video wallpaper is in use' : 'Video wallpaper is saved'}`
     : appearanceState.customBackgroundDataUrl
-      ? animated ? `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? '动态壁纸正在使用' : '动态壁纸已保存'}` : `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? '图片壁纸正在使用' : '图片壁纸已保存'}`
-      : '当前未使用壁纸'
+      ? animated ? `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? 'Animated wallpaper is in use' : 'Animated wallpaper is saved'}` : `${wallpaperPrefix}${appearanceState.themeId === 'custom' ? 'Image wallpaper is in use' : 'Image wallpaper is saved'}`
+      : 'No wallpaper is currently active'
   renderWallpaperLibrary()
   renderUiModePicker()
 }
 
 const petStatusLabels = {
-  idle: '正在休息',
-  working: '正在陪你工作',
-  'needs-input': '有任务等待你的决定',
-  blocked: '任务遇到问题',
-  ready: '任务已完成',
-  celebrating: '正在庆祝任务完成',
-  sleeping: '正在休息恢复'
+  idle: 'Resting',
+  working: 'Working alongside you',
+  'needs-input': 'A task is waiting for your decision',
+  blocked: 'A task needs attention',
+  ready: 'Task completed',
+  celebrating: 'Celebrating task completion',
+  sleeping: 'Resting and recharging'
 }
 
-const petMoodLabels = { happy: '愉快', content: '平稳', sad: '低落' }
+const petMoodLabels = { happy: 'Happy', content: 'Content', sad: 'Low' }
 
 function renderPetState(next = petState) {
   petState = next
@@ -636,15 +636,15 @@ function renderPetState(next = petState) {
   petMoodText.textContent = petMoodLabels[next.moodBand] || `${Math.round(petMood.value)}%`
   const relationship = next.relationship || {}
   const daily = next.companion?.daily || {}
-  petBondTitle.textContent = relationship.title || '初见'
+  petBondTitle.textContent = relationship.title || 'First meeting'
   petBondLevel.textContent = `Lv.${Math.max(1, Number(relationship.level) || 1)}`
   petBondProgress.value = Math.max(0, Math.min(100, Number(relationship.progress) || 0))
   const completed = Math.max(0, Number(daily.completed) || 0)
   const total = Math.max(completed, Number(daily.tasks) || 0)
   const streak = Math.max(0, Number(relationship.taskStreak) || 0)
   petBondSummary.textContent = total > 0
-    ? `今日完成 ${completed}/${total}${streak > 1 ? ` · 连续 ${streak}` : ''}`
-    : '今天还没有共同任务'
+    ? `Completed today: ${completed}/${total}${streak > 1 ? ` · ${streak}` : ''}`
+    : 'No shared tasks today yet'
   petRefinedCount.textContent = inventory.refined || 0
   petStandardCount.textContent = inventory.standard || 0
   petFragmentCount.textContent = inventory.fragments || 0
@@ -654,7 +654,7 @@ function renderPetState(next = petState) {
   petProactive.checked = preferences.proactive !== false
   petCompanionStyle.value = ['calm', 'warm', 'playful'].includes(preferences.companionStyle) ? preferences.companionStyle : 'warm'
   petFeedButton.disabled = Number(next.fullness) >= 100 || ![inventory.fragments, inventory.standard, inventory.refined].some(value => Number(value) > 0)
-  petAwakeToggle.textContent = preferences.awake ? '收起女仆鲸' : '唤醒女仆鲸'
+  petAwakeToggle.textContent = preferences.awake ? 'Hide Maid Whale' : 'Wake Maid Whale'
 }
 
 function openPetPanel() {
@@ -721,7 +721,7 @@ function openWallpaperEnginePicker() {
   skinWallpaperEngineSearch.value = ''
   skinWallpaperEngineSearchClear.disabled = true
   skinWallpaperEnginePicker.classList.remove('hidden')
-  skinWallpaperEngineStatus.textContent = '正在扫描本机 Steam 库…'
+  skinWallpaperEngineStatus.textContent = 'Scanning local Steam library…'
   disposeWallpaperEnginePreviews()
   skinWallpaperEngineItems.innerHTML = ''
   skinWallpaperEngineEmpty.classList.add('hidden')
@@ -730,7 +730,7 @@ function openWallpaperEnginePicker() {
   api.listWallpaperEngineProjects().then(library => {
     renderWallpaperEnginePicker(library)
   }).catch(error => {
-    skinWallpaperEngineStatus.textContent = `扫描失败：${error.message}`
+    skinWallpaperEngineStatus.textContent = `Scan failed: ${error.message}`
     wallpaperEngineLibrary = null
   }).finally(() => {
     skinBrowseWallpaperEngineButton.disabled = false
@@ -743,45 +743,45 @@ function renderWallpaperEnginePicker(library, reason = '') {
   wallpaperEngineReason = reason || wallpaperEngineReason
   const projects = (wallpaperEngineLibrary && wallpaperEngineLibrary.projects) || []
   const skipped = (wallpaperEngineLibrary && wallpaperEngineLibrary.skipped) || {}
-  const query = skinWallpaperEngineSearch.value.trim().toLocaleLowerCase('zh-CN')
-  const filtered = projects.filter(project => [project.title, project.directory, project.kind === 'video' ? '视频' : '图片', project.source === 'workshop' ? '创意工坊' : '本地项目']
-    .some(value => String(value || '').toLocaleLowerCase('zh-CN').includes(query)))
+  const query = skinWallpaperEngineSearch.value.trim().toLocaleLowerCase('en-US')
+  const filtered = projects.filter(project => [project.title, project.directory, project.kind === 'video' ? 'Video' : 'Image', project.source === 'workshop' ? 'Workshop' : 'Local project']
+    .some(value => String(value || '').toLocaleLowerCase('en-US').includes(query)))
   const reasonText = {
-    'multiple-current': '检测到多个显示器正在使用不同的可导入壁纸，请选择一个。',
-    'ambiguous-profile': 'Wallpaper Engine 配置中有多个用户，无法可靠确定当前用户，请选择一个壁纸。',
-    'unsupported-current': '当前 Wallpaper Engine 壁纸是暂不支持的 scene、web 或 application 项目，请另选图片或视频项目。',
-    'config-unavailable': '无法读取 Wallpaper Engine 当前选择，请从已安装项目中选择一个。',
-    'no-current': 'Wallpaper Engine 当前没有已选择的壁纸，请从已安装项目中选择一个。',
-    'current-unavailable': '当前壁纸项目已移动或不可读取，请从可用项目中选择一个。'
+    'multiple-current': 'Multiple displays are using different importable wallpapers. Please choose one.',
+    'ambiguous-profile': 'The Wallpaper Engine configuration contains multiple users, so the current user cannot be identified reliably. Please choose a wallpaper.',
+    'unsupported-current': 'The current Wallpaper Engine wallpaper is an unsupported scene, web, or application project. Choose an image or video project instead.',
+    'config-unavailable': 'Unable to read the current Wallpaper Engine selection. Choose an installed project instead.',
+    'no-current': 'Wallpaper Engine has no current wallpaper selection. Choose an installed project instead.',
+    'current-unavailable': 'The current wallpaper project has moved or cannot be read. Choose an available project instead.'
   }[wallpaperEngineReason] || ''
   skinWallpaperEngineSearchClear.disabled = !query
   skinWallpaperEngineEmpty.classList.toggle('hidden', !query || filtered.length > 0)
   if (!projects.length) {
-    skinWallpaperEngineStatus.textContent = `${reasonText ? `${reasonText} ` : ''}未在本机 Steam 库中找到可导入的图片或视频项目；可手动选择项目目录。`
+    skinWallpaperEngineStatus.textContent = `${reasonText ? `${reasonText} ` : ''}No importable image or video projects were found in the local Steam library. You can select a project folder manually.`
     skinWallpaperEngineItems.innerHTML = ''
     return
   }
-  const skippedNote = skipped.unsupported ? `；跳过 ${skipped.unsupported} 个 scene/web 项目` : ''
-  const filterNote = query ? `；当前显示 ${filtered.length} 个匹配项` : ''
-  skinWallpaperEngineStatus.textContent = `${reasonText ? `${reasonText} ` : ''}找到 ${projects.length} 个项目${skippedNote}${filterNote}；选择后只复制这一项并立即使用。`
+  const skippedNote = skipped.unsupported ? ` · Skipped ${skipped.unsupported} scene/web projects` : ''
+  const filterNote = query ? ` · Showing ${filtered.length} matches` : ''
+  skinWallpaperEngineStatus.textContent = `${reasonText ? `${reasonText} ` : ''}Found ${projects.length} projects${skippedNote}${filterNote}. Only the selected project will be copied and applied.`
   disposeWallpaperEnginePreviews()
   skinWallpaperEngineItems.innerHTML = filtered.map(project => {
-    const kindLabel = project.kind === 'video' ? '视频' : '图片'
-    const sourceLabel = project.source === 'workshop' ? '创意工坊' : '本地项目'
+    const kindLabel = project.kind === 'video' ? 'Video' : 'Image'
+    const sourceLabel = project.source === 'workshop' ? 'Workshop' : 'Local project'
     const previewUrl = wallpaperEngineProjectPreviewUrl(project)
     const preview = previewUrl
       ? project.kind === 'video'
-        ? `<video data-wallpaper-engine-preview data-preview-src="${escapeHtml(previewUrl)}" preload="none" muted loop playsinline aria-hidden="true"></video><span class="skin-wallpaper-preview-kind" aria-hidden="true">悬停预览视频</span>`
+        ? `<video data-wallpaper-engine-preview data-preview-src="${escapeHtml(previewUrl)}" preload="none" muted loop playsinline aria-hidden="true"></video><span class="skin-wallpaper-preview-kind" aria-hidden="true">Hover to preview video</span>`
         : `<img data-wallpaper-engine-preview src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" />`
-      : `<span class="skin-wallpaper-preview-placeholder">${kindLabel}预览不可用</span>`
+      : `<span class="skin-wallpaper-preview-placeholder">${kindLabel}preview unavailable</span>`
     return `
       <article class="skin-wallpaper-item" role="listitem" data-kind="${escapeHtml(project.kind)}" aria-label="${escapeHtml(project.title)}，${kindLabel}，${sourceLabel}">
         <span class="skin-wallpaper-item-preview">${preview}</span>
         <span class="skin-wallpaper-item-body">
           <span class="skin-wallpaper-item-title">${escapeHtml(project.title)}</span>
-          <span class="skin-wallpaper-item-meta">${kindLabel} · ${sourceLabel}${project.current ? ' · 当前显示器正在使用' : ''}</span>
+          <span class="skin-wallpaper-item-meta">${kindLabel} · ${sourceLabel}${project.current ? ' · In use on current display' : ''}</span>
           <span class="skin-wallpaper-item-path" title="${escapeHtml(project.directory)}">${escapeHtml(project.directory)}</span>
-          <button type="button" data-import-project="${escapeHtml(project.directory)}" aria-label="选择并使用 ${escapeHtml(project.title)}">选择并使用</button>
+          <button type="button" data-import-project="${escapeHtml(project.directory)}" aria-label="Select and apply ${escapeHtml(project.title)}">Select and apply</button>
         </span>
       </article>`
   }).join('')
@@ -800,8 +800,8 @@ async function importCurrentWallpaperEngineProject() {
   disposeWallpaperEnginePreviews()
   skinWallpaperEnginePicker.classList.add('hidden')
   skinChooseWallpaperEngineButton.disabled = true
-  skinChooseWallpaperEngineButton.textContent = '正在识别并复制…'
-  wallpaperLibraryMessage('正在读取 Wallpaper Engine 当前选择；只会复制当前的一项壁纸…')
+  skinChooseWallpaperEngineButton.textContent = 'Detecting and copying…'
+  wallpaperLibraryMessage('Reading the current Wallpaper Engine selection. Only the selected wallpaper will be copied…')
   try {
     const result = await api.importCurrentWallpaperEngine()
     if (result?.status === 'imported' && result.appearance) {
@@ -815,17 +815,17 @@ async function importCurrentWallpaperEngineProject() {
     }
     skinWallpaperEnginePicker.classList.remove('hidden')
     renderWallpaperEnginePicker(result?.library, result?.reason)
-    wallpaperLibraryMessage('未找到唯一且受支持的当前壁纸，请在下方选择一个；扫描不会复制任何文件。')
+    wallpaperLibraryMessage('No unique, supported current wallpaper was found. Choose one below; scanning does not copy any files.')
   } catch (error) {
-    wallpaperLibraryMessage(`导入当前壁纸失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Failed to import current wallpaper: ${error.message}`, true)
   } finally {
     skinChooseWallpaperEngineButton.disabled = false
-    skinChooseWallpaperEngineButton.textContent = '导入当前 Wallpaper Engine 壁纸'
+    skinChooseWallpaperEngineButton.textContent = 'Import current Wallpaper Engine wallpaper'
   }
 }
 
 async function activateWallpaperEngineProject(directory) {
-  skinWallpaperEngineStatus.textContent = '正在导入并复制到 Harness 本地目录…'
+  skinWallpaperEngineStatus.textContent = 'Importing and copying to the Harness local folder…'
   skinChooseWallpaperEngineButton.disabled = true
   try {
     await skinPickerHost.apply(async () => {
@@ -834,7 +834,7 @@ async function activateWallpaperEngineProject(directory) {
       renderSkinPicker()
     })
   } catch (error) {
-    skinWallpaperEngineStatus.textContent = `导入失败：${error.message}`
+    skinWallpaperEngineStatus.textContent = `Import failed: ${error.message}`
     skinWallpaperEnginePicker.classList.remove('hidden')
     skinChooseWallpaperEngineButton.disabled = false
   }
@@ -848,9 +848,9 @@ function shellModelMeterAmount(value, unit) {
   const number = Number(value)
   if (!Number.isFinite(number)) return `${escapeHtml(value)}${unit ? ` ${escapeHtml(unit)}` : ''}`
   if (/^[A-Z]{3}$/.test(unit || '')) {
-    try { return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: unit }).format(number) } catch {}
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: unit }).format(number) } catch {}
   }
-  return `${new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 }).format(number)}${unit ? ` ${escapeHtml(unit)}` : ''}`
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 }).format(number)}${unit ? ` ${escapeHtml(unit)}` : ''}`
 }
 
 function shellModelMeterPercent(value) {
@@ -860,29 +860,29 @@ function shellModelMeterPercent(value) {
 function shellModelResetText(seconds) {
   if (!seconds) return ''
   const date = new Date(Number(seconds) * 1000)
-  return Number.isNaN(date.getTime()) ? '' : `重置：${new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)}`
+  return Number.isNaN(date.getTime()) ? '' : `Resets: ${new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date)}`
 }
 
 function shellModelMeterRow(meter) {
   if (meter.kind === 'balance') return `
-    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || '余额')}</span><span>${escapeHtml(meter.currency || '')}</span></div>
+    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || 'Balance')}</span><span>${escapeHtml(meter.currency || '')}</span></div>
     <div class="model-routing-meter-value">${shellModelMeterAmount(meter.total, meter.currency)}</div>
-    <div class="model-routing-meter-detail">赠送 ${shellModelMeterAmount(meter.granted, meter.currency)} · 充值 ${shellModelMeterAmount(meter.toppedUp, meter.currency)}</div></div>`
+    <div class="model-routing-meter-detail">Bonus ${shellModelMeterAmount(meter.granted, meter.currency)} · Topped up ${shellModelMeterAmount(meter.toppedUp, meter.currency)}</div></div>`
   if (meter.kind === 'usage-window') return `
-    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || '套餐用量')}</span><span>剩余 ${shellModelMeterPercent(meter.remainingPercent)}</span></div>
+    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || 'Plan usage')}</span><span>Remaining ${shellModelMeterPercent(meter.remainingPercent)}</span></div>
     <div class="model-routing-meter-bar"><span style="width:${shellModelMeterPercent(meter.usedPercent)}"></span></div>
-    <div class="model-routing-meter-detail">已用 ${shellModelMeterPercent(meter.usedPercent)}${shellModelResetText(meter.resetsAt) ? ` · ${escapeHtml(shellModelResetText(meter.resetsAt))}` : ''}</div></div>`
+    <div class="model-routing-meter-detail">Used ${shellModelMeterPercent(meter.usedPercent)}${shellModelResetText(meter.resetsAt) ? ` · ${escapeHtml(shellModelResetText(meter.resetsAt))}` : ''}</div></div>`
   if (meter.kind === 'spending-budget') return `
-    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || '消费限额')}</span><span>剩余 ${shellModelMeterPercent(meter.remainingPercent)}</span></div>
+    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || 'Spending limit')}</span><span>Remaining ${shellModelMeterPercent(meter.remainingPercent)}</span></div>
     <div class="model-routing-meter-value">${escapeHtml(meter.used)} / ${escapeHtml(meter.limit)}</div>
     <div class="model-routing-meter-detail">${escapeHtml(shellModelResetText(meter.resetsAt))}</div></div>`
   if (meter.kind === 'token-counter') return `
-    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || '用量')}</span></div><div class="model-routing-meter-value">${shellModelMeterAmount(meter.value, meter.unit)}</div></div>`
+    <div class="model-routing-meter-row"><div class="model-routing-meter-row-head"><span>${escapeHtml(meter.label || 'Usage')}</span></div><div class="model-routing-meter-value">${shellModelMeterAmount(meter.value, meter.unit)}</div></div>`
   return ''
 }
 
 function shellModelMeterStateLabel(snapshot) {
-  return ({ ready: snapshot.stale ? '上次结果' : '实时', unsupported: '暂不支持', 'auth-required': '需授权', unavailable: '不可用', error: '刷新失败' })[snapshot.status] || snapshot.status
+  return ({ ready: snapshot.stale ? 'Last result' : 'Live', unsupported: 'Unsupported', 'auth-required': 'Authorization required', unavailable: 'Unavailable', error: 'Refresh failed' })[snapshot.status] || snapshot.status
 }
 
 function shellModelFillSelect(select, rows, selected, placeholder) {
@@ -907,17 +907,17 @@ function renderShellModelMeters() {
   const snapshots = metersState.snapshots || []
   modelRoutingMeters.innerHTML = snapshots.length ? snapshots.map(snapshot => `
     <div class="model-routing-meter-provider">
-      <div class="model-routing-meter-provider-head"><strong>${escapeHtml(snapshot.provider?.name || snapshot.provider?.id || '服务商')}</strong><span class="model-routing-meter-state">${escapeHtml(shellModelMeterStateLabel(snapshot))}</span></div>
+      <div class="model-routing-meter-provider-head"><strong>${escapeHtml(snapshot.provider?.name || snapshot.provider?.id || 'Provider')}</strong><span class="model-routing-meter-state">${escapeHtml(shellModelMeterStateLabel(snapshot))}</span></div>
       ${(snapshot.meters || []).map(shellModelMeterRow).join('')}
       ${snapshot.message ? `<div class="model-routing-meter-message">${escapeHtml(snapshot.message)}</div>` : ''}
       ${snapshot.action ? `<a href="#" class="model-routing-meter-action" data-hd-meter-url="${escapeHtml(snapshot.action.url)}">${escapeHtml(snapshot.action.label)}</a>` : ''}
-    </div>`).join('') : `<div class="model-routing-meter-message">${metersState.error ? `额度读取失败：${escapeHtml(metersState.error)}` : '没有已配置的服务商。'}</div>`
+    </div>`).join('') : `<div class="model-routing-meter-message">${metersState.error ? `Failed to read usage: ${escapeHtml(metersState.error)}` : 'No providers configured.'}</div>`
   modelRoutingMeters.querySelectorAll('[data-hd-meter-url]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault()
     api.openLink(link.dataset.hdMeterUrl || '').catch(() => {})
   }))
   modelRoutingRefreshMeters.disabled = Boolean(metersState.loading)
-  modelRoutingRefreshMeters.textContent = metersState.loading ? '刷新中…' : '刷新额度'
+  modelRoutingRefreshMeters.textContent = metersState.loading ? 'Refreshing…' : 'Refresh usage'
 }
 
 function renderModelRoutingPage() {
@@ -935,28 +935,28 @@ function renderModelRoutingPage() {
       model: (state.subagent?.model || initialMain.model) || ''
     }
   }
-  shellModelFillSelect(modelRoutingMainProvider, providerRows, mainProviderValue, '选择服务商')
-  shellModelFillSelect(modelRoutingMainModel, modelsFor(modelRoutingMainProvider.value).map(value => ({ value, label: value })), mainModelValue, '选择模型')
+  shellModelFillSelect(modelRoutingMainProvider, providerRows, mainProviderValue, 'Select provider')
+  shellModelFillSelect(modelRoutingMainModel, modelsFor(modelRoutingMainProvider.value).map(value => ({ value, label: value })), mainModelValue, 'Select model')
   const inherited = modelRoutingDirty ? modelRoutingSubInherit.getAttribute('aria-pressed') === 'true' : state.subagent?.inheritMain !== false
   const subProviderValue = inherited ? modelRoutingMainProvider.value : modelRoutingSubDraft.provider
   const subModelValue = inherited ? modelRoutingMainModel.value : modelRoutingSubDraft.model
-  shellModelFillSelect(modelRoutingSubProvider, providerRows, subProviderValue, '选择服务商')
-  shellModelFillSelect(modelRoutingSubModel, modelsFor(modelRoutingSubProvider.value).map(value => ({ value, label: value })), subModelValue, '选择模型')
+  shellModelFillSelect(modelRoutingSubProvider, providerRows, subProviderValue, 'Select provider')
+  shellModelFillSelect(modelRoutingSubModel, modelsFor(modelRoutingSubProvider.value).map(value => ({ value, label: value })), subModelValue, 'Select model')
   setShellModelSubagentMode(inherited)
   const subRoute = modelRoutingSubProvider.value && modelRoutingSubModel.value
     ? `${modelRoutingSubProvider.value} / ${modelRoutingSubModel.value}`
-    : inherited ? '等待主模型选择' : '尚未完整指定'
+    : inherited ? 'Waiting for primary model selection' : 'Not fully configured'
   modelRoutingSubSummary.textContent = inherited
-    ? `跟随主模型：当前同步为 ${subRoute}；切换到“单独指定”即可编辑。`
-    : `单独指定：当前为 ${subRoute}；下方服务商和模型可直接编辑。`
+    ? `Following primary model: currently synced to ${subRoute}; switch to “Choose separately” to edit.`
+    : `Separate selection: currently set to ${subRoute}. You can edit the provider and model below.`
   modelRoutingStatus.dataset.error = state.error ? 'true' : 'false'
   modelRoutingStatus.textContent = state.error
-    ? `保存失败：${state.error}`
+    ? `Save failed: ${state.error}`
     : state.saved
-      ? '已保存；主模型和子代理路由从下一次新建会话起生效。'
-      : `当前基于 ${state.basePreset || 'standard'} Agent 预设；配置保存在用户目录，不受官方更新覆盖。`
+      ? 'Saved. Primary-model and subagent routing changes take effect in new sessions.'
+      : `Based on the ${state.basePreset || 'standard'} agent preset. Settings are stored in the user directory and are not overwritten by official updates.`
   modelRoutingSave.disabled = Boolean(state.saving)
-  modelRoutingSave.textContent = state.saving ? '正在保存…' : '保存模型路由'
+  modelRoutingSave.textContent = state.saving ? 'Saving…' : 'Save model routing'
   renderShellModelMeters()
 }
 
@@ -980,14 +980,14 @@ function showUpdateReady(version, kind = 'installer') {
   pendingUpdateKind = kind
   applyShellTheme()
   const component = kind === 'components'
-  updateReadyTitle.textContent = component ? '组件更新已准备好' : '更新已准备好'
-  updateReadyDetail.textContent = `Harness Desktop ${version || '新版本'} 已经下载并通过安全校验。`
+  updateReadyTitle.textContent = component ? 'Component update ready' : 'Update ready'
+  updateReadyDetail.textContent = `Harness Desktop ${version || 'new version'} has been downloaded and passed security checks.`
   updateReadyNote.textContent = component
-    ? '点击应用后，当前程序将关闭；独立助手会原子切换组件并通过健康检查确认或自动回滚。'
-    : '点击安装后，当前程序将关闭，随后打开系统安装流程。'
+    ? 'After you click Apply, the app will close. The helper will atomically switch components, verify health, and roll back automatically if needed.'
+    : 'After you click Install, the app will close and the system installer will open.'
   updateLaunchError.textContent = ''
   updateNowButton.disabled = false
-  updateNowButton.textContent = component ? '重启并应用' : '立即安装'
+  updateNowButton.textContent = component ? 'Restart and apply' : 'Install now'
   updateReadyOverlay.classList.remove('hidden')
   updateReadyOverlay.setAttribute('aria-hidden', 'false')
   updateNowButton.focus()
@@ -1006,7 +1006,7 @@ function normalizedReleaseNotes(value) {
     .map(line => line.trim().replace(/^[-*+]\s+/, '').replace(/^#{1,6}\s+/, ''))
     .filter(line => line && !/^Full Changelog:/i.test(line) && !/^https?:\/\//i.test(line))
     .slice(0, 6)
-  return lines.length ? lines : ['修复已知问题并改善桌面端使用体验。', '完整改动可以在发布页面查看。']
+  return lines.length ? lines : ['Fixes known issues and improves the desktop experience.', 'See the release page for the full change list.']
 }
 
 function closeUpdateNotice() {
@@ -1020,8 +1020,8 @@ function showUpdateNotice(result, { force = false } = {}) {
   if (!force && updateNoticeShownVersion === result.latestVersion) return
   updateNoticeShownVersion = result.latestVersion
   applyShellTheme()
-  updateNoticeTitle.textContent = `Harness Desktop ${result.latestVersion} 可以更新了`
-  updateNoticeSummary.textContent = `当前版本 ${result.currentVersion || '未知'}，这次主要更新：`
+  updateNoticeTitle.textContent = `Harness Desktop ${result.latestVersion} is available`
+  updateNoticeSummary.textContent = `Current version: ${result.currentVersion || 'unknown'}. Main changes:`
   updateNoticeNotes.replaceChildren(...normalizedReleaseNotes(result.notes).map(note => {
     const item = document.createElement('li')
     item.textContent = note
@@ -1030,7 +1030,7 @@ function showUpdateNotice(result, { force = false } = {}) {
   updateNoticeRelease.hidden = !result.url
   updateNoticeRelease.dataset.url = result.url || ''
   updateNoticeInstall.disabled = false
-  updateNoticeInstall.textContent = '立即更新'
+  updateNoticeInstall.textContent = 'Update now'
   updateNoticeOverlay.classList.remove('hidden')
   updateNoticeOverlay.setAttribute('aria-hidden', 'false')
   updateNoticeInstall.focus()
@@ -1069,19 +1069,19 @@ function renderRuntimeState(state) {
     startupFailed = true
   }
   runtimeStatus.classList.remove('ready')
-  runtimeStatusTitle.textContent = state?.status === 'error' ? 'DeepSeek Harness 启动失败' : '正在启动 DeepSeek Harness…'
-  runtimeStatusDetail.textContent = state?.detail || '官方工作台准备中'
+  runtimeStatusTitle.textContent = state?.status === 'error' ? 'DeepSeek Harness failed to start' : 'Starting DeepSeek Harness…'
+  runtimeStatusDetail.textContent = state?.detail || 'Preparing the official workbench'
   retryRuntime.classList.toggle('hidden', state?.status !== 'error')
 }
 
 function formatDeviceTime(value) {
-  if (!value) return '尚未连接'
+  if (!value) return 'Not connected yet'
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '时间未知'
-  return `最近连接 ${date.toLocaleString('zh-CN', { hour12: false })}`
+  if (Number.isNaN(date.getTime())) return 'Time unknown'
+  return `Last connected ${date.toLocaleString('en-US', { hour12: false })}`
 }
 
-// 个人中继（可选）的后端调用集中在这里：若后端最终 API 命名不同，只需改这一处并回报主控协调
+// Optional personal relay backend calls are centralized here. If the final backend API names differ, update this location and report the change to the coordinator.
 const mobileRelayApi = {
   save: url => api.setMobileSyncRelayUrl(String(url || '').trim()),
   clear: () => api.clearMobileSyncRelayUrl()
@@ -1094,11 +1094,11 @@ function renderMobileSync(next = mobileSyncState) {
   mobileSyncState = { ...mobileSyncState, ...(next || {}) }
   const running = mobileSyncState.enabled && mobileSyncState.running
   const remote = mobileSyncState.remote || {}
-  mobileSyncHeadline.textContent = running ? '手机同步已开启' : '手机同步未开启'
+  mobileSyncHeadline.textContent = running ? 'Mobile sync is enabled' : 'Mobile sync is disabled'
   mobileSyncDetail.textContent = running
-    ? mobileSyncState.targetReady ? '电脑工作台已就绪，已配对手机会自动连接。' : '同步服务已开启，正在等待电脑工作台就绪。'
-    : '开启后优先局域网直连，离家时由安全远程通道接管。'
-  mobileSyncToggle.textContent = running ? '关闭手机同步' : '开启手机同步'
+    ? mobileSyncState.targetReady ? 'The desktop workbench is ready. Paired phones will connect automatically.' : 'Sync is enabled and waiting for the desktop workbench to become ready.'
+    : 'When enabled, local-network connections are preferred, with secure remote routes taking over when away.'
+  mobileSyncToggle.textContent = running ? 'Disable mobile sync' : 'Enable mobile sync'
   mobileSyncToggle.classList.toggle('primary', !running)
   mobileSyncEnabledContent.classList.toggle('hidden', !running)
   mobileRemoteToggle.checked = remote.enabled !== false
@@ -1109,30 +1109,30 @@ function renderMobileSync(next = mobileSyncState) {
   const nativeAdapter = (Array.isArray(remote.adapters) ? remote.adapters : []).find(adapter => adapter?.id === 'native-p2p')
   const connectedRemoteText = remote.active === 'native-p2p'
     ? nativeAdapter?.path === 'direct'
-      ? '原生 P2P 直连已连接'
+      ? 'Native P2P direct connection established'
       : nativeAdapter?.path === 'negotiating'
-        ? '个人 WSS/443 备用线路已连接，正在协商原生 P2P'
+        ? 'Personal WSS/443 fallback connected; negotiating native P2P'
         : nativeAdapter?.path === 'relay'
-          ? '个人 WSS/443 加密中继已连接（P2P 等待或回退）'
-          : '原生 P2P / WSS 安全通道已连接'
+          ? 'Personal encrypted WSS/443 relay connected (P2P pending or fallback)'
+          : 'Native P2P / WSS secure route connected'
     : remote.active === 'wss-relay'
-      ? '个人 WSS/443 加密中继已连接'
+      ? 'Personal encrypted WSS/443 relay connected'
       : remote.active === 'easytier'
-        ? 'EasyTier 已连接'
+        ? 'EasyTier connected'
         : remote.active === 'tailscale'
-          ? 'Tailscale 已连接'
-          : '远程通道已连接'
+          ? 'Tailscale connected'
+          : 'Remote route connected'
   const remoteStatusText = remote.enabled === false
-    ? '远程连接已关闭；同一 Wi-Fi 仍可使用'
+    ? 'Remote access is disabled; the same Wi-Fi network is still available'
     : remote.status === 'connected'
       ? connectedRemoteText
       : remote.status === 'connecting'
-        ? '正在选择可用的远程通道…'
+        ? 'Selecting an available remote route…'
         : remote.status === 'reconnecting'
-          ? '当前通道中断，正在自动切换备用线路…'
+          ? 'Current route interrupted; switching to a fallback automatically…'
           : remote.status === 'unavailable'
-            ? '远程组件暂不可用；同一 Wi-Fi 仍可使用'
-            : running ? '等待远程通道启动' : '手机同步开启后可用'
+            ? 'Remote components are temporarily unavailable; the same Wi-Fi network is still available'
+            : running ? 'Waiting for remote route to start' : 'Available after mobile sync is enabled'
   mobileRemoteStatus.textContent = remoteStatusText
   const pairing = mobileSyncState.pairing || {}
   mobileSyncUrl.value = pairing.shareUrl || pairing.appUrl || pairing.url || ''
@@ -1142,13 +1142,13 @@ function renderMobileSync(next = mobileSyncState) {
   else mobileSyncQr.removeAttribute('src')
   if (pairing.expiresAt) {
     const minutes = Math.max(0, Math.ceil((new Date(pairing.expiresAt).getTime() - Date.now()) / 60000))
-    mobileSyncPairExpiry.textContent = `${minutes} 分钟内有效`
+    mobileSyncPairExpiry.textContent = `${minutes} minutes remaining`
   } else mobileSyncPairExpiry.textContent = ''
   const devices = Array.isArray(mobileSyncState.devices) ? mobileSyncState.devices : []
-  mobileSyncDeviceCount.textContent = `${devices.length} 台`
+  mobileSyncDeviceCount.textContent = String(devices.length)
   mobileSyncDeviceList.innerHTML = devices.length
-    ? devices.map(device => `<article class="mobile-sync-device"><div><strong>${escapeHtml(device.name)}</strong><span>${escapeHtml(formatDeviceTime(device.lastSeenAt || device.createdAt))}</span></div><button type="button" data-revoke-mobile-device="${escapeHtml(device.id)}">解除配对</button></article>`).join('')
-    : '<div class="mobile-sync-empty">还没有已配对设备。点击“添加手机”生成一次性二维码。</div>'
+    ? devices.map(device => `<article class="mobile-sync-device"><div><strong>${escapeHtml(device.name)}</strong><span>${escapeHtml(formatDeviceTime(device.lastSeenAt || device.createdAt))}</span></div><button type="button" data-revoke-mobile-device="${escapeHtml(device.id)}">Unpair</button></article>`).join('')
+    : '<div class="mobile-sync-empty">No paired devices yet. Click “Add phone” to generate a one-time QR code.</div>'
   mobileSyncDeviceList.querySelectorAll('[data-revoke-mobile-device]').forEach(button => button.addEventListener('click', async () => {
     try {
       mobileSyncError.textContent = ''
@@ -1160,14 +1160,14 @@ function renderMobileSync(next = mobileSyncState) {
   const readyControls = controlDevices.filter(device => device.ready)
   const enabledControls = controlDevices.filter(device => device.enabled)
   mobileControlSummary.textContent = readyControls.length
-    ? `${readyControls.length} 台手机已就绪；关闭手机开关或点击停止会立即清空命令。`
+    ? `${readyControls.length} phone(s) ready. Turning off mobile sync or clicking Stop immediately clears queued commands.`
     : enabledControls.length
-      ? '手机控制已授权，正在等待无障碍服务或控制通道就绪。'
-      : '等待手机上报授权状态；默认不会执行任何操作。'
+      ? 'Mobile control is authorized and waiting for the accessibility service or control route to become ready.'
+      : 'Waiting for the phone to report authorization state. No actions are performed by default.'
   stopMobileControl.disabled = !enabledControls.length && !controlDevices.some(device => device.queued > 0)
   mobileControlDeviceList.innerHTML = controlDevices.length
-    ? controlDevices.map(device => `<article class="mobile-control-device"><div><b>${escapeHtml(device.name || 'Android 手机')} · ${device.ready ? '已就绪' : device.online ? escapeHtml(device.phase || '未就绪') : '离线'}</b><span>${escapeHtml(device.detail || (device.ready ? '可以接收固定动作' : '请在手机设置中完成授权'))}</span><code>${escapeHtml((device.capabilities || []).join(', ') || '尚未上报 capability')}</code></div>${device.enabled || device.queued ? `<button type="button" data-stop-mobile-control="${escapeHtml(device.id)}">停止</button>` : ''}</article>`).join('')
-    : '<div class="mobile-sync-empty">已配对手机打开新版 APP 后，这里会显示控制授权和能力状态。</div>'
+    ? controlDevices.map(device => `<article class="mobile-control-device"><div><b>${escapeHtml(device.name || 'Android phone')} · ${device.ready ? 'Ready' : device.online ? escapeHtml(device.phase || 'Not ready') : 'Offline'}</b><span>${escapeHtml(device.detail || (device.ready ? 'Ready to receive predefined actions' : 'Complete authorization in phone settings'))}</span><code>${escapeHtml((device.capabilities || []).join(', ') || 'No capabilities reported yet')}</code></div>${device.enabled || device.queued ? `<button type="button" data-stop-mobile-control="${escapeHtml(device.id)}">Stop</button>` : ''}</article>`).join('')
+    : '<div class="mobile-sync-empty">Control authorization and capabilities will appear here after a paired phone opens the latest app.</div>'
   mobileControlDeviceList.querySelectorAll('[data-stop-mobile-control]').forEach(button => button.addEventListener('click', async () => {
     button.disabled = true
     try {
@@ -1196,28 +1196,28 @@ function renderMobileRelayCard(remote = mobileSyncState.remote || {}) {
   if (document.activeElement !== mobileRelayUrlInput) mobileRelayUrlInput.value = savedUrl
   mobileRelayClear.disabled = !savedUrl && relay.source !== 'invalid'
   if (relay.source === 'invalid' && !relayTesting && !mobileRelayMessage.textContent) {
-    mobileRelayMessage.textContent = '个人中继配置无法读取，请清除恢复默认或重新保存地址。'
+    mobileRelayMessage.textContent = 'Unable to read personal relay settings. Clear to restore defaults or save the address again.'
   } else if (relay.requiresDeviceUpdate && !relayTesting && !mobileRelayMessage.textContent) {
-    mobileRelayMessage.textContent = '中继地址已变更：请重新生成二维码，并在已配对手机重新扫码更新远程线路。'
+    mobileRelayMessage.textContent = 'Relay address changed. Regenerate the QR code and scan it again on paired phones to update the remote route.'
   }
-  if (relayTesting) mobileRelayStatus.textContent = '检测中…'
-  else if (relay.source === 'invalid') mobileRelayStatus.textContent = '配置异常 · 可清除或重新保存'
-  else if (!savedUrl) mobileRelayStatus.textContent = '未配置'
-  else if (adapter?.status === 'connected') mobileRelayStatus.textContent = '已保存 · WSS/443 中继已连接'
-  else if (adapter?.status === 'connecting') mobileRelayStatus.textContent = '已保存 · 正在连接中继…'
-  else if (adapter?.status === 'disconnected' || adapter?.error) mobileRelayStatus.textContent = '已保存 · 中继连接异常'
-  else mobileRelayStatus.textContent = '已保存'
+  if (relayTesting) mobileRelayStatus.textContent = 'Checking…'
+  else if (relay.source === 'invalid') mobileRelayStatus.textContent = 'Configuration error · clear or save again'
+  else if (!savedUrl) mobileRelayStatus.textContent = 'Not configured'
+  else if (adapter?.status === 'connected') mobileRelayStatus.textContent = 'Saved · WSS/443 relay connected'
+  else if (adapter?.status === 'connecting') mobileRelayStatus.textContent = 'Saved · connecting to relay…'
+  else if (adapter?.status === 'disconnected' || adapter?.error) mobileRelayStatus.textContent = 'Saved · relay connection error'
+  else mobileRelayStatus.textContent = 'Saved'
 }
 
 async function generateMobilePairing() {
   refreshMobilePairing.disabled = true
   mobileSyncError.textContent = ''
-  mobileSyncQrPlaceholder.textContent = '正在生成二维码…'
+  mobileSyncQrPlaceholder.textContent = 'Generating QR code…'
   mobileSyncQr.removeAttribute('src')
   try { renderMobileSync(await api.beginMobilePairing()) }
   catch (error) {
     mobileSyncQrPlaceholder.classList.remove('hidden')
-    mobileSyncQrPlaceholder.textContent = '暂时无法生成二维码'
+    mobileSyncQrPlaceholder.textContent = 'Unable to generate QR code right now'
     mobileSyncError.textContent = error.message
   } finally { refreshMobilePairing.disabled = false }
 }
@@ -1250,9 +1250,9 @@ function updateTerminalControls() {
   terminalInterruptButton.disabled = !running
   terminalStopButton.disabled = !running
   const selected = terminalSession || terminalSelectedShell()
-  terminalShellBadge.textContent = selected?.shellLabel || selected?.label || (terminalCapabilities.pty ? '未启动' : 'PTY 不可用')
+  terminalShellBadge.textContent = selected?.shellLabel || selected?.label || (terminalCapabilities.pty ? 'Not started' : 'PTY unavailable')
   terminalWorkspace.textContent = terminalSession?.cwd || terminalPreferences.workspace || ''
-  terminalWorkspace.title = terminalSession?.cwd || terminalPreferences.workspace || '当前 Harness 工作区'
+  terminalWorkspace.title = terminalSession?.cwd || terminalPreferences.workspace || 'Current Harness workspace'
 }
 
 function showTerminalStatus(message, isError = false) {
@@ -1266,8 +1266,8 @@ function ensureTerminalEmulator() {
   const FitAddonCtor = window.FitAddon?.FitAddon
   if (typeof TerminalCtor !== 'function' || typeof FitAddonCtor !== 'function') {
     terminalEmpty.classList.remove('hidden')
-    terminalEmpty.textContent = '终端显示组件未加载，请重启 Harness Desktop。'
-    showTerminalStatus('xterm.js 组件未加载', true)
+    terminalEmpty.textContent = 'Terminal display component failed to load. Restart Harness Desktop.'
+    showTerminalStatus('xterm.js component failed to load', true)
     terminalStartButton.disabled = true
     return false
   }
@@ -1293,7 +1293,7 @@ function ensureTerminalEmulator() {
     api.writeTerminal(terminalSession.id, data).catch(error => {
       if (terminalWriteErrorShown) return
       terminalWriteErrorShown = true
-      showTerminalStatus(`终端输入失败：${error.message}`, true)
+      showTerminalStatus(`Terminal input failed: ${error.message}`, true)
     })
   })
   terminalEmulator.onResize(({ cols, rows }) => {
@@ -1338,13 +1338,13 @@ function applyTerminalEvent(event, allowBuffer = true) {
   }
   if (event.stream === 'stdout' || event.stream === 'stderr' || event.stream === 'error') {
     terminalEmulator?.write(String(event.text ?? ''))
-    if (event.stream === 'error') showTerminalStatus(String(event.text || '终端进程错误'), true)
+    if (event.stream === 'error') showTerminalStatus(String(event.text || 'Terminal process error'), true)
     return
   }
   if (event.stream === 'exit') {
     terminalEmulator?.write(String(event.text ?? ''))
     terminalSession = { ...terminalSession, running: false }
-    showTerminalStatus(`终端已退出（code=${event.code ?? '-'}）`)
+    showTerminalStatus(`Terminal exited（code=${event.code ?? '-'}）`)
     updateTerminalControls()
   }
 }
@@ -1362,21 +1362,21 @@ async function startIntegratedTerminal() {
     terminalEmulator.reset()
     terminalEmpty.classList.add('hidden')
     fitIntegratedTerminal()
-    showTerminalStatus('正在启动终端…')
+    showTerminalStatus('Starting terminal…')
     const result = await api.startTerminal({
       shellId: terminalPreferences.shellId || undefined,
       cols: terminalEmulator.cols,
       rows: terminalEmulator.rows
     })
     terminalSession = { ...result, running: true }
-    showTerminalStatus(`${result.shellLabel} 已在当前工作区启动`)
+    showTerminalStatus(`${result.shellLabel} started in the current workspace`)
     updateTerminalControls()
     for (const event of terminalEventBacklog.splice(0)) applyTerminalEvent(event, false)
     requestAnimationFrame(() => terminalEmulator.focus())
   } catch (error) {
     terminalEmpty.classList.remove('hidden')
-    terminalEmpty.textContent = `终端启动失败：${error.message}`
-    showTerminalStatus(`终端启动失败：${error.message}`, true)
+    terminalEmpty.textContent = `Failed to start terminal: ${error.message}`
+    showTerminalStatus(`Failed to start terminal: ${error.message}`, true)
   } finally {
     terminalStarting = false
     updateTerminalControls()
@@ -1390,16 +1390,16 @@ async function stopIntegratedTerminal() {
     await api.stopTerminal(current.id)
     if (terminalSession?.id === current.id) terminalSession = { ...current, running: false }
     terminalEmulator?.writeln('\r\n[terminal stopped]')
-    showTerminalStatus('终端已停止')
+    showTerminalStatus('Terminal stopped')
   } catch (error) {
-    showTerminalStatus(`停止失败：${error.message}`, true)
+    showTerminalStatus(`Failed to stop: ${error.message}`, true)
   }
   updateTerminalControls()
 }
 
 function interruptIntegratedTerminal() {
   if (!terminalSession?.running) return
-  api.writeTerminal(terminalSession.id, '\x03').catch(error => showTerminalStatus(`中断失败：${error.message}`, true))
+  api.writeTerminal(terminalSession.id, '\x03').catch(error => showTerminalStatus(`Interrupt failed: ${error.message}`, true))
   terminalEmulator?.focus()
 }
 
@@ -1416,12 +1416,12 @@ async function hydrateIntegratedTerminal() {
     if (active) terminalSession = active
     const selected = terminalSelectedShell()
     showTerminalStatus(terminalCapabilities.pty
-      ? `${selected?.label || '默认 Shell'} 已就绪`
-      : 'PTY 后端不可用，请修复桌面组件', terminalCapabilities.pty !== true)
+      ? `${selected?.label || 'Default shell'} Ready`
+      : 'PTY backend is unavailable. Repair the desktop components.', terminalCapabilities.pty !== true)
     updateTerminalControls()
     await publishTerminalSettingsState()
   } catch (error) {
-    showTerminalStatus(`终端能力检查失败：${error.message}`, true)
+    showTerminalStatus(`Terminal capability check failed: ${error.message}`, true)
     terminalStartButton.disabled = true
   }
 }
@@ -1596,13 +1596,13 @@ function officialSettingsBootstrap() {
     return element
   }
 
-  const updateKindLabel = kind => ({ desktop: '桌面版', component: '组件', harness: '组件', pr: 'PR 预览', preview: 'PR 预览', 'pr-preview': 'PR 预览' })[kind] || '更新'
-  const updateSourceLabel = source => source === 'github' ? 'GitHub 后备' : source === 'cnb' ? 'CNB 优先' : String(source || '官方来源')
+  const updateKindLabel = kind => ({ desktop: 'Desktop', component: 'Component', harness: 'Component', pr: 'PR preview', preview: 'PR preview', 'pr-preview': 'PR preview' })[kind] || 'Update'
+  const updateSourceLabel = source => source === 'github' ? 'GitHub fallback' : source === 'cnb' ? 'CNB preferred' : String(source || 'Official source')
   const updateStatusLabel = status => ({
-    available: '可更新', ready: '已准备，等待应用', active: '当前使用中', expired: '已过期',
-    disabled: '已停用', 'up-to-date': '已是最新', error: '检查失败', installing: '正在更新',
-    current: '已是最新', installed: '已安装', completed: '已完成', invalid: '已失效', unavailable: '不可用'
-  })[status] || '状态未知'
+    available: 'Update available', ready: 'Ready to apply', active: 'Active', expired: 'Expired',
+    disabled: 'Disabled', 'up-to-date': 'Up to date', error: 'Check failed', installing: 'Updating',
+    current: 'Up to date', installed: 'Installed', completed: 'Completed', invalid: 'Invalid', unavailable: 'Unavailable'
+  })[status] || 'Unknown status'
   const terminalUpdateStatuses = new Set(['current', 'installed', 'completed', 'expired', 'invalid', 'unavailable', 'disabled', 'up-to-date', 'active'])
   const shouldDisplayUpdateItem = item => item && !(['desktop', 'component', 'harness'].includes(item.kind) && ['up-to-date', 'disabled'].includes(item.status))
 
@@ -1632,7 +1632,7 @@ function officialSettingsBootstrap() {
   }
 
   const previewProgressPhases = new Set(['prepare', 'download', 'verify', 'commit', 'ready', 'apply', 'restart', 'error'])
-  const previewProgressSteps = ['下载', '校验', '安装', '重启']
+  const previewProgressSteps = ['Download', 'Verify', 'Install', 'Restart']
 
   const normalizePreviewProgress = value => {
     if (!value || typeof value !== 'object') return null
@@ -1661,15 +1661,15 @@ function officialSettingsBootstrap() {
 
   const previewProgressMessage = progress => {
     if (!progress) return ''
-    if (progress.phase === 'error') return progress.message || '预览更新失败，可以重试。'
-    if (progress.phase === 'prepare') return '正在验证预览清单与签名…'
-    if (progress.phase === 'download') return `正在下载${progress.component ? ` ${progress.component}` : '预览组件'}…`
-    if (progress.phase === 'verify') return `正在校验${progress.component ? ` ${progress.component}` : '下载内容'}…`
-    if (progress.phase === 'commit') return `正在安装${progress.component ? ` ${progress.component}` : '预览组件'}…`
-    if (progress.phase === 'ready') return '下载、校验与安装已完成，正在准备切换版本…'
-    if (progress.phase === 'apply') return '正在原子切换预览组件…'
-    if (progress.phase === 'restart') return '正在重启并执行健康检查；失败会自动回滚…'
-    return '正在处理预览更新…'
+    if (progress.phase === 'error') return progress.message || 'Preview update failed. You can retry.'
+    if (progress.phase === 'prepare') return 'Verifying preview manifest and signature…'
+    if (progress.phase === 'download') return `Downloading${progress.component ? ` ${progress.component}` : ' preview component'}…`
+    if (progress.phase === 'verify') return `Verifying${progress.component ? ` ${progress.component}` : ' downloaded content'}…`
+    if (progress.phase === 'commit') return `Installing${progress.component ? ` ${progress.component}` : ' preview component'}…`
+    if (progress.phase === 'ready') return 'Download, verification, and installation are complete. Preparing to switch versions…'
+    if (progress.phase === 'apply') return 'Atomically switching preview components…'
+    if (progress.phase === 'restart') return 'Restarting and running health checks. The update will roll back automatically if this fails…'
+    return 'Processing preview update…'
   }
 
   const previewProgressForItem = (item, progress) => {
@@ -1687,7 +1687,7 @@ function officialSettingsBootstrap() {
       card.removeAttribute('aria-busy')
       if (action) {
         action.disabled = false
-        setText(action, action.dataset.defaultLabel || '立即更新')
+        setText(action, action.dataset.defaultLabel || 'Update now')
       }
       return false
     }
@@ -1699,7 +1699,7 @@ function officialSettingsBootstrap() {
     const percent = determinate ? Math.max(0, Math.min(100, Math.round(progress.received / progress.total * 100))) : null
     const message = previewProgressMessage(progress)
     const componentPosition = progress.totalComponents > 0
-      ? `组件 ${Math.min(progress.totalComponents, progress.index + 1)}/${progress.totalComponents}`
+      ? `Component ${Math.min(progress.totalComponents, progress.index + 1)}/${progress.totalComponents}`
       : ''
     const bytePosition = determinate ? `${formatUpdateBytes(progress.received)} / ${formatUpdateBytes(progress.total)}` : ''
 
@@ -1719,7 +1719,7 @@ function officialSettingsBootstrap() {
     head.append(createTextNode('strong', '', message), createTextNode('span', '', percent === null ? componentPosition : `${percent}%`))
     const steps = document.createElement('ol')
     steps.className = 'hd-update-progress-steps'
-    steps.setAttribute('aria-label', '预览更新阶段')
+    steps.setAttribute('aria-label', 'Preview update stage')
     steps.append(...previewProgressSteps.map((label, index) => {
       const step = createTextNode('li', '', label)
       step.dataset.state = index < stepIndex ? 'complete' : index === stepIndex ? (progress.phase === 'error' ? 'error' : 'current') : 'pending'
@@ -1729,12 +1729,12 @@ function officialSettingsBootstrap() {
     meter.max = 100
     if (percent !== null) meter.value = percent
     meter.setAttribute('aria-label', message)
-    const detail = createTextNode('p', 'hd-update-progress-detail', [componentPosition, bytePosition].filter(Boolean).join(' · ') || (busy ? '请保持应用开启，完成后会自动重启。' : '可检查网络后重试；已下载的无效内容不会被应用。'))
+    const detail = createTextNode('p', 'hd-update-progress-detail', [componentPosition, bytePosition].filter(Boolean).join(' · ') || (busy ? 'Keep the app open. It will restart automatically when finished.' : 'Check your network and retry. Invalid downloaded content will not be applied.'))
     region.replaceChildren(head, steps, meter, detail)
     card.setAttribute('aria-busy', String(busy))
     if (action) {
       action.disabled = busy
-      setText(action, progress.phase === 'error' ? '重试更新' : '更新进行中…')
+      setText(action, progress.phase === 'error' ? 'Retry update' : 'Update in progress…')
     }
     return busy
   }
@@ -1774,29 +1774,29 @@ function officialSettingsBootstrap() {
   }
 
   const installProgressLabels = item => item.kind === 'desktop'
-    ? ['校验', '下载', '准备', '安装']
-    : ['下载', '校验', '安装', '重启']
+    ? ['Verify', 'Download', 'Prepare', 'Install']
+    : ['Download', 'Verify', 'Install', 'Restart']
 
   const installProgressMessage = (item, progress) => {
     if (!progress) return ''
-    if (progress.phase === 'error') return progress.message || '更新失败，可以重试。'
-    if (progress.phase === 'current') return '当前桌面版已经是最新版本。'
+    if (progress.phase === 'error') return progress.message || 'Update failed. You can retry.'
+    if (progress.phase === 'current') return 'The desktop app is already up to date.'
     if (item.kind === 'desktop') {
-      if (['prepare', 'checksum'].includes(progress.phase)) return '正在获取并验证桌面安装包校验信息…'
-      if (progress.phase === 'download') return '正在下载桌面安装包…'
-      if (['verify', 'commit'].includes(progress.phase)) return '正在校验并准备桌面安装包…'
-      if (progress.phase === 'ready') return '安装包已下载并校验，等待确认安装。'
-      if (['apply', 'launch'].includes(progress.phase)) return '正在打开经过校验的桌面安装程序…'
-      if (progress.phase === 'restart') return '正在重启并完成桌面更新…'
+      if (['prepare', 'checksum'].includes(progress.phase)) return 'Retrieving and verifying desktop installer checksums…'
+      if (progress.phase === 'download') return 'Downloading desktop installer…'
+      if (['verify', 'commit'].includes(progress.phase)) return 'Verifying and preparing desktop installer…'
+      if (progress.phase === 'ready') return 'Installer downloaded and verified. Waiting for installation confirmation.'
+      if (['apply', 'launch'].includes(progress.phase)) return 'Opening the verified desktop installer…'
+      if (progress.phase === 'restart') return 'Restarting to complete the desktop update…'
     }
-    if (progress.phase === 'prepare') return '正在验证组件更新清单与签名…'
-    if (progress.phase === 'download') return `正在下载${progress.component ? ` ${progress.component}` : '运行组件'}…`
-    if (progress.phase === 'verify') return `正在校验${progress.component ? ` ${progress.component}` : '下载内容'}…`
-    if (progress.phase === 'commit') return `正在安装${progress.component ? ` ${progress.component}` : '运行组件'}…`
-    if (progress.phase === 'ready') return '组件已下载、校验并暂存，等待确认应用。'
-    if (progress.phase === 'apply') return '正在原子切换运行组件…'
-    if (['launch', 'restart'].includes(progress.phase)) return '正在重启并执行组件健康检查…'
-    return '正在处理更新…'
+    if (progress.phase === 'prepare') return 'Verifying component update manifest and signature…'
+    if (progress.phase === 'download') return `Downloading${progress.component ? ` ${progress.component}` : ' runtime component'}…`
+    if (progress.phase === 'verify') return `Verifying${progress.component ? ` ${progress.component}` : ' downloaded content'}…`
+    if (progress.phase === 'commit') return `Installing${progress.component ? ` ${progress.component}` : ' runtime component'}…`
+    if (progress.phase === 'ready') return 'Components downloaded, verified, and staged. Waiting for confirmation to apply.'
+    if (progress.phase === 'apply') return 'Atomically switching runtime components…'
+    if (['launch', 'restart'].includes(progress.phase)) return 'Restarting and running component health checks…'
+    return 'Processing update…'
   }
 
   const paintInstallProgress = (card, item, progress) => {
@@ -1807,7 +1807,7 @@ function officialSettingsBootstrap() {
       card.removeAttribute('aria-busy')
       if (action) {
         action.disabled = false
-        setText(action, action.dataset.defaultLabel || '立即更新')
+        setText(action, action.dataset.defaultLabel || 'Update now')
       }
       return false
     }
@@ -1822,7 +1822,7 @@ function officialSettingsBootstrap() {
     const percent = determinate ? Math.max(0, Math.min(100, Math.round(progress.received / progress.total * 100))) : null
     const message = installProgressMessage(item, progress)
     const componentPosition = progress.totalComponents > 0
-      ? `组件 ${Math.min(progress.totalComponents, progress.index + 1)}/${progress.totalComponents}`
+      ? `Component ${Math.min(progress.totalComponents, progress.index + 1)}/${progress.totalComponents}`
       : ''
     const bytePosition = determinate ? `${formatUpdateBytes(progress.received)} / ${formatUpdateBytes(progress.total)}` : ''
 
@@ -1842,7 +1842,7 @@ function officialSettingsBootstrap() {
     head.append(createTextNode('strong', '', message), createTextNode('span', '', percent === null ? componentPosition : `${percent}%`))
     const steps = document.createElement('ol')
     steps.className = 'hd-update-progress-steps'
-    steps.setAttribute('aria-label', `${updateKindLabel(item.kind)}更新阶段`)
+    steps.setAttribute('aria-label', `${updateKindLabel(item.kind)} update stage`)
     steps.append(...installProgressLabels(item).map((label, index) => {
       const step = createTextNode('li', '', label)
       step.dataset.state = index < stepIndex ? 'complete' : index === stepIndex ? (progress.phase === 'error' ? 'error' : 'current') : 'pending'
@@ -1853,16 +1853,16 @@ function officialSettingsBootstrap() {
     if (percent !== null) meter.value = percent
     meter.setAttribute('aria-label', message)
     const fallbackDetail = progress.phase === 'error'
-      ? '可检查网络后重试；未通过校验的内容不会被安装。'
+      ? 'Check your network and retry. Content that fails verification will not be installed.'
       : progress.phase === 'ready'
-        ? '更新内容已完成完整性校验，只有确认后才会应用。'
-        : '请保持应用开启；下载完成后仍需你确认安装。'
+        ? 'The update has passed integrity checks and will be applied only after confirmation.'
+        : 'Keep the app open. You will still need to confirm installation after the download completes.'
     const detail = createTextNode('p', 'hd-update-progress-detail', [componentPosition, bytePosition].filter(Boolean).join(' · ') || fallbackDetail)
     region.replaceChildren(head, steps, meter, detail)
     card.setAttribute('aria-busy', String(busy))
     if (action) {
       action.disabled = busy
-      setText(action, progress.phase === 'error' ? '重试更新' : busy ? '更新进行中…' : action.dataset.defaultLabel || '确认应用')
+      setText(action, progress.phase === 'error' ? 'Retry update' : busy ? 'Update in progress…' : action.dataset.defaultLabel || 'Confirm and apply')
     }
     return busy
   }
@@ -1893,7 +1893,7 @@ function officialSettingsBootstrap() {
     badges.className = 'hd-update-item-badges'
     badges.append(createTextNode('span', 'hd-update-badge', updateKindLabel(item.kind)))
     badges.append(createTextNode('span', 'hd-update-badge', updateSourceLabel(item.source)))
-    const signed = createTextNode('span', 'hd-update-badge', item.signed ? '已签名' : '签名未确认')
+    const signed = createTextNode('span', 'hd-update-badge', item.signed ? 'Signed' : 'Signature not confirmed')
     signed.dataset.signed = String(item.signed)
     badges.append(signed)
     head.append(title, badges)
@@ -1902,7 +1902,7 @@ function officialSettingsBootstrap() {
     if (item.details.length) {
       const detailBlock = document.createElement('div')
       detailBlock.className = 'hd-update-detail-block'
-      detailBlock.append(createTextNode('p', 'hd-update-summary', item.summary || '本次更新内容：'))
+      detailBlock.append(createTextNode('p', 'hd-update-summary', item.summary || 'Changes in this update:'))
       const detailList = document.createElement('ul')
       detailList.className = 'hd-update-detail-list'
       detailList.append(...item.details.map(detail => createTextNode('li', '', detail)))
@@ -1913,23 +1913,23 @@ function officialSettingsBootstrap() {
     }
     const meta = document.createElement('div')
     meta.className = 'hd-update-meta'
-    meta.append(createTextNode('span', '', `状态：${updateStatusLabel(item.status)}`))
-    if (item.expiresAt) meta.append(createTextNode('span', '', `有效期至：${new Date(item.expiresAt).toLocaleString()}`))
+    meta.append(createTextNode('span', '', `Status: ${updateStatusLabel(item.status)}`))
+    if (item.expiresAt) meta.append(createTextNode('span', '', `Expires: ${new Date(item.expiresAt).toLocaleString('en-US')}`))
     card.append(meta)
 
     const action = item.status === 'ready' ? 'apply' : item.status === 'available' ? 'install' : null
     if (action && item.actionable && item.signed && item.id) {
       const actions = document.createElement('div')
       actions.className = 'hd-update-item-actions'
-      const apply = createTextNode('button', 'hd-update-apply', action === 'apply' ? '确认应用' : '立即更新')
+      const apply = createTextNode('button', 'hd-update-apply', action === 'apply' ? 'Confirm and apply' : 'Update now')
       apply.type = 'button'
       apply.dataset.hdUpdateAction = action
       apply.dataset.defaultLabel = apply.textContent
-      apply.setAttribute('aria-label', `${action === 'apply' ? '应用' : '更新'} ${item.title || item.version || item.id}`)
+      apply.setAttribute('aria-label', `${action === 'apply' ? 'Apply' : 'Update'} ${item.title || item.version || item.id}`)
       apply.addEventListener('click', () => {
         if (apply.disabled) return
         apply.disabled = true
-        setText(apply, '正在启动…')
+        setText(apply, 'Starting…')
         card.setAttribute('aria-busy', 'true')
         let receipt = card.querySelector('[data-hd-install-progress]')
         if (!receipt) {
@@ -1943,17 +1943,17 @@ function officialSettingsBootstrap() {
         }
         const receiptHead = document.createElement('div')
         receiptHead.className = 'hd-update-progress-head'
-        receiptHead.append(createTextNode('strong', '', '已收到点击，正在启动安全更新…'))
+        receiptHead.append(createTextNode('strong', '', 'Click received. Starting secure update…'))
         receipt.replaceChildren(receiptHead)
         request('update-action', { id: item.id, action })
         setTimeout(() => {
-          if (!card.isConnected || apply.textContent !== '正在启动…') return
+          if (!card.isConnected || apply.textContent !== 'Starting…') return
           apply.disabled = false
-          setText(apply, '重试更新')
+          setText(apply, 'Retry update')
           card.setAttribute('aria-busy', 'false')
           receipt.dataset.phase = 'error'
-          receiptHead.replaceChildren(createTextNode('strong', '', '更新请求未收到响应，请重试。'))
-          receipt.replaceChildren(receiptHead, createTextNode('p', 'hd-update-progress-detail', '如果仍无响应，请先点“立即检查”刷新更新状态。'))
+          receiptHead.replaceChildren(createTextNode('strong', '', 'No response was received for the update request. Please retry.'))
+          receipt.replaceChildren(receiptHead, createTextNode('p', 'hd-update-progress-detail', 'If there is still no response, click “Check now” to refresh the update status.'))
         }, 5000)
       })
       actions.append(apply)
@@ -1968,21 +1968,21 @@ function officialSettingsBootstrap() {
     const center = document.querySelector('#harness-desktop-update-center')
     if (!trigger || !center) return
     const pendingCount = Math.max(0, Number.parseInt(state.pendingCount, 10) || 0)
-    const displayVersion = String(state.displayVersion || state.app?.currentVersion || '当前版本')
-    const versionLabel = displayVersion === '当前版本' ? displayVersion : `v${displayVersion.replace(/^v/iu, '')}`
+    const displayVersion = String(state.displayVersion || state.app?.currentVersion || 'Current version')
+    const versionLabel = displayVersion === 'Current version' ? displayVersion : `v${displayVersion.replace(/^v/iu, '')}`
     setText(trigger.querySelector('[data-hd-version]'), versionLabel)
     const count = trigger.querySelector('[data-hd-pending-count]')
     setText(count, `(+${pendingCount})`)
     count.hidden = pendingCount < 1
     trigger.dataset.pending = String(pendingCount > 0)
-    trigger.setAttribute('aria-label', pendingCount > 0 ? `当前有效版本 ${displayVersion}，有 ${pendingCount} 项待更新` : `当前有效版本 ${displayVersion}，暂无待更新`)
+    trigger.setAttribute('aria-label', pendingCount > 0 ? `Current version ${displayVersion}; ${pendingCount} update(s) pending` : `Current version ${displayVersion}; no pending updates`)
 
     const items = Array.isArray(state.items) ? state.items.map(normalizeUpdateItem).filter(shouldDisplayUpdateItem) : []
     const list = center.querySelector('[data-hd-update-items]')
     const itemsSignature = JSON.stringify({ checking: state.checking === true, items })
     if (list.dataset.signature !== itemsSignature) {
       list.dataset.signature = itemsSignature
-      list.replaceChildren(...(items.length ? items.map(buildUpdateItem) : [createTextNode('div', 'hd-update-empty', state.checking ? '正在检查可用更新…' : '当前已是最新')]))
+      list.replaceChildren(...(items.length ? items.map(buildUpdateItem) : [createTextNode('div', 'hd-update-empty', state.checking ? 'Checking for available updates…' : 'Up to date')]))
     }
     const previewProgress = normalizePreviewProgress(state.preview?.progress)
     const installProgress = normalizeInstallProgress(state.installProgress)
@@ -2014,31 +2014,31 @@ function officialSettingsBootstrap() {
     list.setAttribute('aria-busy', String(updateBusy))
     center.querySelector('.hd-update-center-dialog')?.setAttribute('aria-busy', String(updateBusy))
     const summary = state.installError
-      ? `更新失败：${state.installError}`
+      ? `Update failed: ${state.installError}`
       : state.checkError
-        ? `检查失败：${state.checkError}`
+        ? `Check failed：${state.checkError}`
         : displayedPreviewProgress
         ? previewProgressMessage(displayedPreviewProgress)
         : displayedInstallProgress && displayedInstallItem
           ? installProgressMessage(displayedInstallItem, displayedInstallProgress)
           : state.checking
-            ? '正在自动检查桌面版、组件与 PR 候选…'
+            ? 'Automatically checking desktop, component, and PR preview updates…'
             : pendingCount > 0
-              ? `${pendingCount} 项待处理；打开中心不会清除提醒。`
-              : '桌面版、组件与 PR 候选会统一显示在这里。'
+              ? `${pendingCount} item(s) pending. Opening the center does not clear notifications.`
+              : 'Desktop, component, and PR preview updates are shown here.'
     setText(center.querySelector('[data-hd-update-summary]'), summary)
     const check = center.querySelector('[data-hd-check]')
     check.disabled = Boolean(state.checking || state.installing)
-    setText(check, state.checking ? '正在检查…' : '立即检查')
+    setText(check, state.checking ? 'Checking…' : 'Check now')
     const lastCheckedAt = Date.parse(String(state.preferences?.lastCheckedAt || ''))
     const checkMode = center.querySelector('[data-hd-check-mode]')
     setText(checkMode, state.checking
-      ? '正在检查更新…'
+      ? 'Checking for updates…'
       : state.checkError
-        ? '自动检查已开启 · 上次检查失败'
+        ? 'Automatic checks enabled · last check failed'
         : Number.isFinite(lastCheckedAt)
-          ? `自动检查已开启 · 上次 ${new Date(lastCheckedAt).toLocaleString()}`
-          : '自动检查已开启 · 启动后检查')
+          ? `Automatic checks enabled · last checked ${new Date(lastCheckedAt).toLocaleString('en-US')}`
+          : 'Automatic checks enabled · checks after startup')
     const activePreview = items.find(item => ['pr', 'preview', 'pr-preview'].includes(item.kind) && item.status === 'active') || null
     const exitPreview = center.querySelector('[data-hd-exit-preview]')
     exitPreview.hidden = !activePreview
@@ -2057,7 +2057,7 @@ function officialSettingsBootstrap() {
       trigger.setAttribute('aria-expanded', 'false')
       const marker = createTextNode('span', 'hd-version-marker', '#')
       marker.setAttribute('aria-hidden', 'true')
-      const version = createTextNode('span', '', '当前版本')
+      const version = createTextNode('span', '', 'Current version')
       version.dataset.hdVersion = ''
       const count = createTextNode('span', 'hd-update-count', '')
       count.dataset.hdPendingCount = ''
@@ -2073,8 +2073,8 @@ function officialSettingsBootstrap() {
       center.setAttribute('aria-hidden', 'true')
       center.innerHTML = `
         <div class="hd-update-center-dialog" role="dialog" aria-modal="true" aria-labelledby="harnessDesktopUpdateTitle" aria-describedby="harnessDesktopUpdateSummary">
-          <header class="hd-update-center-head"><div><h2 id="harnessDesktopUpdateTitle">更新中心</h2><p id="harnessDesktopUpdateSummary" data-hd-update-summary></p></div><button type="button" data-hd-close aria-label="关闭更新中心">×</button></header>
-          <div class="hd-update-center-toolbar"><button type="button" data-hd-check>立即检查</button><span class="hd-update-check-mode" data-hd-check-mode role="status" aria-live="polite">自动检查已开启 · 启动后检查</span><button type="button" data-hd-exit-preview hidden>退出当前预览</button></div>
+          <header class="hd-update-center-head"><div><h2 id="harnessDesktopUpdateTitle">Update Center</h2><p id="harnessDesktopUpdateSummary" data-hd-update-summary></p></div><button type="button" data-hd-close aria-label="Close Update Center">×</button></header>
+          <div class="hd-update-center-toolbar"><button type="button" data-hd-check>Check now</button><span class="hd-update-check-mode" data-hd-check-mode role="status" aria-live="polite">Automatic checks enabled · checks after startup</span><button type="button" data-hd-exit-preview hidden>Exit current preview</button></div>
           <div class="hd-update-items" data-hd-update-items aria-live="polite"></div>
         </div>`
       document.body.append(center)
@@ -2107,23 +2107,23 @@ function officialSettingsBootstrap() {
     const github = state.github || {}
     const ssh = state.sshAgent || {}
     const preparation = state.preparation || {}
-    const gitSource = git.source === 'bundled' ? '内置 MinGit' : git.source === 'system' ? '系统 Git' : '不可用'
+    const gitSource = git.source === 'bundled' ? 'Bundled MinGit' : git.source === 'system' ? 'System Git' : 'Unavailable'
     const ready = Boolean(git.available && gcm.available)
     const canPrepare = preparation.canPrepare === true
-    setText(row.querySelector('[data-hd-git-summary]'), state.message || (github.connected ? `GitHub 已连接 · ${gitSource} 可直接使用` : ready ? `${gitSource} 已就绪，可直接在项目中使用` : canPrepare ? '开发环境尚未准备组件，可在此安全安装内置 MinGit' : '未找到可用 Git；Windows 正式包会内置 MinGit'))
-    setText(row.querySelector('[data-hd-git-version]'), git.available ? `${gitSource} ${git.version || ''}`.trim() : (state.preparing ? '正在安装…' : '不可用'))
-    setText(row.querySelector('[data-hd-gcm-status]'), gcm.available ? `Git Credential Manager ${gcm.version || ''} · Windows 安全凭据` : (state.preparing ? '正在安装…' : '不可用'))
-    setText(row.querySelector('[data-hd-ssh-status]'), ssh.available && ssh.clientAvailable ? (ssh.running ? 'Windows OpenSSH + ssh-agent 正在运行' : 'Windows OpenSSH 已就绪，ssh-agent 尚未运行') : 'Windows OpenSSH / ssh-agent 不可用')
+    setText(row.querySelector('[data-hd-git-summary]'), state.message || (github.connected ? `GitHub connected · ${gitSource} is ready to use` : ready ? `${gitSource} is ready to use in projects` : canPrepare ? 'The development environment is missing components. You can safely install bundled MinGit here.' : 'No usable Git installation found. The official Windows package includes MinGit.'))
+    setText(row.querySelector('[data-hd-git-version]'), git.available ? `${gitSource} ${git.version || ''}`.trim() : (state.preparing ? 'Installing…' : 'Unavailable'))
+    setText(row.querySelector('[data-hd-gcm-status]'), gcm.available ? `Git Credential Manager ${gcm.version || ''} · Windows secure credentials` : (state.preparing ? 'Installing…' : 'Unavailable'))
+    setText(row.querySelector('[data-hd-ssh-status]'), ssh.available && ssh.clientAvailable ? (ssh.running ? 'Windows OpenSSH + ssh-agent running' : 'Windows OpenSSH ready; ssh-agent is not running') : 'Windows OpenSSH / ssh-agent unavailable')
     const refresh = row.querySelector('[data-hd-git-refresh]')
     const authenticate = row.querySelector('[data-hd-git-auth]')
     refresh.disabled = Boolean(state.loading || state.authenticating || state.preparing)
     authenticate.disabled = Boolean(state.loading || state.authenticating || state.preparing || (!ready && !canPrepare))
-    setText(refresh, state.loading ? '正在检查…' : '刷新状态')
-    setText(authenticate, state.preparing ? '正在安装…' : state.authenticating ? '等待浏览器授权…' : ready ? (github.connected ? '重新连接 GitHub' : '连接 GitHub') : '安装内置 Git')
+    setText(refresh, state.loading ? 'Checking…' : 'Refresh status')
+    setText(authenticate, state.preparing ? 'Installing…' : state.authenticating ? 'Waiting for browser authorization…' : ready ? (github.connected ? 'Reconnect GitHub' : 'Connect GitHub') : 'Install bundled Git')
     const statusSwitch = row.querySelector('[data-hd-git-status-switch]')
     const connected = github.connected === true
     if (statusSwitch) {
-      const connectionLabel = connected ? 'GitHub 已连接' : 'GitHub 未连接'
+      const connectionLabel = connected ? 'GitHub connected' : 'GitHub not connected'
       statusSwitch.setAttribute('aria-checked', String(connected))
       statusSwitch.setAttribute('aria-label', connectionLabel)
       statusSwitch.title = connectionLabel
@@ -2139,27 +2139,27 @@ function officialSettingsBootstrap() {
     row.id = 'harness-desktop-git-row'
     row.innerHTML = `
       <div class="hd-git-compact">
-        <button class="hd-git-disclosure" type="button" aria-expanded="false" aria-controls="harness-desktop-git-details" aria-label="显示 Git 详情" title="显示 Git 详情" data-hd-git-toggle>
-          <span class="hd-git-copy"><span class="hd-git-title">Git 与仓库连接</span><span class="hd-git-summary" data-hd-git-summary>正在检查 Git 组件…</span></span>
+        <button class="hd-git-disclosure" type="button" aria-expanded="false" aria-controls="harness-desktop-git-details" aria-label="Show Git details" title="Show Git details" data-hd-git-toggle>
+          <span class="hd-git-copy"><span class="hd-git-title">Git & repository connection</span><span class="hd-git-summary" data-hd-git-summary>Checking Git components…</span></span>
           <span class="hd-git-chevron" aria-hidden="true">⌄</span>
         </button>
-        <span class="hd-git-switch" role="switch" aria-checked="false" aria-readonly="true" aria-label="GitHub 未连接" title="GitHub 未连接" data-hd-git-status-switch></span>
+        <span class="hd-git-switch" role="switch" aria-checked="false" aria-readonly="true" aria-label="GitHub not connected" title="GitHub not connected" data-hd-git-status-switch></span>
       </div>
       <div id="harness-desktop-git-details" class="hd-git-details" data-hd-git-details hidden>
         <div class="hd-git-lines">
-          <div class="hd-git-line"><span>Git</span><strong data-hd-git-version>正在检查…</strong></div>
-          <div class="hd-git-line"><span>HTTPS 凭据</span><strong data-hd-gcm-status>正在检查…</strong></div>
-          <div class="hd-git-line"><span>GitHub / CNB SSH</span><strong data-hd-ssh-status>正在检查…</strong></div>
+          <div class="hd-git-line"><span>Git</span><strong data-hd-git-version>Checking…</strong></div>
+          <div class="hd-git-line"><span>HTTPS credentials</span><strong data-hd-gcm-status>Checking…</strong></div>
+          <div class="hd-git-line"><span>GitHub / CNB SSH</span><strong data-hd-ssh-status>Checking…</strong></div>
         </div>
-        <div class="hd-git-note">首次 GitHub 授权会由 GCM 拉起默认浏览器，并通过短期本机回调完成登录；之后由 Windows Credential Manager 复用。授权页与凭据均由 GitHub 和 GCM 处理，Harness 不读取或显示密码、Token、Cookie、验证码或 SSH 私钥。CNB 可使用 Windows ssh-agent。</div>
-        <div class="hd-git-actions"><button type="button" data-hd-git-refresh>刷新状态</button><button type="button" data-hd-git-auth>连接 GitHub</button></div>
+        <div class="hd-git-note">For first-time GitHub authorization, GCM opens your default browser and completes sign-in through a short-lived local callback. Later sign-ins reuse Windows Credential Manager. GitHub and GCM handle the authorization page and credentials; Harness never reads or displays passwords, tokens, cookies, verification codes, or SSH private keys. CNB can use Windows ssh-agent.</div>
+        <div class="hd-git-actions"><button type="button" data-hd-git-refresh>Refresh status</button><button type="button" data-hd-git-auth>Connect GitHub</button></div>
       </div>
     `
     row.querySelector('[data-hd-git-toggle]').addEventListener('click', event => {
       const expanded = event.currentTarget.getAttribute('aria-expanded') !== 'true'
       event.currentTarget.setAttribute('aria-expanded', String(expanded))
-      event.currentTarget.setAttribute('aria-label', expanded ? '收起 Git 详情' : '显示 Git 详情')
-      event.currentTarget.title = expanded ? '收起 Git 详情' : '显示 Git 详情'
+      event.currentTarget.setAttribute('aria-label', expanded ? 'Hide Git details' : 'Show Git details')
+      event.currentTarget.title = expanded ? 'Hide Git details' : 'Show Git details'
       row.querySelector('[data-hd-git-details]').hidden = !expanded
     })
     row.querySelector('[data-hd-git-refresh]').addEventListener('click', () => request('refresh-git-runtime'))
@@ -2185,7 +2185,7 @@ function officialSettingsBootstrap() {
       select.replaceChildren(...shells.map(shell => {
         const option = document.createElement('option')
         option.value = shell.id
-        option.textContent = `${shell.label}${shell.available ? '' : '（不可用）'}`
+        option.textContent = `${shell.label}${shell.available ? '' : ' (unavailable)'}`
         option.disabled = !shell.available
         return option
       }))
@@ -2194,8 +2194,8 @@ function officialSettingsBootstrap() {
     if (select.value !== selectedId) select.value = selectedId
     select.disabled = capabilities.pty !== true || !shells.some(shell => shell.available)
     const status = capabilities.pty !== true
-      ? '集成终端不可用，请重启 Harness Desktop 后重试。'
-      : '选择要在集成终端中打开的 Shell。'
+      ? 'Integrated terminal is unavailable. Restart Harness Desktop and try again.'
+      : 'Choose the shell to open in the integrated terminal.'
     setText(row.querySelector('[data-hd-terminal-status]'), status)
   }
 
@@ -2208,10 +2208,10 @@ function officialSettingsBootstrap() {
     row.id = 'harness-desktop-terminal-row'
     row.innerHTML = `
       <div class="hd-terminal-copy">
-        <div class="hd-terminal-title">集成终端 Shell</div>
-        <div class="hd-terminal-status" data-hd-terminal-status>正在检查本机 Shell…</div>
+        <div class="hd-terminal-title">Integrated terminal shell</div>
+        <div class="hd-terminal-status" data-hd-terminal-status>Checking local shells…</div>
       </div>
-      <select data-hd-terminal-shell aria-label="集成终端 Shell" disabled></select>
+      <select data-hd-terminal-shell aria-label="Integrated terminal shell" disabled></select>
     `
     row.querySelector('[data-hd-terminal-shell]').addEventListener('change', event => {
       event.currentTarget.disabled = true
@@ -2232,12 +2232,12 @@ function officialSettingsBootstrap() {
     const controlReady = controlDevices.filter(device => device.ready).length
     const connected = enabled && (devices > 0 || remote.status === 'connected')
     const detail = !enabled
-      ? devices > 0 ? `${devices} 台设备已配对，手机同步未开启` : '手机同步未开启'
+      ? devices > 0 ? `${devices} device(s) paired; mobile sync is disabled` : 'Mobile sync is disabled'
       : connected
-        ? `${devices || 1} 台设备已连接${controlReady ? ` · ${controlReady} 台控制就绪` : ''}`
-        : '等待手机连接'
+        ? `${devices || 1} device(s) connected${controlReady ? ` · ${controlReady} control-ready` : ''}`
+        : 'Waiting for phone connection'
     entry.dataset.state = connected ? 'connected' : enabled ? 'waiting' : 'off'
-    entry.setAttribute('aria-label', `手机与远程同步，${detail}`)
+    entry.setAttribute('aria-label', `Mobile and remote sync, ${detail}`)
     setText(document.querySelector('#harness-desktop-mobile-sync-tooltip [data-hd-mobile-entry-status]'), detail)
   }
 
@@ -2250,7 +2250,7 @@ function officialSettingsBootstrap() {
     if (typeof document.querySelectorAll !== 'function') return null
     return [...document.querySelectorAll('button')].find(button => {
       const label = [button.getAttribute?.('aria-label'), button.getAttribute?.('title'), button.textContent].filter(Boolean).join(' ').trim()
-      return /^(?:设置|Settings)$/i.test(label)
+      return /^(?:Settings)$/i.test(label)
     }) || null
   }
 
@@ -2339,7 +2339,7 @@ function officialSettingsBootstrap() {
       entry.setAttribute('aria-haspopup', 'dialog')
       entry.setAttribute('aria-controls', 'mobileSyncOverlay')
       entry.setAttribute('aria-describedby', 'harness-desktop-mobile-sync-tooltip')
-      entry.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2.2" stroke="currentColor" stroke-width="1.45"/><path d="M8.2 5.1h3.6M9.2 14.9h1.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg><span class="hd-mobile-entry-label">手机同步</span><span class="hd-mobile-entry-dot" aria-hidden="true"></span>'
+      entry.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2.2" stroke="currentColor" stroke-width="1.45"/><path d="M8.2 5.1h3.6M9.2 14.9h1.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg><span class="hd-mobile-entry-label">Mobile sync</span><span class="hd-mobile-entry-dot" aria-hidden="true"></span>'
       entry.addEventListener('click', activateMobileEntry, true)
       const showTooltip = () => {
         const tooltip = document.querySelector('#harness-desktop-mobile-sync-tooltip')
@@ -2367,7 +2367,7 @@ function officialSettingsBootstrap() {
       tooltip.id = 'harness-desktop-mobile-sync-tooltip'
       tooltip.setAttribute('role', 'tooltip')
       tooltip.hidden = true
-      tooltip.innerHTML = '<strong>手机与远程同步</strong><span data-hd-mobile-entry-status>正在检查连接状态…</span>'
+      tooltip.innerHTML = '<strong>Mobile & remote sync</strong><span data-hd-mobile-entry-status>Checking connection status…</span>'
       document.body.append(tooltip)
     }
     const settingsTrigger = findSettingsTrigger()
@@ -2400,7 +2400,7 @@ function officialSettingsBootstrap() {
     if (!dialog) return
     const settingsNav = dialog.querySelector(':scope > nav')
     const general = settingsNav
-      ? [...settingsNav.querySelectorAll('button')].find(button => /通用设置|General/i.test(button.textContent || ''))
+      ? [...settingsNav.querySelectorAll('button')].find(button => /General/i.test(button.textContent || ''))
       : null
     if (!settingsNav || !general) return
     const content = dialog.querySelector(':scope > nav + div')
@@ -2410,7 +2410,7 @@ function officialSettingsBootstrap() {
     settingsNav.dataset.hdSettingsNav = 'true'
     content.dataset.hdSettingsContent = 'true'
     if (options) options.dataset.hdSettingsOptions = 'true'
-    const configButton = [...dialog.querySelectorAll('button')].find(button => /打开配置文件|Open configuration file/i.test(button.textContent || ''))
+    const configButton = [...dialog.querySelectorAll('button')].find(button => /Open configuration file/i.test(button.textContent || ''))
     if (configButton && !configButton.dataset.hdDesktopOpen) {
       configButton.dataset.hdDesktopOpen = 'true'
       configButton.addEventListener('click', event => {
@@ -2449,7 +2449,7 @@ function officialSettingsBootstrap() {
   const officialSettingsMutationTouchesUi = records => {
     const settingsContextSelector = '[role="dialog"][aria-modal="true"],[data-slot="settings.trigger"],[data-slot="sidebar.settings"]'
     const mountedRootSelector = `${settingsContextSelector},#harness-desktop-mobile-sync-entry,#harness-desktop-mobile-sync-tooltip,#harness-desktop-update-center,#harness-desktop-version-button`
-    const settingsLabel = value => /^(?:设置|Settings)$/i.test(String(value || '').trim())
+    const settingsLabel = value => /^(?:Settings)$/i.test(String(value || '').trim())
     const containsNamedSettingsButton = element => {
       if (!element) return false
       const buttons = element.matches?.('button') ? [element] : []
@@ -2529,7 +2529,7 @@ function officialSubagentEnhancementsBootstrap() {
   }
 
   const hasRunningSignal = row => {
-    if (/运行中|正在|working|running|executing/i.test(row.textContent || '')) return true
+    if (/working|running|executing/i.test(row.textContent || '')) return true
     return [...row.querySelectorAll('*')].some(element => {
       const rect = element.getBoundingClientRect()
       if (rect.width < 2 || rect.width > 18 || rect.height < 2 || rect.height > 18) return false
@@ -2567,7 +2567,7 @@ function officialSubagentEnhancementsBootstrap() {
       if (!row.querySelector(':scope > .hd-subagent-open-detail')) {
         const affordance = document.createElement('span')
         affordance.className = 'hd-subagent-open-detail'
-        affordance.textContent = '打开运行详情 →'
+        affordance.textContent = 'Open run details →'
         row.append(affordance)
       }
       const marker = row.querySelector(':scope > .hd-subagent-running-indicator')
@@ -2578,14 +2578,14 @@ function officialSubagentEnhancementsBootstrap() {
       if (marker) return
       const indicator = document.createElement('span')
       indicator.className = 'hd-subagent-running-indicator'
-      indicator.setAttribute('aria-label', '正在运行')
+      indicator.setAttribute('aria-label', 'Running')
       indicator.innerHTML = '<i></i><i></i><i></i>'
       row.prepend(indicator)
     })
   }
 
   const markDetailPage = () => {
-    const hierarchy = document.querySelector('nav[aria-label="会话层级"]')
+    const hierarchy = document.querySelector('nav[aria-label="Session hierarchy"]')
     if (!hierarchy) return
     const buttons = hierarchy.querySelectorAll('button')
     const existing = hierarchy.parentElement?.querySelector(':scope > .hd-subagent-detail-label')
@@ -2593,21 +2593,21 @@ function officialSubagentEnhancementsBootstrap() {
       existing?.remove()
       return
     }
-    const historyRecord = [...document.querySelectorAll('strong')].some(element => /一次性子代理记录|One-shot subagent record/i.test(element.textContent || ''))
+    const historyRecord = [...document.querySelectorAll('strong')].some(element => /One-shot subagent record|One-shot subagent record/i.test(element.textContent || ''))
     const label = existing || document.createElement('span')
     label.className = `hd-subagent-detail-label${historyRecord ? ' hd-subagent-detail-history' : ''}`
-    label.textContent = historyRecord ? '子代理历史 · 完整记录' : '子代理会话 · 可继续'
+    label.textContent = historyRecord ? 'Subagent history · full record' : 'Subagent session · resumable'
     label.title = historyRecord
-      ? '这里保留一次性子代理的完整执行记录；点击左侧上级会话可返回。'
-      : '这里显示可继续子代理的会话；点击左侧上级会话可返回。'
+      ? 'This view keeps the complete execution record for a one-shot subagent. Click the parent session on the left to return.'
+      : 'This view shows resumable subagent sessions. Click the parent session on the left to return.'
     if (!existing) hierarchy.insertAdjacentElement('afterend', label)
   }
 
   const scan = () => {
     document.querySelectorAll('button').forEach(button => {
-      if (!/\d+\s*个子代理|\d+\s*subagents?/i.test(button.textContent || '')) return
+      if (!/\d+\s*subagents?/i.test(button.textContent || '')) return
       button.dataset.hdSubagentTrigger = 'true'
-      button.title = '查看子代理运行详情'
+      button.title = 'View subagent run details'
       if (button.dataset.hdSubagentBound) return
       button.dataset.hdSubagentBound = 'true'
       button.addEventListener('click', () => [0, 60, 180].forEach(delay => setTimeout(scan, delay)))
@@ -2747,7 +2747,7 @@ async function refreshGitRuntimeStatus() {
     const status = await api.refreshGitRuntimeStatus()
     gitRuntimeState = { ...gitRuntimeState, ...status, loading: false, message: '' }
   } catch (error) {
-    gitRuntimeState = { ...gitRuntimeState, loading: false, message: `Git 状态检查失败：${error.message}` }
+    gitRuntimeState = { ...gitRuntimeState, loading: false, message: `Git status check failed: ${error.message}` }
   }
   await publishGitRuntimeState()
 }
@@ -2989,7 +2989,7 @@ runtimeView.addEventListener('will-navigate', event => {
       updateTerminalControls()
       publishTerminalSettingsState()
     }).catch(error => {
-      showTerminalStatus(`Shell 设置失败：${error.message}`, true)
+      showTerminalStatus(`Shell configuration failed: ${error.message}`, true)
       publishTerminalSettingsState()
     })
   } else if (target.hostname === 'preview-updates-toggle') {
@@ -3023,33 +3023,33 @@ runtimeView.addEventListener('will-navigate', event => {
   } else if (target.hostname === 'refresh-git-runtime') {
     refreshGitRuntimeStatus()
   } else if (target.hostname === 'prepare-git-runtime') {
-    gitRuntimeState = { ...gitRuntimeState, preparing: true, message: '正在下载并校验官方 MinGit 与 Git Credential Manager…' }
+    gitRuntimeState = { ...gitRuntimeState, preparing: true, message: 'Downloading and verifying official MinGit and Git Credential Manager…' }
     publishGitRuntimeState()
     api.prepareGitRuntime().then(status => {
-      gitRuntimeState = { ...gitRuntimeState, ...status, preparing: false, loading: false, message: '内置 Git 已准备完成；重启 Harness Desktop 后任务进程即可直接使用。' }
+      gitRuntimeState = { ...gitRuntimeState, ...status, preparing: false, loading: false, message: 'Bundled Git is ready. Restart Harness Desktop so task processes can use it.' }
       publishGitRuntimeState()
     }).catch(error => {
-      gitRuntimeState = { ...gitRuntimeState, preparing: false, message: `内置 Git 安装失败：${error.message}` }
+      gitRuntimeState = { ...gitRuntimeState, preparing: false, message: `Bundled Git installation failed: ${error.message}` }
       publishGitRuntimeState()
     })
   } else if (target.hostname === 'authenticate-github') {
     if (gitRuntimeState.authenticating) return
-    gitRuntimeState = { ...gitRuntimeState, authenticating: true, message: '正在打开由你亲自操作的 GitHub 登录…' }
+    gitRuntimeState = { ...gitRuntimeState, authenticating: true, message: 'Opening the GitHub sign-in page for you to complete…' }
     publishGitRuntimeState()
     api.openGitAuthentication('github').then(async result => {
       if (result?.connected) {
         const status = await api.refreshGitRuntimeStatus()
-        gitRuntimeState = { ...gitRuntimeState, ...status, authenticating: false, loading: false, message: 'GitHub 授权完成，连接状态已自动刷新。' }
+        gitRuntimeState = { ...gitRuntimeState, ...status, authenticating: false, loading: false, message: 'GitHub authorization completed. Connection status refreshed automatically.' }
       } else {
         gitRuntimeState = {
           ...gitRuntimeState,
           authenticating: false,
-          message: result?.started ? 'GitHub 授权未完成或未写入 Windows 凭据，请重试。' : '未能启动 GitHub 登录，请刷新状态后重试。'
+          message: result?.started ? 'GitHub authorization was not completed or credentials were not saved to Windows Credential Manager. Please retry.' : 'Unable to start GitHub sign-in. Refresh the status and try again.'
         }
       }
       await publishGitRuntimeState()
     }).catch(error => {
-      gitRuntimeState = { ...gitRuntimeState, authenticating: false, message: `GitHub 登录启动失败：${error.message}` }
+      gitRuntimeState = { ...gitRuntimeState, authenticating: false, message: `Failed to start GitHub sign-in: ${error.message}` }
       publishGitRuntimeState()
     })
   } else if (target.hostname === 'computer-use-refresh') {
@@ -3165,7 +3165,7 @@ runtimeView.addEventListener('will-navigate', event => {
 })
 
 retryRuntime.addEventListener('click', () => {
-  renderRuntimeState({ status: 'starting', detail: '正在重新启动官方工作台…' })
+  renderRuntimeState({ status: 'starting', detail: 'Restarting the official workbench…' })
   api.startRuntime({}).then(renderRuntimeState).catch(error => renderRuntimeState({ status: 'error', detail: error.message }))
 })
 
@@ -3221,12 +3221,12 @@ mobileTransportPreference.addEventListener('change', async () => {
 mobileRelaySave.addEventListener('click', async () => {
   const value = mobileRelayUrlInput.value.trim()
   if (!value) {
-    mobileRelayMessage.textContent = '请先输入中继服务器域名、公网 IP 或 wss:// 地址。'
+    mobileRelayMessage.textContent = 'Enter the relay server domain, public IP, or wss:// address first.'
     mobileRelayUrlInput.focus()
     return
   }
   if (!mobileRelayApiAvailable()) {
-    mobileRelayMessage.textContent = '当前版本尚未提供个人中继保存接口，请升级后再试。'
+    mobileRelayMessage.textContent = 'This version does not provide the personal relay save API. Upgrade and try again.'
     return
   }
   const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `wss://${value}`
@@ -3240,16 +3240,16 @@ mobileRelaySave.addEventListener('click', async () => {
     relayTesting = false
     renderMobileSync(next)
     await publishMobileSyncState()
-    mobileRelayMessage.textContent = '已保存。请重新生成二维码，并在已配对手机重新扫码更新远程线路；之后新配对的手机扫码会自动携带该配置。'
+    mobileRelayMessage.textContent = 'Saved. Regenerate the QR code and scan it again on paired phones to update the remote route. Newly paired phones will receive this configuration automatically.'
   } catch (error) {
     relayTesting = false
     renderMobileRelayCard()
-    mobileRelayMessage.textContent = error?.message || '保存或检测失败：请确认地址、443 端口和可信 TLS 证书。'
+    mobileRelayMessage.textContent = error?.message || 'Save or check failed. Verify the address, port 443, and trusted TLS certificate.'
   } finally { mobileRelaySave.disabled = false }
 })
 mobileRelayClear.addEventListener('click', async () => {
   if (!mobileRelayApiAvailable()) {
-    mobileRelayMessage.textContent = '当前版本尚未提供个人中继清除接口，请升级后再试。'
+    mobileRelayMessage.textContent = 'This version does not provide the personal relay clear API. Upgrade and try again.'
     return
   }
   mobileRelayClear.disabled = true
@@ -3258,9 +3258,9 @@ mobileRelayClear.addEventListener('click', async () => {
     const next = await mobileRelayApi.clear()
     renderMobileSync(next)
     await publishMobileSyncState()
-    mobileRelayMessage.textContent = '已清除并恢复默认。请重新生成二维码，并在已配对手机重新扫码更新远程线路；之后新配对的手机扫码不会再携带个人中继。'
+    mobileRelayMessage.textContent = 'Cleared and restored defaults. Regenerate the QR code and scan it again on paired phones to update the remote route. Newly paired phones will no longer receive the personal relay configuration.'
   } catch (error) {
-    mobileRelayMessage.textContent = error?.message || '清除失败，请稍后重试。'
+    mobileRelayMessage.textContent = error?.message || 'Clear failed. Please try again later.'
   } finally { renderMobileRelayCard() }
 })
 stopMobileControl.addEventListener('click', async () => {
@@ -3276,8 +3276,8 @@ stopMobileControl.addEventListener('click', async () => {
 copyMobileSyncUrl.addEventListener('click', async () => {
   if (!mobileSyncUrl.value) return
   await api.copyMobileSyncText(mobileSyncUrl.value)
-  copyMobileSyncUrl.textContent = '已复制'
-  setTimeout(() => { copyMobileSyncUrl.textContent = '复制' }, 1200)
+  copyMobileSyncUrl.textContent = 'Copied'
+  setTimeout(() => { copyMobileSyncUrl.textContent = 'Copy' }, 1200)
 })
 petQuickButton.addEventListener('click', () => {
   if (petPanel.classList.contains('hidden')) openPetPanel()
@@ -3331,14 +3331,14 @@ updateNoticeInstall.addEventListener('click', async () => {
     return
   }
   updateNoticeInstall.disabled = true
-  updateNoticeInstall.textContent = '正在更新…'
+  updateNoticeInstall.textContent = 'Updating…'
   try {
     await api.applyPrPreviewUpdate()
   } catch (error) {
     prPreviewState = { ...prPreviewState, error: error.message }
-    updateNoticeSummary.textContent = `PR 快速预览更新失败：${error.message}`
+    updateNoticeSummary.textContent = `PR preview update failed: ${error.message}`
     updateNoticeInstall.disabled = false
-    updateNoticeInstall.textContent = '重试更新'
+    updateNoticeInstall.textContent = 'Retry update'
     updateNoticeOverlay.classList.remove('hidden')
     updateNoticeOverlay.setAttribute('aria-hidden', 'false')
     await publishUpdateState()
@@ -3349,7 +3349,7 @@ updateNoticeOverlay.addEventListener('click', event => {
 })
 updateNowButton.addEventListener('click', async () => {
   updateNowButton.disabled = true
-  updateNowButton.textContent = '正在退出…'
+  updateNowButton.textContent = 'Closing…'
   updateLaterButton.disabled = true
   updateLaunchError.textContent = ''
   try {
@@ -3357,7 +3357,7 @@ updateNowButton.addEventListener('click', async () => {
     else await api.launchReadyUpdate()
   } catch (error) {
     updateNowButton.disabled = false
-    updateNowButton.textContent = pendingUpdateKind === 'components' ? '重启并应用' : '立即安装'
+    updateNowButton.textContent = pendingUpdateKind === 'components' ? 'Restart and apply' : 'Install now'
     updateLaterButton.disabled = false
     updateLaunchError.textContent = error.message
   }
@@ -3379,18 +3379,18 @@ restoreOfficialThemeButton.addEventListener('click', async () => {
 })
 skinChooseBackgroundButton.addEventListener('click', async () => {
   const before = JSON.stringify(appearanceState.wallpaperLibrary || {})
-  wallpaperLibraryMessage('请选择要复制到 Harness 壁纸库的图片或视频…')
+  wallpaperLibraryMessage('Choose an image or video to copy to the Harness wallpaper library…')
   try {
     await skinPickerHost.apply(async () => {
       appearanceState = await api.chooseThemeBackground()
       await publishAppearanceState()
       renderSkinPicker()
       const imported = JSON.stringify(appearanceState.wallpaperLibrary || {}) !== before
-      if (!imported) wallpaperLibraryMessage('没有导入新壁纸。')
+      if (!imported) wallpaperLibraryMessage('No new wallpaper was imported.')
       return imported
     }, Boolean)
   } catch (error) {
-    wallpaperLibraryMessage(`导入失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Import failed: ${error.message}`, true)
   }
 })
 skinChooseWallpaperEngineButton.addEventListener('click', () => importCurrentWallpaperEngineProject())
@@ -3412,11 +3412,11 @@ skinWallpaperEngineManual.addEventListener('click', async () => {
       await publishAppearanceState()
       renderSkinPicker()
       const imported = JSON.stringify(appearanceState.wallpaperLibrary || {}) !== before
-      if (!imported) wallpaperLibraryMessage('没有导入新壁纸。')
+      if (!imported) wallpaperLibraryMessage('No new wallpaper was imported.')
       return imported
     }, Boolean)
   } catch (error) {
-    wallpaperLibraryMessage(`手动导入失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Manual import failed: ${error.message}`, true)
   }
 })
 skinWallpaperEngineClose.addEventListener('click', () => {
@@ -3425,21 +3425,21 @@ skinWallpaperEngineClose.addEventListener('click', () => {
 })
 skinWallpaperEngineSync.addEventListener('click', async () => {
   skinWallpaperEngineSync.disabled = true
-  skinWallpaperEngineSync.textContent = '正在读取项目源…'
+  skinWallpaperEngineSync.textContent = 'Reading project source…'
   try {
     appearanceState = await api.syncWallpaperEngine()
     await publishAppearanceState()
     renderSkinPicker()
     const sync = appearanceState.wallpaperEngineSync || {}
     wallpaperLibraryMessage(sync.changed
-      ? '已更新受控本地副本并应用最新壁纸。'
+      ? 'The managed local copy was updated and the latest wallpaper was applied.'
       : ['unavailable', 'unreadable', 'source-unavailable'].includes(sync.reason)
-        ? '项目源不可同步；已保存的本地副本仍可正常使用。'
-        : '本地副本已是最新。', ['unavailable', 'unreadable', 'source-unavailable'].includes(sync.reason))
-    skinWallpaperEngineSync.textContent = '同步当前项目源'
+        ? 'The project source cannot be synced. The saved local copy is still available.'
+        : 'The local copy is already up to date.', ['unavailable', 'unreadable', 'source-unavailable'].includes(sync.reason))
+    skinWallpaperEngineSync.textContent = 'Sync current project source'
   } catch (error) {
-    wallpaperLibraryMessage(`同步失败：${error.message}；本地副本不受影响。`, true)
-    skinWallpaperEngineSync.textContent = '同步当前项目源'
+    wallpaperLibraryMessage(`Sync failed: ${error.message}; the local copy is unaffected.`, true)
+    skinWallpaperEngineSync.textContent = 'Sync current project source'
     skinWallpaperEngineSync.disabled = false
   }
 })
@@ -3447,7 +3447,7 @@ skinClearBackgroundButton.addEventListener('click', async () => {
   appearanceState = await api.clearThemeBackground()
   await publishAppearanceState()
   renderSkinPicker()
-  wallpaperLibraryMessage('已停用当前壁纸；壁纸卡仍保留在本地库中。')
+  wallpaperLibraryMessage('The current wallpaper has been disabled. Its card remains in the local library.')
 })
 let wallpaperAppearancePreviewFrame = 0
 function previewWallpaperAppearance(name, value) {
@@ -3471,7 +3471,7 @@ async function persistWallpaperAppearance() {
   appearanceState = await api.saveCustomTheme(readShellCustomTheme())
   await publishAppearanceState()
   renderSkinPicker()
-  wallpaperLibraryMessage('壁纸显示参数已保存。')
+  wallpaperLibraryMessage('Wallpaper display settings saved.')
 }
 
 for (const [name, field] of Object.entries(customThemeRangeFields)) {
@@ -3480,7 +3480,7 @@ for (const [name, field] of Object.entries(customThemeRangeFields)) {
     document.querySelector(field.output).textContent = `${input.value}${field.suffix}`
     previewWallpaperAppearance(name, Number(input.value))
   })
-  input.addEventListener('change', () => persistWallpaperAppearance().catch(error => wallpaperLibraryMessage(`保存显示参数失败：${error.message}`, true)))
+  input.addEventListener('change', () => persistWallpaperAppearance().catch(error => wallpaperLibraryMessage(`Failed to save display settings: ${error.message}`, true)))
 }
 skinApplyCustomButton.addEventListener('click', async () => {
   await skinPickerHost.apply(async () => {
@@ -3510,9 +3510,9 @@ skinResetWallpaperAppearance.addEventListener('click', async () => {
     }
     await publishAppearanceState()
     await persistWallpaperAppearance()
-    wallpaperLibraryMessage('已恢复推荐显示参数并保存；当前壁纸和主题配色保持不变。')
+    wallpaperLibraryMessage('Recommended display settings restored and saved. The current wallpaper and theme colors are unchanged.')
   } catch (error) {
-    wallpaperLibraryMessage(`恢复推荐参数失败：${error.message}`, true)
+    wallpaperLibraryMessage(`Failed to restore recommended settings: ${error.message}`, true)
   } finally {
     skinResetWallpaperAppearance.disabled = false
   }

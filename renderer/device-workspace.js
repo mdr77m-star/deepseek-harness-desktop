@@ -62,7 +62,7 @@
     }
     const desktopAction = (name, payload = {}) => api.desktopDeviceAction({ action: name, payload })
     const androidAction = (name, payload = {}) => {
-      if (!api.desktopAndroidAction) return Promise.reject(new Error('Android 右栏接口不可用，请重启源码实例。'))
+      if (!api.desktopAndroidAction) return Promise.reject(new Error('The Android right-pane API is unavailable. Restart the development instance.'))
       return api.desktopAndroidAction({ action: name, payload })
     }
 
@@ -72,58 +72,58 @@
 
     const heading = el('div', 'right-workspace-device-heading')
     const headingCopy = el('div', '')
-    const title = el('h2', '', '设备')
+    const title = el('h2', '', 'Devices')
     title.id = 'rightWorkspaceDevicesHeading'
-    headingCopy.append(title, el('p', '', '在宿主右侧栏中直接预览和操作本机电脑与 Android 设备。'))
-    const status = el('span', 'right-workspace-device-status', '正在读取状态…')
+    headingCopy.append(title, el('p', '', 'Preview and control this computer and Android devices directly in the host right pane.'))
+    const status = el('span', 'right-workspace-device-status', 'Loading status…')
     status.setAttribute('role', 'status')
     heading.append(headingCopy, status)
 
     const sourceCards = el('div', 'right-workspace-device-sources')
     const computerCard = button('', 'right-workspace-device-source')
-    computerCard.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>本机电脑</strong><small>实时画面与结构化控制</small></span>'
+    computerCard.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>This computer</strong><small>Live view and structured controls</small></span>'
     const androidCard = button('', 'right-workspace-device-source')
-    androidCard.setAttribute('aria-label', '在右侧栏打开 Android 设备')
-    androidCard.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 5h4M11 19h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>Android 设备</strong><small>ADB 真机与已有模拟器</small></span>'
+    androidCard.setAttribute('aria-label', 'Open Android devices in the right pane')
+    androidCard.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 5h4M11 19h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>Android devices</strong><small>Physical ADB devices and existing emulators</small></span>'
     sourceCards.append(computerCard, androidCard)
     const controlsToggle = button('', 'right-workspace-device-controls-toggle', () => setControlsOpen(!controlsOpen))
-    controlsToggle.setAttribute('aria-label', '显示设备控制')
+    controlsToggle.setAttribute('aria-label', 'Show device controls')
     controlsToggle.setAttribute('aria-expanded', 'false')
-    controlsToggle.title = '设备控制'
+    controlsToggle.title = 'Device controls'
     controlsToggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
 
     const computerView = el('div', 'right-workspace-device-source-view')
     computerView.dataset.deviceSourceView = 'computer'
     const toolbar = el('div', 'right-workspace-device-toolbar')
     const targetField = el('label', 'right-workspace-device-field')
-    targetField.append(el('span', '', '画面目标'))
+    targetField.append(el('span', '', 'Capture target'))
     const targetSelect = el('select', 'right-workspace-device-select')
-    targetSelect.setAttribute('aria-label', '选择桌面或窗口')
+    targetSelect.setAttribute('aria-label', 'Select desktop or window')
     targetField.append(targetSelect)
-    const refreshButton = button('刷新', 'right-workspace-device-button', () => refreshDesktop({ force: true }))
-    const controlButton = button('授权并开始', 'right-workspace-device-button primary', () => toggleControl())
+    const refreshButton = button('Refresh', 'right-workspace-device-button', () => refreshDesktop({ force: true }))
+    const controlButton = button('Authorize and start', 'right-workspace-device-button primary', () => toggleControl())
     toolbar.append(targetField, refreshButton, controlButton)
 
     const monitor = el('div', 'right-workspace-monitor')
     const screen = el('div', 'right-workspace-device-screen right-workspace-monitor-screen')
-    const empty = el('div', 'right-workspace-device-empty', '开启 Computer Use 后在这里显示所选桌面或窗口。')
+    const empty = el('div', 'right-workspace-device-empty', 'The selected desktop or window will appear here after Computer Use is enabled.')
     const image = el('img', 'right-workspace-device-frame right-workspace-monitor-frame')
-    image.alt = '当前电脑目标的完整画面'
+    image.alt = 'Full view of the current desktop target'
     image.draggable = false
     image.tabIndex = 0
     image.hidden = true
     screen.append(empty, image)
     monitor.append(screen)
-    const help = el('p', 'right-workspace-device-help', '建议选择要调试的应用或虚拟机窗口，避免捕获 Harness 自身形成递归画面。单击画面执行左键，右键菜单执行右键，滚轮直接传递。')
+    const help = el('p', 'right-workspace-device-help', 'Choose the app or virtual-machine window you want to debug to avoid recursively capturing Harness itself. Click to send a left click, use the context menu for a right click, and scroll to pass wheel input through.')
     const compose = el('div', 'right-workspace-device-compose')
     const inputField = el('label', 'right-workspace-device-field')
-    inputField.append(el('span', '', '向当前目标输入文本'))
+    inputField.append(el('span', '', 'Send text to the current target'))
     const input = el('input', 'right-workspace-device-input')
     input.type = 'text'
     input.maxLength = 500
-    input.placeholder = '输入后发送到当前焦点'
+    input.placeholder = 'Type here and send to the current focus'
     inputField.append(input)
-    const sendButton = button('发送', 'right-workspace-device-button primary', () => sendDesktopText())
+    const sendButton = button('Send', 'right-workspace-device-button primary', () => sendDesktopText())
     compose.append(inputField, sendButton)
     computerView.append(toolbar, monitor, help, compose)
 
@@ -132,18 +132,18 @@
     androidView.hidden = true
     const androidToolbar = el('div', 'right-workspace-device-toolbar')
     const androidTargetField = el('label', 'right-workspace-device-field')
-    androidTargetField.append(el('span', '', 'ADB 设备'))
+    androidTargetField.append(el('span', '', 'ADB device'))
     const androidSelect = el('select', 'right-workspace-device-select')
-    androidSelect.setAttribute('aria-label', '选择 Android 真机或模拟器')
+    androidSelect.setAttribute('aria-label', 'Select an Android device or emulator')
     androidTargetField.append(androidSelect)
-    const androidRefresh = button('刷新', 'right-workspace-device-button', () => manualRefreshAndroid())
+    const androidRefresh = button('Refresh', 'right-workspace-device-button', () => manualRefreshAndroid())
     androidToolbar.append(androidTargetField, androidRefresh)
 
     const androidScreen = el('div', 'right-workspace-android-stage')
     const phoneFrame = el('div', 'right-workspace-phone-frame')
-    const androidEmpty = el('div', 'right-workspace-device-empty right-workspace-phone-empty', '正在查找 ADB 设备…')
+    const androidEmpty = el('div', 'right-workspace-device-empty right-workspace-phone-empty', 'Looking for ADB devices…')
     const androidImage = el('img', 'right-workspace-device-frame right-workspace-android-frame')
-    androidImage.alt = '当前 Android 设备的完整手机画面'
+    androidImage.alt = 'Full view of the current Android device screen'
     androidImage.draggable = false
     androidImage.tabIndex = 0
     androidImage.hidden = true
@@ -153,21 +153,21 @@
     const androidButtons = el('div', 'right-workspace-device-nav')
     const androidControlButton = (label, name) => button(label, 'right-workspace-device-button', () => sendAndroidControl({ kind: 'button', name }))
     androidButtons.append(
-      androidControlButton('返回', 'back'),
-      androidControlButton('主页', 'home'),
-      androidControlButton('最近任务', 'recents'),
-      button('旋转', 'right-workspace-device-button', () => sendAndroidControl({ kind: 'rotate' }))
+      androidControlButton('Back', 'back'),
+      androidControlButton('Home', 'home'),
+      androidControlButton('Recent apps', 'recents'),
+      button('Rotate', 'right-workspace-device-button', () => sendAndroidControl({ kind: 'rotate' }))
     )
-    const androidHelp = el('p', 'right-workspace-device-help', '画面直接显示在当前右侧栏内。单击为轻触，按住拖动为滑动；设备、ADB、Android SDK 与模拟器仍由用户自行安装和管理。')
+    const androidHelp = el('p', 'right-workspace-device-help', 'The device screen appears directly in this right pane. Click to tap and press-drag to swipe. The device, ADB, Android SDK, and emulator are installed and managed by the user.')
     const androidCompose = el('div', 'right-workspace-device-compose')
     const androidInputField = el('label', 'right-workspace-device-field')
-    androidInputField.append(el('span', '', '向 Android 输入文本'))
+    androidInputField.append(el('span', '', 'Send text to Android'))
     const androidInput = el('input', 'right-workspace-device-input')
     androidInput.type = 'text'
     androidInput.maxLength = 500
-    androidInput.placeholder = '输入后发送到设备当前焦点'
+    androidInput.placeholder = 'Type here and send to the current device focus'
     androidInputField.append(androidInput)
-    const androidSend = button('发送', 'right-workspace-device-button primary', () => sendAndroidText())
+    const androidSend = button('Send', 'right-workspace-device-button primary', () => sendAndroidText())
     androidCompose.append(androidInputField, androidSend)
     androidView.append(androidToolbar, androidScreen, androidButtons, androidHelp, androidCompose)
 
@@ -250,7 +250,7 @@
       controlsOpen = Boolean(open)
       view.classList.toggle('is-controls-open', controlsOpen)
       controlsToggle.setAttribute('aria-expanded', String(controlsOpen))
-      controlsToggle.setAttribute('aria-label', controlsOpen ? '隐藏设备控制' : '显示设备控制')
+      controlsToggle.setAttribute('aria-label', controlsOpen ? 'Hide device controls' : 'Show device controls')
     }
 
     function renderSources() {
@@ -266,7 +266,7 @@
     function renderDesktop() {
       const ready = snapshot?.ready === true
       if (activeSource === 'computer') {
-        status.textContent = ready ? '控制中' : (snapshot?.connected ? '可用' : '未开启')
+        status.textContent = ready ? 'Controlling' : (snapshot?.connected ? 'Available' : 'Not enabled')
         status.dataset.state = ready ? 'live' : (snapshot?.connected ? 'ready' : 'off')
       }
       targetSelect.disabled = !ready || busy
@@ -274,14 +274,14 @@
       input.disabled = !ready || busy
       sendButton.disabled = !ready || busy || !input.value
       controlButton.disabled = busy || snapshot?.control?.ready === false
-      controlButton.textContent = ready ? '停止' : '授权并开始'
+      controlButton.textContent = ready ? 'Stop' : 'Authorize and start'
       controlButton.classList.toggle('primary', !ready)
       const selected = targets.find(target => target.selected)?.id || snapshot?.selectedTargetId || 'desktop'
       const prior = targetSelect.value
       targetSelect.replaceChildren(...targets.map(target => {
         const option = document.createElement('option')
         option.value = target.id
-        option.textContent = target.kind === 'desktop' ? `整个桌面 · ${target.label}` : target.label
+        option.textContent = target.kind === 'desktop' ? `Entire desktop · ${target.label}` : target.label
         return option
       }))
       if (targets.some(target => target.id === selected)) targetSelect.value = selected
@@ -294,8 +294,8 @@
     function renderAndroid() {
       const online = androidDevices.filter(device => device.state === 'device')
       if (activeSource === 'android') {
-        const previewStatus = androidTransport === 'stream' ? '实时' : '兼容预览'
-        status.textContent = androidBusy ? '正在连接' : (androidStreamUrl ? previewStatus : (online.length ? '可用' : '未连接'))
+        const previewStatus = androidTransport === 'stream' ? 'Live' : 'Compatibility preview'
+        status.textContent = androidBusy ? 'Connecting' : (androidStreamUrl ? previewStatus : (online.length ? 'Available' : 'Not connected'))
         status.dataset.state = androidStreamUrl ? 'live' : (online.length ? 'ready' : 'off')
       }
       const prior = androidSelect.value
@@ -303,7 +303,7 @@
         const option = document.createElement('option')
         option.value = device.serial
         option.disabled = device.state !== 'device'
-        const kind = device.kind === 'emulator' ? '模拟器' : '真机'
+        const kind = device.kind === 'emulator' ? 'Emulator' : 'Physical device'
         const identity = device.model && device.model !== device.serial ? `${device.model} · ${device.serial}` : device.serial
         option.textContent = `${identity} · ${kind}${device.state === 'device' ? '' : ` · ${device.state}`}`
         return option
@@ -319,8 +319,8 @@
       androidEmpty.hidden = Boolean(androidStreamUrl)
       if (!androidStreamUrl) {
         androidEmpty.textContent = online.length
-          ? '选择在线设备后将在这里显示实时画面。'
-          : `未发现在线 ADB 设备。${androidAvds.length ? `已有 AVD：${androidAvds.join('、')}；请先用现有 Android 工具启动。` : ''}`
+          ? 'The live view will appear here after you select an online device.'
+          : `No online ADB devices were found.${androidAvds.length ? ` Existing AVDs: ${androidAvds.join(', ')}. Start one using your Android tools.` : ''}`
       }
     }
 
@@ -376,7 +376,7 @@
       }
       if (applied) showError(null)
       if (applied && captured?.transport === 'array-buffer') desktopLegacyFallbackUntil = 0
-      if (!applied && !quiet) showError(captureError || new Error('桌面预览传输不可用。'))
+      if (!applied && !quiet) showError(captureError || new Error('Desktop preview transport is unavailable.'))
       render()
     }
 

@@ -105,6 +105,13 @@ const { THEME_CATALOG } = require('../renderer/theme-catalog.js')
 const { mobileBootstrapSource } = require('../renderer/theme-integration.js')
 const desktopPackage = require('../package.json')
 
+const APP_LOCALE = 'en-US'
+process.env.LANG = 'en_US.UTF-8'
+process.env.LANGUAGE = 'en_US:en'
+process.env.LC_ALL = 'en_US.UTF-8'
+app.commandLine.appendSwitch('lang', APP_LOCALE)
+app.commandLine.appendSwitch('accept-lang', 'en-US,en;q=0.9')
+
 const DEFAULT_RUNTIME_URL = 'http://127.0.0.1:3080'
 const RIGHT_WORKSPACE_OPEN_CLEANUP_MS = 60 * 60 * 1000
 const WALLPAPER_SCHEME = 'harness-wallpaper'

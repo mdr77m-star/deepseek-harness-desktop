@@ -620,7 +620,7 @@ final class HarnessWebProxy implements AutoCloseable {
     private static void sendUnavailable(OutputStream output) throws IOException {
         byte[] body = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>" +
             "<style>body{font:16px system-ui;padding:32px;color:#173c3a;background:#f5f8f7}</style>" +
-            "<h2>正在寻找电脑</h2><p>请确认电脑端同步开关已开启。Harness Mobile 会自动尝试局域网和备用线路。</p>")
+            "<h2>Looking for your computer</h2><p>Make sure mobile sync is enabled on the desktop. Harness Mobile will automatically try the local network and available fallback routes.</p>")
             .getBytes(StandardCharsets.UTF_8);
         String header = "HTTP/1.1 503 Service Unavailable\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: " + body.length + "\r\nConnection: close\r\n\r\n";
         output.write(header.getBytes(StandardCharsets.ISO_8859_1));

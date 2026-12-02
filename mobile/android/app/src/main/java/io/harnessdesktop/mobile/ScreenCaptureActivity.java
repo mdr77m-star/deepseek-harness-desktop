@@ -36,7 +36,7 @@ public final class ScreenCaptureActivity extends Activity {
         quality = getIntent().getIntExtra("quality", 62);
         MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
         if (manager == null) {
-            fail("CAPTURE_UNAVAILABLE", "系统不支持屏幕捕获。 ");
+            fail("CAPTURE_UNAVAILABLE", "Screen capture is not supported by this system. ");
             return;
         }
         startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_CAPTURE);
@@ -46,7 +46,7 @@ public final class ScreenCaptureActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != REQUEST_CAPTURE) return;
         if (resultCode != RESULT_OK || data == null) {
-            fail("CAPTURE_DENIED", "用户未允许屏幕捕获。 ");
+            fail("CAPTURE_DENIED", "The user did not approve screen capture. ");
             return;
         }
         ControlPreferences.setCaptureApproved(this, true);
@@ -58,7 +58,7 @@ public final class ScreenCaptureActivity extends Activity {
         MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
         MediaProjection projection = manager.getMediaProjection(resultCode, data);
         if (projection == null) {
-            fail("CAPTURE_UNAVAILABLE", "无法创建屏幕捕获会话。 ");
+            fail("CAPTURE_UNAVAILABLE", "Unable to create a screen-capture session. ");
             return;
         }
         DisplayMetrics metrics = getResources().getDisplayMetrics();
@@ -74,21 +74,21 @@ public final class ScreenCaptureActivity extends Activity {
             @Override public void onStop() {
                 if (settled.compareAndSet(false, true)) {
                     release(projection, display[0], reader, thread);
-                    runOnUiThread(() -> fail("CAPTURE_STOPPED", "屏幕捕获已由系统或用户停止。 "));
+                    runOnUiThread(() -> fail("CAPTURE_STOPPED", "Screen capture was stopped by the system or user. "));
                 }
             }
         }, handler);
         Runnable timeout = () -> {
             if (settled.compareAndSet(false, true)) {
                 release(projection, display[0], reader, thread);
-                runOnUiThread(() -> fail("CAPTURE_TIMEOUT", "等待屏幕图像超时。 "));
+                runOnUiThread(() -> fail("CAPTURE_TIMEOUT", "Timed out while waiting for the screen image. "));
             }
         };
         reader.setOnImageAvailableListener(source -> {
             if (!settled.compareAndSet(false, true)) return;
             handler.removeCallbacks(timeout);
             try (Image image = source.acquireLatestImage()) {
-                if (image == null) throw new IllegalStateException("屏幕图像为空");
+                if (image == null) throw new IllegalStateException("The screen image is empty");
                 Image.Plane plane = image.getPlanes()[0];
                 ByteBuffer buffer = plane.getBuffer();
                 int pixelStride = plane.getPixelStride();
@@ -112,12 +112,12 @@ public final class ScreenCaptureActivity extends Activity {
                 if (scaled != cropped) scaled.recycle();
                 release(projection, display[0], reader, thread);
                 runOnUiThread(() -> {
-                    ControlForegroundService.completeExternal(ControlResult.ok(commandId, "已截取当前屏幕。", payload));
+                    ControlForegroundService.completeExternal(ControlResult.ok(commandId, "Captured the current screen.", payload));
                     finishAndRemoveTask();
                 });
             } catch (Exception error) {
                 release(projection, display[0], reader, thread);
-                runOnUiThread(() -> fail("CAPTURE_FAILED", "屏幕捕获失败：" + error.getMessage()));
+                runOnUiThread(() -> fail("CAPTURE_FAILED", "Screen capture failed: " + error.getMessage()));
             }
         }, handler);
         display[0] = projection.createVirtualDisplay(

@@ -31,8 +31,8 @@
       }
       if (text.startsWith('@')) text = text.slice(1)
       if (!text || text.length > 4096 || /[\u0000\r\n]/u.test(text)) return ''
-      // 普通代码文本仍拒绝含空白的路径，避免把聊天文本误判为本地路径；
-      // 原生产品改动允许原生文件按钮的 token 含空格，故仅对按钮场景放宽。
+      // Ordinary code text still rejects paths containing whitespace so chat text is not mistaken for a local path;
+      // native product changes allow spaces in tokens for native file buttons, so relax this only for button targets.
       if (!allowWhitespace && /\s/u.test(text)) return ''
       if (/^(?:https?|data|javascript|mailto):/i.test(text)) return ''
       if (/^file:\/\//i.test(text)) return text
@@ -74,8 +74,8 @@
         node.tabIndex = 0
         node.setAttribute('role', 'link')
       }
-      node.setAttribute('aria-label', `在右侧工作区安全预览 ${target}`)
-      node.title = `${target}\n单击在右侧安全预览；相对路径只从当前工作区读取，明确绝对路径可只读预览本机文件；工作区 HTML 可隔离试玩，程序和安装包不会执行（源码仅只读预览）；右键可打开所在文件夹或复制路径`
+      node.setAttribute('aria-label', `Securely preview ${target} in the right workspace`)
+      node.title = `${target}\nClick to securely preview in the right pane; relative paths are read only from the current workspace; explicitly specified absolute paths can preview local files read-only; workspace HTML can be sandboxed; programs and installers are never run (source code is preview-only); right-click to reveal the containing folder or copy the path`
     }
 
     const decorate = root => {

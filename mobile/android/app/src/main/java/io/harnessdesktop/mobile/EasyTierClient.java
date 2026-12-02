@@ -51,8 +51,8 @@ final class EasyTierClient implements AutoCloseable {
             int port = findFreeLoopbackPort();
             String config = buildConfig(settings, port);
             debug("EasyTier starting on local SOCKS port " + port);
-            if (EasyTierJNI.parseConfig(config) != 0) throw new IOException(lastError("EasyTier 配置无效"));
-            if (EasyTierJNI.runNetworkInstance(config) != 0) throw new IOException(lastError("EasyTier 启动失败"));
+            if (EasyTierJNI.parseConfig(config) != 0) throw new IOException(lastError("Invalid EasyTier configuration"));
+            if (EasyTierJNI.runNetworkInstance(config) != 0) throw new IOException(lastError("Failed to start EasyTier"));
             long deadline = System.currentTimeMillis() + START_TIMEOUT_MS;
             while (generation.get() == token && System.currentTimeMillis() < deadline) {
                 if (canConnect(port) && remoteRouteReady(settings) && remoteServiceHealthy(profile, port)) {
@@ -64,7 +64,7 @@ final class EasyTierClient implements AutoCloseable {
                 }
                 Thread.sleep(450);
             }
-            throw new IOException("EasyTier 本地通道启动超时");
+            throw new IOException("EasyTier local route startup timed out");
         } catch (Throwable error) {
             if (generation.get() != token) return;
             stopNative();

@@ -44,6 +44,9 @@ function resolveDesktopDshHome(options) {
 function desktopRuntimeEnvironment(env, runtimePaths) {
   return {
     ...env,
+    LANG: 'en_US.UTF-8',
+    LANGUAGE: 'en_US:en',
+    LC_ALL: 'en_US.UTF-8',
     DSH_HOME: runtimePaths.dshHome,
     TEMP: runtimePaths.temp,
     TMP: runtimePaths.temp,

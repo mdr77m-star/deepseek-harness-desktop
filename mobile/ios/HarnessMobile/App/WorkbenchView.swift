@@ -2,15 +2,15 @@ import SwiftUI
 import UIKit
 import WebKit
 
-/// Harness 工作台的 WKWebView 容器。
+/// WKWebView container for the Harness workbench.
 ///
-/// 附件入口由本 App 注入到移动端会话输入栏，再复用官方会话 UI 已有的
-/// `paste -> intakeImages` 管线完成限额校验、预览、移除和发送。文件仍由用户
-/// 通过 WebKit 的系统选择面板主动选择；App 不申请相册整库或文件系统权限。
+/// The app injects an attachment entry into the mobile conversation composer and reuses the official conversation UI's
+/// existing `paste -> intakeImages` pipeline for size checks, previews, removal, and sending. Files are selected by the user
+/// through the WebKit system picker. The app does not request full photo-library or file-system access.
 ///
-/// Apple 将 `WKUIDelegate.runOpenPanel` 标为 iOS/iPadOS 18.4+。项目最低支持
-/// iOS 16，因此这里刻意不实现该方法：Apple 文档明确说明 iOS 默认启用文件
-/// 上传面板。这样 iOS 16–18.3 可编译可用，18.4+ 也继续使用系统默认面板。
+/// Apple marks `WKUIDelegate.runOpenPanel` as iOS/iPadOS 18.4+. The minimum supported version is
+/// iOS 16, so this method is intentionally not implemented: Apple's documentation says iOS enables the file
+/// upload panel by default. This keeps the app compatible with iOS 16–18.3 and uses the system panel on 18.4+.
 struct WorkbenchView: UIViewRepresentable {
     let url: URL
     var onLoadingChange: (Bool) -> Void = { _ in }
@@ -66,8 +66,8 @@ struct WorkbenchView: UIViewRepresentable {
         }
     }
 
-    /// 把经过 Android 验证的 Orbit 移动样式作为只读 bundle 资源注入。
-    /// 使用固定 style id 保证 SPA 重载和重复 makeUIView 时仍然幂等。
+    /// Inject the read-only Orbit mobile style bundle that was verified on Android.
+    /// A fixed style ID keeps injection idempotent across SPA reloads and repeated makeUIView calls.
     private static func mobileStyleScript() -> WKUserScript? {
         guard let resource = Bundle.main.url(forResource: "mobile-compat", withExtension: "css"),
               let css = try? String(contentsOf: resource, encoding: .utf8),
@@ -96,8 +96,8 @@ struct WorkbenchView: UIViewRepresentable {
         return WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     }
 
-    /// 注入共享移动 runtime。平台标识已在 document start 固定为 iOS，
-    /// runtime 的显式 capability gate 会跳过 Android 原生 IME、截图和控制入口。
+    /// Inject the shared mobile runtime. The platform is fixed to iOS at document start;
+    /// explicit runtime capability gates skip Android-native IME, screen capture, and control entry points.
     private static func mobileRuntimeScript() -> WKUserScript? {
         guard let resource = Bundle.main.url(forResource: "mobile-runtime", withExtension: "js"),
               let source = try? String(contentsOf: resource, encoding: .utf8) else {
@@ -106,8 +106,8 @@ struct WorkbenchView: UIViewRepresentable {
         return WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     }
 
-    /// 为官方移动工作台补上触屏设备需要的显式附件入口。
-    /// 官方输入栏已经处理粘贴图片、附件预览、限额和失败提示；这里不复制业务逻辑。
+    /// Add an explicit attachment entry for touch devices to the official mobile workbench.
+    /// The official composer already handles pasted images, attachment previews, size limits, and error messages; do not duplicate that logic.
     private static let mobileAttachmentScript = #"""
     (() => {
       if (window.__harnessMobileAttachmentInstaller) {
@@ -154,9 +154,9 @@ struct WorkbenchView: UIViewRepresentable {
           const button = document.createElement('button');
           button.type = 'button';
           button.setAttribute(buttonAttribute, 'true');
-          button.setAttribute('aria-label', '添加照片或截图');
-          button.setAttribute('title', '添加照片或截图');
-          button.textContent = '照片';
+          button.setAttribute('aria-label', 'Add photo or screenshot');
+          button.setAttribute('title', 'Add photo or screenshot');
+          button.textContent = 'Photo';
           button.style.cssText = [
             'box-sizing:border-box',
             'min-width:52px',
@@ -249,7 +249,7 @@ struct WorkbenchView: UIViewRepresentable {
                 return
             }
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "好", style: .default) { _ in completionHandler() })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
             presenter.present(alert, animated: true)
         }
 
@@ -259,8 +259,8 @@ struct WorkbenchView: UIViewRepresentable {
                 return
             }
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in completionHandler(false) })
-            alert.addAction(UIAlertAction(title: "确定", style: .default) { _ in completionHandler(true) })
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
             presenter.present(alert, animated: true)
         }
 
@@ -274,8 +274,8 @@ struct WorkbenchView: UIViewRepresentable {
                 field.text = defaultText ?? ""
                 field.clearButtonMode = .whileEditing
             }
-            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in completionHandler(nil) })
-            alert.addAction(UIAlertAction(title: "确定", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
                 completionHandler(alert.textFields?.first?.text ?? "")
             })
             presenter.present(alert, animated: true)

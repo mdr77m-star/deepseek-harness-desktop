@@ -1,36 +1,36 @@
 /**
  * pr-preview-update-integration.js
  *
- * 零输入 PR 快速预览更新界面模块（renderer 侧）。
+ * Zero-input PR preview update UI module (renderer side).
  *
- * 职责边界：
- *  - 本模块只负责「自动发现结果展示 + 人工确认」，不参与信任验证、下载或安装；
- *  - 不包含任何文本输入：没有 PR 编号输入框、没有仓库输入、没有 URL 输入、
- *    没有 Token/密钥输入，也没有 prompt()/confirm() 依赖；
- *  - 候选由信任核心自动发现后经 update(state) 推入本模块展示，
- *    来源按「CNB 优先、GitHub 后备」显示；
- *  - PR 标题与编号仅用于透明度展示；commit 摘要与变更说明完整呈现；
- *  - 人工动作只有三个按钮：立即更新 / 稍后 / 退出预览，并常驻回滚提示。
+ * Responsibilities:
+ *  - This module only displays auto-discovered candidates and asks for user confirmation; it does not verify trust, download, or install;
+ *  - No text input is provided: there are no PR number, repository, or URL fields,
+ *    no Token/secret entry, and no prompt()/confirm() dependency;
+ *  - Candidates are discovered automatically by the trust core and passed into this module through update(state),
+ *    with CNB shown as the preferred source and GitHub as fallback;
+ *  - PR title and number are shown for transparency; the full commit summary and change description are displayed;
+ *  - The only user actions are Update now / Later / Exit preview, with a persistent rollback notice.
  *
- * 候选对象契约（由协调者将服务端输出映射为以下形状后推入）：
+ * Candidate object contract (the coordinator maps server output into this shape before passing it here):
  *   candidate = {
- *     pr:        { number: 123, title: '修复预览更新回滚竞态', url: '' },
- *     source:    'cnb' | 'github',          // 来源：CNB 优先，GitHub 后备
- *     signed:    true,                      // 是否已签名候选（false 时醒目提示）
- *     commit:    { sha: '<完整 sha>', subject: '…' },  // 完整 commit 摘要
- *     description: '变更说明正文（支持多行）',
- *     version:   '1.0.31'                   // 目标版本
+ *     pr:        { number: 123, title: 'Fix preview update rollback race', url: '' },
+ *     source:    'cnb' | 'github',          // CNB preferred, GitHub fallback
+ *     signed:    true,                      // Whether the candidate is signed (false triggers a prominent warning)
+ *     commit:    { sha: '<full sha>', subject: '…' },  // Full commit summary
+ *     description: 'Full change description (multi-line supported)',
+ *     version:   '1.0.31'                   // Target version
  *   }
  *   state = { phase: 'idle'|'checking'|'available'|'none'|'error', candidate?, message? }
  *
- * 接入方式（由根协调者在 app.js 中调用，幂等）：
+ * Integration (called idempotently by the root coordinator in app.js):
  *   harnessPrPreviewUpdateIntegration.init({
- *     rootSelector: '#prPreviewUpdateRoot',        // 可选，默认挂在 body 末尾
+ *     rootSelector: '#prPreviewUpdateRoot',        // Optional; defaults to the end of body
  *     onApply:  async candidate => api.prPreviewUpdateApply(candidate),
  *     onLater:  candidate => api.prPreviewUpdateLater(candidate),
  *     onExit:   () => api.prPreviewUpdateExit()
  *   });
- *   随后推送状态：controller.update({ phase: 'checking' })
+ *   Then push state updates: controller.update({ phase: 'checking' })
  *                 controller.update({ phase: 'available', candidate })
  *                 controller.hide() / controller.show()
  */
@@ -156,12 +156,12 @@
     let mounted = false
 
     function sourceLabel(candidate) {
-      return candidate && candidate.source === 'github' ? 'GitHub 后备来源' : 'CNB 首选来源'
+      return candidate && candidate.source === 'github' ? 'GitHub fallback source' : 'CNB preferred source'
     }
 
     function buildCheckingPane() {
       return element('div', 'pr-preview-update-pane pr-preview-update-checking',
-        '正在自动发现已签名的候选预览…（无需输入 PR 编号）')
+        'Automatically discovering signed preview candidates… (no PR number required)')
     }
 
     function commitShort(sha, length) {
@@ -171,15 +171,15 @@
 
     function buildAvailablePane(candidate) {
       const pane = element('section', 'pr-preview-update-pane pr-preview-update-candidate')
-      pane.setAttribute('aria-label', '已发现的候选预览')
+      pane.setAttribute('aria-label', 'Discovered preview candidates')
 
       const head = element('div', 'pr-preview-update-candidate-head')
       const sourceBadge = element('span', `pr-preview-update-badge pr-preview-update-badge--source pr-preview-update-badge--source-${candidate.source}`,
-        candidate.source === 'github' ? 'GitHub 后备' : 'CNB 优先')
+        candidate.source === 'github' ? 'GitHub fallback' : 'CNB preferred')
       sourceBadge.setAttribute('aria-label', sourceLabel(candidate))
       const signedBadge = element('span',
         `pr-preview-update-badge pr-preview-update-badge--signed${candidate.signed ? '' : ' pr-preview-update-badge--unsigned'}`,
-        candidate.signed ? '已签名' : '签名校验未确认')
+        candidate.signed ? 'Signed' : 'Signature not verified')
       head.append(sourceBadge, signedBadge)
       pane.append(head)
 
@@ -187,23 +187,23 @@
       const prNumber = candidate.pr && candidate.pr.number !== null
         ? `#${candidate.pr.number}`
         : ''
-      prLine.setAttribute('aria-label', 'PR 信息（仅用于透明度展示）')
+      prLine.setAttribute('aria-label', 'PR information (shown for transparency only)')
       const titleText = [candidate.pr ? candidate.pr.title : '', prNumber]
         .filter(Boolean)
         .join(' · ')
-      const titleNode = element('div', 'pr-preview-update-pr-title', titleText || '未命名合并请求')
+      const titleNode = element('div', 'pr-preview-update-pr-title', titleText || 'Untitled pull request')
       const metaNode = element('div', 'pr-preview-update-pr-meta', sourceLabel(candidate))
       prLine.append(titleNode, metaNode)
       pane.append(prLine)
 
       if (candidate.version) {
         pane.append(element('div', 'pr-preview-update-version',
-          `目标版本 ${candidate.version}`))
+          `Target version ${candidate.version}`))
       }
 
       if (candidate.commit && (candidate.commit.sha || candidate.commit.subject)) {
         const commitBlock = element('div', 'pr-preview-update-commit')
-        commitBlock.append(element('div', 'pr-preview-update-label', '完整 commit 摘要'))
+        commitBlock.append(element('div', 'pr-preview-update-label', 'Full commit summary'))
         if (candidate.commit.subject) {
           commitBlock.append(element('div', 'pr-preview-update-commit-subject', candidate.commit.subject))
         }
@@ -217,7 +217,7 @@
 
       if (candidate.description) {
         const descriptionBlock = element('div', 'pr-preview-update-description')
-        descriptionBlock.append(element('div', 'pr-preview-update-label', '变更说明'))
+        descriptionBlock.append(element('div', 'pr-preview-update-label', 'Change description'))
         descriptionBlock.append(element('div', 'pr-preview-update-description-body', candidate.description))
         pane.append(descriptionBlock)
       }
@@ -227,12 +227,12 @@
 
     function buildNonePane() {
       return element('div', 'pr-preview-update-pane pr-preview-update-empty',
-        '当前没有可用的候选预览。')
+        'There are no preview candidates available right now.')
     }
 
     function buildErrorPane(message) {
       return element('div', 'pr-preview-update-pane pr-preview-update-error',
-        `无法自动发现候选预览：${message || '未知错误'}`)
+        `Unable to discover preview candidates automatically: ${message || 'Unknown error'}`)
     }
 
     function renderBody() {
@@ -250,17 +250,17 @@
       }
       const actionable = ['available', 'error'].includes(state.phase) && state.candidate?.signed === true
       buttons.apply.disabled = !actionable
-      buttons.apply.textContent = state.phase === 'error' && state.candidate ? '重试更新' : '立即更新'
+      buttons.apply.textContent = state.phase === 'error' && state.candidate ? 'Retry update' : 'Update now'
     }
 
     function handleApply() {
       if (!state.candidate || !callbacks.onApply) return
       buttons.apply.disabled = true
-      buttons.apply.textContent = '正在更新…'
+      buttons.apply.textContent = 'Updating…'
       const settle = () => {
         const retry = state.phase === 'error' && state.candidate?.signed === true
         buttons.apply.disabled = !(['available', 'error'].includes(state.phase) && state.candidate?.signed === true)
-        buttons.apply.textContent = retry ? '重试更新' : '立即更新'
+        buttons.apply.textContent = retry ? 'Retry update' : 'Update now'
       }
       try {
         const result = callbacks.onApply(state.candidate)
@@ -279,7 +279,7 @@
       if (callbacks.onLater) {
         try {
           callbacks.onLater(candidate)
-        } catch (error) { /* 稍后失败不影响界面收起 */ }
+        } catch (error) { /* Failure to defer must not prevent the UI from closing */ }
       }
       if (dismissOnLater) hide()
     }
@@ -288,7 +288,7 @@
       if (callbacks.onExit) {
         try {
           callbacks.onExit()
-        } catch (error) { /* 退出预览失败仍继续收起 */ }
+        } catch (error) { /* Failure to exit preview must not prevent the UI from closing */ }
       }
       active.exited = true
       hide()
@@ -300,25 +300,25 @@
       container.id = PANEL_ID
       container.className = 'pr-preview-update-panel'
       container.setAttribute('role', 'region')
-      container.setAttribute('aria-label', 'PR 快速预览更新')
+      container.setAttribute('aria-label', 'PR preview update')
 
       const head = element('header', 'pr-preview-update-head')
-      head.append(element('h2', 'pr-preview-update-title', 'PR 快速预览更新'))
-      head.append(element('span', 'pr-preview-update-subtitle', '已签名候选 · 零输入 · CNB 优先'))
+      head.append(element('h2', 'pr-preview-update-title', 'PR preview update'))
+      head.append(element('span', 'pr-preview-update-subtitle', 'Signed candidate · Zero input · CNB preferred'))
       container.append(head)
 
       const body = element('div', 'pr-preview-update-body')
       container.append(body)
 
       const actions = element('div', 'pr-preview-update-actions')
-      buttons.apply = button('立即更新', 'pr-preview-update-button pr-preview-update-button--apply', ACTION_APPLY, handleApply)
-      buttons.later = button('稍后', 'pr-preview-update-button', ACTION_LATER, handleLater)
-      buttons.exit = button('退出预览', 'pr-preview-update-button pr-preview-update-button--exit', ACTION_EXIT, handleExit)
+      buttons.apply = button('Update now', 'pr-preview-update-button pr-preview-update-button--apply', ACTION_APPLY, handleApply)
+      buttons.later = button('Later', 'pr-preview-update-button', ACTION_LATER, handleLater)
+      buttons.exit = button('Exit preview', 'pr-preview-update-button pr-preview-update-button--exit', ACTION_EXIT, handleExit)
       actions.append(buttons.apply, buttons.later, buttons.exit)
       container.append(actions)
 
       panels.note = element('div', 'pr-preview-update-note',
-        '若更新后启动异常，将自动回滚至当前版本；可随时「退出预览」恢复。')
+        'If the update fails to start correctly, it will automatically roll back to the current version. You can choose “Exit preview” at any time to restore it.')
       container.append(panels.note)
 
       const rootNode = options.root

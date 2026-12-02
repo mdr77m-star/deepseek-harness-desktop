@@ -2,10 +2,10 @@
   const themes = [
     {
       id: 'official',
-      name: '官方原生',
-      description: '恢复 DeepSeek Harness 官方外观，不保留任何桌面版皮肤覆盖。',
+      name: 'Official Original',
+      description: 'Restores the official DeepSeek Harness appearance without desktop theme overrides.',
       author: 'DeepSeek Harness',
-      license: '官方界面',
+      license: 'Official interface',
       source: 'https://github.com/deepseek-ai/deepseek-harness',
       mode: 'system',
       preview: 'linear-gradient(135deg, #f8fafc 0%, #ffffff 52%, #eef3ff 100%)',
@@ -13,8 +13,8 @@
     },
     {
       id: 'deep-ocean',
-      name: '深海夜航',
-      description: '为 Harness Desktop 设计的深蓝玻璃质感，保留官方布局和控件。',
+      name: 'Deep Sea Night Cruise',
+      description: 'A deep-blue glass appearance designed for Harness Desktop, preserving the official layout and controls.',
       author: 'Harness Desktop',
       license: 'MIT',
       source: 'https://github.com/baiyuscc13724-max/deepseek-harness-desktop',
@@ -44,7 +44,7 @@
     {
       id: 'catppuccin-mocha',
       name: 'Catppuccin Mocha',
-      description: '柔和的紫蓝深色主题，配色取自 Catppuccin 开源调色板。',
+      description: 'A soft purple-blue dark theme using the open-source Catppuccin palette.',
       author: 'Catppuccin contributors',
       license: 'MIT',
       source: 'https://github.com/catppuccin/palette',
@@ -73,9 +73,9 @@
     },
     {
       id: 'maid-atelier',
-      name: '深海女仆工坊',
-      description: 'DSH Web 鲸鱼娘主题的桌面版适配；仅限非商业使用，须保留署名。',
-      author: 'Small-tailqwq / 上善 / zipzip',
+      name: 'Deep Sea Maid Workshop',
+      description: 'A desktop adaptation of the DSH Web whale-maid theme. Non-commercial use only; attribution must be retained.',
+      author: 'Small-tailqwq / Shangshan / zipzip',
       license: 'CC BY-NC-SA 4.0',
       source: 'https://github.com/Small-tailqwq/dsh-deep-whale',
       mode: 'adaptive',
@@ -131,7 +131,7 @@
     {
       id: 'nord-aurora',
       name: 'Nord Aurora',
-      description: '冷静的极地蓝灰主题，配色取自 Nord 开源项目。',
+      description: 'A calm polar blue-gray theme using the open-source Nord palette.',
       author: 'Arctic Ice Studio',
       license: 'MIT',
       source: 'https://github.com/nordtheme/nord',
@@ -161,7 +161,7 @@
     {
       id: 'dracula-night',
       name: 'Dracula Night',
-      description: '高对比紫红夜色主题，配色取自 Dracula 开源项目。',
+      description: 'A high-contrast purple-red night theme using the open-source Dracula palette.',
       author: 'Dracula Theme contributors',
       license: 'MIT',
       source: 'https://github.com/dracula/dracula-theme',
@@ -191,7 +191,7 @@
     {
       id: 'gruvbox-paper',
       name: 'Gruvbox Paper',
-      description: '温暖的复古纸张主题，配色取自 Gruvbox 开源项目。',
+      description: 'A warm vintage-paper theme using the open-source Gruvbox palette.',
       author: 'Pavel Pertsev / Gruvbox contributors',
       license: 'MIT/X11',
       source: 'https://github.com/morhetz/gruvbox',
@@ -221,7 +221,7 @@
     {
       id: 'solarized-dawn',
       name: 'Solarized Dawn',
-      description: '经典低对比晨光配色，取自 Solarized 开源项目。',
+      description: 'A classic low-contrast morning palette based on the open-source Solarized project.',
       author: 'Ethan Schoonover',
       license: 'MIT',
       source: 'https://github.com/altercation/solarized',
@@ -251,7 +251,7 @@
     {
       id: 'tokyo-night',
       name: 'Tokyo Night',
-      description: '霓虹蓝紫深色主题，配色取自 Tokyo Night 开源项目。',
+      description: 'A neon blue-purple dark theme using the open-source Tokyo Night palette.',
       author: 'Tokyo Night contributors',
       license: 'MIT',
       source: 'https://github.com/tokyo-night/tokyo-night-vscode-theme',
@@ -281,7 +281,7 @@
     {
       id: 'rose-pine',
       name: 'Rosé Pine',
-      description: '低饱和玫瑰松木色调，配色取自 Rosé Pine 开源项目。',
+      description: 'A low-saturation rose and pine color palette.',
       author: 'Rosé Pine contributors',
       license: 'MIT',
       source: 'https://github.com/rose-pine/rose-pine-theme',
@@ -310,8 +310,8 @@
     },
     {
       id: 'porcelain-mist',
-      name: '青瓷云雾',
-      description: '为 Harness Desktop 设计的淡青色低饱和明亮皮肤。',
+      name: 'Celadon Mist',
+      description: 'A light, low-saturation celadon theme designed for Harness Desktop.',
       author: 'Harness Desktop',
       license: 'MIT',
       source: 'https://github.com/baiyuscc13724-max/deepseek-harness-desktop',
@@ -340,10 +340,10 @@
     },
     {
       id: 'custom',
-      name: '我的自定义主题',
-      description: '使用自己的背景图、强调色、表面色和文字颜色。',
-      author: '本机用户',
-      license: '仅保存在本机',
+      name: 'My Custom Theme',
+      description: 'Use your own background image, accent color, surface color, and text color.',
+      author: 'Local user',
+      license: 'Stored locally only',
       source: '',
       mode: 'custom',
       customizable: true,

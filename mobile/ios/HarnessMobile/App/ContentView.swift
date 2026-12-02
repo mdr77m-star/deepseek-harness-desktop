@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 根视图。导航层级：工作台（已配对）↔ 配对页（未配对）；
-/// 连接状态作为“状态层级”以横幅形式浮在工作台上，连接中断时保留页面便于重试。
+/// Root view. Navigation: paired workbench ↔ unpaired pairing screen.
+/// Connection state appears as a banner above the workbench, preserving the page for retry when a connection is interrupted.
 struct ContentView: View {
     @EnvironmentObject private var model: MobileSessionViewModel
     @Environment(\.openURL) private var openURL
@@ -31,10 +31,10 @@ struct ContentView: View {
                             Image(systemName: "arrow.clockwise")
                         }
                         .disabled(model.state == .connected)
-                        .accessibilityLabel("重新连接")
-                        .accessibilityHint("使用已保存的电脑重新建立连接")
-                        Button("忘记电脑") { confirmForget = true }
-                            .accessibilityHint("清除本机保存的配对信息和登录数据")
+                        .accessibilityLabel("Reconnect")
+                        .accessibilityHint("Reconnect to the previously saved computer")
+                        Button("Forget computer") { confirmForget = true }
+                            .accessibilityHint("Clear pairing information and sign-in data saved on this device")
                     }
                 }
             }
@@ -46,28 +46,28 @@ struct ContentView: View {
             )
             .ignoresSafeArea()
         }
-        .confirmationDialog("忘记已配对的 Desktop？", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("忘记并清除本机登录数据", role: .destructive) { model.forgetDesktop() }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog("Forget the paired desktop?", isPresented: $confirmForget, titleVisibility: .visible) {
+            Button("Forget and clear local sign-in data", role: .destructive) { model.forgetDesktop() }
+            Button("Cancel", role: .cancel) {}
         }
-        .alert("手机 App 有新版本", isPresented: Binding(
+        .alert("A new mobile app version is available", isPresented: Binding(
             get: { model.availableAppUpdate != nil },
             set: { if !$0 { model.dismissOptionalAppUpdate() } }
         )) {
             if let update = model.availableAppUpdate {
-                Button("前往 App Store / TestFlight") { openURL(update.storeURL) }
-                if !update.required { Button("稍后", role: .cancel) { model.dismissOptionalAppUpdate() } }
+                Button("Open App Store / TestFlight") { openURL(update.storeURL) }
+                if !update.required { Button("Later", role: .cancel) { model.dismissOptionalAppUpdate() } }
             }
         } message: {
             if let update = model.availableAppUpdate {
-                Text("iOS/iPadOS 版 \(update.version) 已可用。按照 Apple 平台规则，更新只由 App Store 或 TestFlight 完成，App 不会自行安装 IPA。")
+                Text("iOS/iPadOS version \\(update.version) is available. Under Apple platform rules, updates are installed through the App Store or TestFlight. The app does not install IPA files itself.")
             }
         }
         .onChange(of: model.networkMonitor.generation) { _ in model.networkChanged() }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: model.state)
     }
 
-    // MARK: - 工作台（保留页面，状态作为横幅叠加）
+    // MARK: - Workbench (keep the page mounted and overlay connection status as a banner)
 
     private func workbench(_ url: URL) -> some View {
         ZStack(alignment: .top) {
@@ -79,7 +79,7 @@ struct ContentView: View {
             .ignoresSafeArea()
 
             if workbenchLoading {
-                ProgressView("正在加载工作台…")
+                ProgressView("Loading workbench…")
                     .padding(16)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                     .frame(maxHeight: .infinity, alignment: .center)
@@ -96,7 +96,7 @@ struct ContentView: View {
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
         case .failed(let message):
-            StatusBannerView(style: .error, text: message, actionTitle: "重试") { model.retry() }
+            StatusBannerView(style: .error, text: message, actionTitle: "Retry") { model.retry() }
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
         default:
